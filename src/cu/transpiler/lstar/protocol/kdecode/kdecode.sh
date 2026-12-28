@@ -12,7 +12,7 @@ set -u
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TOP="$(cd "$HERE/../../../../../.." && pwd)"
 source "$TOP/utils/tools/toolchain_where.sh"
-source "$TOP/deps/orior/includes/build_sources.sh"
+source "$TOP/includes/build_sources.sh"
 OUT="$TOP/build/engine"
 mkdir -p "$OUT"
 BINARY="$OUT/orior_kdecode"

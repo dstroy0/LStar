@@ -126,7 +126,7 @@ chain_wanted()
 
 TOP="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 source "$TOP/utils/tools/toolchain_where.sh"
-source "$TOP/deps/orior/includes/build_sources.sh"
+source "$TOP/includes/build_sources.sh"
 OUT="$TOP/build/engine"
 mkdir -p "$OUT"
 # The checks are programs of the platform. Each source compiles one time into an object of build/shared_objects, and
@@ -154,8 +154,8 @@ CHAIN_INTEGERS=("${EXACT_TYPES_ARITHMETIC[@]}")
 # schedule through the vendor's tables, as the carrier does
 CHAIN_CHANNEL=("$PROTOCOL/teacher/run_channel/run_channel.c" "$PROTOCOL/teacher/run_channel/run_channel_lines.c")
 CHAIN_BESIDE=("$PROTOCOL/overseer/overseer.c" "$INTERFACE/lstar_interface.c"
-    "${PLATFORM_PROBE[@]}" "$INTERFACE/interface_names.c" "$NVIDIA/cubin_safe/constant.c" "$NVIDIA/tables/nvidia_read.c" "$NVIDIA/tables/choices.c"
-    "$NVIDIA/tables/nvidia_print.c" "$NVIDIA/sass_machine/schedule.c")
+    "${PLATFORM_PROBE[@]}" "$INTERFACE/interface_names.c" "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/cubin_safe/constant.c" "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/nvidia_read.c" "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/choices.c"
+    "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/nvidia_print.c" "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/sass_machine/schedule.c")
 # the check of the scheduler includes the source of the run channel, and links the rest alone, its logic among them
 CHAIN_ROUND=("${CHAIN_CHANNEL[@]}" "${CHAIN_BESIDE[@]}")
 # the teacher's sources but its program, khw_learn.c, which the relation's check and the frame round's check link
@@ -165,7 +165,7 @@ for source in "$PROTOCOL"/khw_learn/*.c; do
 done
 CHAIN_TEACHER=("${TEACHER[@]}" "$TOP"/includes/file_defs/khw/khw_write/*.c "$TOP/includes/file_defs/vendor_writer_run.c"
     "$PROTOCOL/query/answer_read.c" "$PROTOCOL/gate/survivors.c" "$PROTOCOL/order/scheduler.c"
-    "$LAYOUTS/container_layout.c" "${CHAIN_ROUND[@]}")
+    "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/container_layout.c" "${CHAIN_ROUND[@]}")
 
 # chain_program NAME SOURCE...: the program NAME of build/engine and its sources. In the phase "sources", the call adds
 # each source that the list does not hold yet to CHAIN_SOURCES. In the phase "objects", it adds the name, the count of
@@ -217,40 +217,43 @@ chain_programs()
         "${CHAIN_FORMATS[@]}"
     chain_program stale_check "$CHECKS/lstar/parser/stale_check.c" "${CHAIN_TEACHER[@]}" "${CHAIN_FORMATS[@]}"
     chain_program round_related_check "$CHECKS/lstar/parser/round_related_check.c" "${CHAIN_TEACHER[@]}" \
-        "$NVIDIA/sass_machine/machine.c" "$NVIDIA/sass_machine/tokens.c" "$NVIDIA/sass_machine/branch_field.c" \
+        "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/sass_machine/machine.c" "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/sass_machine/tokens.c" "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/sass_machine/branch_field.c" \
         "${CHAIN_FORMATS[@]}"
     chain_program machine_kept_check "$CHECKS/lstar/parser/machine_kept_check.c" \
         "$TOP/includes/file_defs/khw/khw_write/machine_kept.c" "${CHAIN_FORMATS[@]}"
-    chain_program tables_funnel_check "$CHECKS/vendor_bin_layouts/nvidia/tables_funnel_check.c" "$NVIDIA/tables/funnel.c" \
+    chain_program tables_funnel_check "$TOP/deps/verto/utils/test/src/cu/transpiler/vendor_bin_layouts/nvidia/tables_funnel_check.c" "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/funnel.c" \
         "$TOP/deps/export/includes/text/parsers/line_read.c" "${CHAIN_BASE[@]}"
-    chain_program tables_read_check "$CHECKS/vendor_bin_layouts/nvidia/tables_read_check.c" "$NVIDIA/tables/nvidia_read.c" "$NVIDIA/tables/choices.c" \
-        "$NVIDIA/tables/seed.c" "$TOP/deps/export/includes/text/parsers/line_read.c" "${CHAIN_BASE[@]}"
-    chain_program constant_check "$CHECKS/vendor_bin_layouts/nvidia/constant_check.c" "$NVIDIA/cubin_safe/constant.c" \
-        "$NVIDIA/tables/nvidia_read.c" "$NVIDIA/tables/choices.c" "$NVIDIA/tables/nvidia_print.c" "$TOP/deps/export/includes/text/parsers/line_read.c" "$TOP/deps/base/includes/file_defs/qry/writer"/*.c "$TOP/deps/base/includes/file_defs/ksg/ksg_seal.c" "$TOP/deps/export/includes/base/whole_file/whole_file.c" \
+    chain_program tables_read_check "$TOP/deps/verto/utils/test/src/cu/transpiler/vendor_bin_layouts/nvidia/tables_read_check.c" "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/nvidia_read.c" "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/choices.c" \
+        "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/seed.c" "$TOP/deps/export/includes/text/parsers/line_read.c" "${CHAIN_BASE[@]}"
+    chain_program constant_check "$TOP/deps/verto/utils/test/src/cu/transpiler/vendor_bin_layouts/nvidia/constant_check.c" "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/cubin_safe/constant.c" \
+        "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/nvidia_read.c" "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/choices.c" "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/nvidia_print.c" "$TOP/deps/export/includes/text/parsers/line_read.c" "$TOP/deps/base/includes/file_defs/qry/writer"/*.c "$TOP/deps/base/includes/file_defs/ksg/ksg_seal.c" "$TOP/deps/export/includes/base/whole_file/whole_file.c" \
         "${PLATFORM_QRY_RUN[@]}" "$TOP/deps/base/includes/file_defs/qry/qry_read.c" "${CHAIN_BASE[@]}"
     chain_program naming_check "$CHECKS/vendor_bin_layouts/nvidia/naming_check.c" \
         "$TOP/includes/file_defs/khw/khw_machine_write/form_text.c" \
-        "$TOP/includes/file_defs/khw/khw_machine_write/opening.c" "$NVIDIA/tables/nvidia_read.c" "$NVIDIA/tables/choices.c" \
-        "$NVIDIA"/sass_machine/*.c "$NVIDIA"/sass_assemble/*.c "$NVIDIA/cubin_write.c" "$LAYOUTS/container_write.c" \
-        "$LAYOUTS/container_pattern.c" "$LAYOUTS/container_layout.c" "${CHAIN_FORMATS[@]}"
-    chain_program assemble_check "$CHECKS/vendor_bin_layouts/nvidia/assemble_check.c" "$NVIDIA"/sass_machine/*.c \
-        "$NVIDIA"/sass_assemble/*.c "$NVIDIA/tables/nvidia_read.c" "$NVIDIA/tables/choices.c" "${CHAIN_FORMATS[@]}"
-    chain_program container_check "$CHECKS/vendor_bin_layouts/nvidia/container_check.c" "$NVIDIA/cubin_write.c" \
-        "$LAYOUTS/container_write.c" "$LAYOUTS/container_pattern.c" "$LAYOUTS/container_layout.c" "${CHAIN_FORMATS[@]}"
+        "$TOP/includes/file_defs/khw/khw_machine_write/opening.c" "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/nvidia_read.c" "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/choices.c" \
+        "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/sass_machine"/*.c "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/sass_assemble"/*.c "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/cubin_write.c" "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/container_write.c" \
+        "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/container_pattern.c" "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/container_layout.c" "${CHAIN_FORMATS[@]}"
+    chain_program assemble_check "$TOP/deps/verto/utils/test/src/cu/transpiler/vendor_bin_layouts/nvidia/assemble_check.c" "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/sass_machine"/*.c \
+        "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/sass_assemble"/*.c "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/nvidia_read.c" "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/choices.c" "${CHAIN_FORMATS[@]}"
+    chain_program container_check "$TOP/deps/verto/utils/test/src/cu/transpiler/vendor_bin_layouts/nvidia/container_check.c" "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/cubin_write.c" \
+        "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/container_write.c" "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/container_pattern.c" "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/container_layout.c" "${CHAIN_FORMATS[@]}"
     chain_program cubin_listing_check "$CHECKS/vendor_bin_layouts/nvidia/cubin_listing_check.c" \
         "$NVIDIA/cubin_listing/cut.c" "${CHAIN_BASE[@]}"
-    chain_program gate_lists_check "$CHECKS/vendor_bin_layouts/nvidia/gate_lists_check.c" \
-        "$NVIDIA/cubin_safe/verdicts.c" "$TOP/deps/export/includes/text/parsers/line_read.c" "${CHAIN_BASE[@]}"
+    chain_program gate_lists_check "$TOP/deps/verto/utils/test/src/cu/transpiler/vendor_bin_layouts/nvidia/gate_lists_check.c" \
+        "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/cubin_safe/verdicts.c" "$TOP/deps/export/includes/text/parsers/line_read.c" "${CHAIN_BASE[@]}"
     chain_program address_check "$CHECKS/vendor_bin_layouts/nvidia/address_check.c" \
         "$NVIDIA"/measuring_stick_query/*.c "$INTERFACE/lstar_interface.c" "${PLATFORM_PROBE[@]}" "$INTERFACE/interface_names.c" \
-        "$NVIDIA/cubin_safe/constant.c" "$NVIDIA/tables/nvidia_read.c" "$NVIDIA/tables/choices.c" "$NVIDIA/tables/nvidia_print.c" \
+        "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/cubin_safe/constant.c" "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/nvidia_read.c" "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/choices.c" "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/nvidia_print.c" \
         "$TOP/deps/export/includes/text/parsers/line_read.c" "$TOP/deps/base/includes/file_defs/qry/writer"/*.c "$TOP/deps/base/includes/file_defs/ksg/ksg_seal.c" "$TOP/deps/export/includes/base/whole_file/whole_file.c" "${PLATFORM_QRY_RUN[@]}" \
         "$TOP/deps/base/includes/file_defs/qry/qry_read.c" "${CHAIN_BASE[@]}"
-    chain_program seeds_check "$CHECKS/vendor_bin_layouts/nvidia/seeds_check.c" \
-        "$NVIDIA/sass_listing_seeds/memory_operands.c" "$NVIDIA/sass_listing_seeds/qualifiers.c" "${CHAIN_BASE[@]}"
+    chain_program seeds_check "$TOP/deps/verto/utils/test/src/cu/transpiler/vendor_bin_layouts/nvidia/seeds_check.c" \
+        "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/sass_listing_seeds/memory_operands.c" "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/sass_listing_seeds/qualifiers.c" "${CHAIN_BASE[@]}"
     local format
     for format in kqr who ksc krf kdm; do
-        chain_program "${format}_check" "$TOP/utils/test/src/cu/types/file_defs/$format/${format}_check.c" "${CHAIN_FORMATS[@]}"
+        # the check of a format is with its reader, here or in base
+        local check="$TOP/utils/test/src/cu/types/file_defs/$format/${format}_check.c"
+        [ -f "$check" ] || check="$TOP/deps/base/utils/test/src/cu/types/file_defs/$format/${format}_check.c"
+        chain_program "${format}_check" "$check" "${CHAIN_FORMATS[@]}"
     done
     chain_program qry_rows_check "$TOP/utils/test/src/cu/types/file_defs/qry/qry_rows_check.c" "${CHAIN_FORMATS[@]}"
     chain_program qry_files_check "$TOP/utils/test/src/cu/types/file_defs/qry/qry_files_check.c" "${CHAIN_FORMATS[@]}"

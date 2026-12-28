@@ -15,7 +15,7 @@ TEST="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TEST_CU="$TEST"
 TOP="$(cd "$TEST/../../../../../.." && pwd)"
 source "$TOP/utils/tools/toolchain_where.sh"
-source "$TOP/deps/orior/includes/build_sources.sh"
+source "$TOP/includes/build_sources.sh"
 INTERFACE="$TOP/src/cu/transpiler/lstar/interface"
 CODEGEN="$TOP/deps/orior/src/cu/transpiler/rmc"
 CODEGEN_CU="$TOP/deps/orior/src/cu/transpiler/rmc"
@@ -64,7 +64,7 @@ OBJECTS=()
 # the formats' objects, which the PTX probe links too: its ruleset reader reads a ruleset's .ksc as the run stores it
 # (qry_member.h). The probe is a program of the platform, and links MMgr's line with the platform
 # (exact_types_platform_link)
-source "$TOP/deps/orior/includes/build_sources.sh"
+source "$TOP/includes/build_sources.sh"
 exact_types_device_platform_link || exit 1
 declare -A FORMAT_SOURCE=()
 for source in "${FILE_DEFS_FORMATS[@]}"; do
@@ -116,16 +116,16 @@ TESSERA="$TOP/deps/tessera/includes/compute/tessera"
 EXACT_TYPES_PROGRAM_FLAGS=("${FILE_DEFS_MMGR_FLAGS[@]}")
 exact_types_device_program "$OUT/orior_cubin_run" "$NVIDIA/cubin_run.c" "$NVIDIA"/cubin_run/*.c \
     "$TOP/deps/verto/includes/platform/windows/windows_mmio_read.c" "$TOP/includes/platform/windows/windows_driver_events.c" \
-    "$TOP/includes/platform/posix/posix_driver_events.c" "$NVIDIA"/cubin_safe/*.c "$NVIDIA/tables/nvidia_read.c" \
-    "$NVIDIA/tables/choices.c" "$NVIDIA/cubin_write.c" "$LAYOUTS/container_write.c" "$LAYOUTS/container_pattern.c" \
-    "$LAYOUTS/container_layout.c" "$NVIDIA"/sass_assemble/*.c "$NVIDIA"/sass_machine/*.c "${FILE_DEFS_FORMATS[@]}" \
+    "$TOP/includes/platform/posix/posix_driver_events.c" "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/cubin_safe"/*.c "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/nvidia_read.c" \
+    "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/choices.c" "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/cubin_write.c" "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/container_write.c" "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/container_pattern.c" \
+    "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/container_layout.c" "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/sass_assemble"/*.c "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/sass_machine"/*.c "${FILE_DEFS_FORMATS[@]}" \
     "$TESSERA"/tessera_client_{socket,jobs}.c "$TESSERA"/tessera_{paths,frame,self}.c "${PLATFORM_TESSERA_LINK[@]}" \
     "${PLATFORM_PROGRAMS[@]}" "$TOP/deps/base/includes/codecs/obsignatio/obsignatio_hash.cu" "$TOP/deps/tessera/includes/compute/tessera/obsignatio_seal.cu" ||
     { echo "  build failed: the carrier did not build"; exit 1; }
 cc -std=c11 "${FILE_DEFS_LTO_CC[@]}" "${PLATFORM_LINUX_WORDS[@]+"${PLATFORM_LINUX_WORDS[@]}"}" -O2 -Wall -Wextra -pthread \
     -I "$TOP/deps/orior/src/cu/engine" "${FILE_DEFS_MMGR_FLAGS[@]}" -o "$OUT/orior_measuring_stick_query" \
-    "$NVIDIA/measuring_stick_query.c" "$NVIDIA"/measuring_stick_query/*.c "$NVIDIA/tables/nvidia_read.c" \
-    "$NVIDIA/tables/choices.c" "$NVIDIA/tables/nvidia_print.c" "$INTERFACE/lstar_interface.c" "${PLATFORM_PROBE[@]}" \
+    "$NVIDIA/measuring_stick_query.c" "$NVIDIA"/measuring_stick_query/*.c "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/nvidia_read.c" \
+    "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/choices.c" "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/nvidia_print.c" "$INTERFACE/lstar_interface.c" "${PLATFORM_PROBE[@]}" \
     "$INTERFACE/interface_names.c" "${FILE_DEFS_FORMATS[@]}" "${FILE_DEFS_LINEA[@]}" "${EXACT_TYPES_PLATFORM[@]}" \
     "${EXACT_TYPES_CARCER[@]}" "${EXACT_TYPES_LIBRARIES[@]}" ||
     { echo "  build failed: the cross did not build"; exit 1; }
@@ -137,9 +137,9 @@ TABLE="$TOP/deps/base/includes/file_defs/table"
 FIRST="${ARCHES%% *}"
 # the words of the carrier, of its pop and of its cross, as includes/compute/learn/pairs.c puts them (query_pairs_words_add)
 CARRIED=(--carrier "$CARRIER" --faulted "$TABLE/$FIRST.faulted.txt" --gated gated.txt "$TABLE/$FIRST.khw"
-    "$NVIDIA/elf64_nvidia.tsv"
+    "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/elf64_nvidia.tsv"
     --pop "$CARRIER" --dry --diff-output-against-vendor --faulted "$TABLE/$FIRST.faulted.txt" "$TABLE/$FIRST.khw"
-    "$NVIDIA/elf64_nvidia.tsv"
+    "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/elf64_nvidia.tsv"
     --cross "$CROSS" "$(type -P nvdisasm)" "SM${FIRST#sm_}" airlock.md gated.txt)
 source "$TOP/src/cu/transpiler/lstar/protocol/qry_run.sh"
 qry_writer_built "$OUT"

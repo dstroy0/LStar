@@ -19,4 +19,5 @@ includes/develop/runs/retention.c	query_writer_get	writer->qry	args->qry	1	bound
 includes/develop/runs/retention.c	query_writers_read	names[rates]	name	1	bounded	679f7a924cd2988e	name is the tail of a runs_alloc path, a QUERY_PATH_MAX_LEN row that the walk writes by a line, and each names row is QUERY_PATH_MAX_LEN
 includes/develop/runs/retention_part.c	query_on_the_part	plain	args->apps	1	bounded	4791351a1b85f12e	plain is a cell of size plus 1 bytes, measured from the same text the copy takes
 includes/develop/runs/writer_records.c	query_writer_records_import_list	names	args->list_entries	1	bounded	65759b3886b983fe	names is a cell of size plus 1 bytes, measured from the same text the copy takes
+includes/develop/tools/query_programs.c	query_cl_install	s_walk.folder	s_bases[base]	1	bounded	2c78e2aa6937ece8	the two texts are constants of the call, each below 128 bytes, and the folder is 1024
 includes/program/command_line/commands_list.c	query_names_walk	stem	args->name	1	bounded	fd12c9ac41ae81aa	the check above refuses a stem of QUERY_NAME_MAX_LEN or more, the room of stem

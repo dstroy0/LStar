@@ -14,7 +14,7 @@ if [ -z "${LSTAR_BUILD_TOP:-}" ]; then
     # the headers of a dep by their path under its includes
     FILE_DEFS_OWN_FOLDERS=(-I "$LSTAR_BUILD_TOP/includes" -I "$LSTAR_BUILD_TOP/src/cu"
         -I "$LSTAR_BUILD_TOP/deps/verto/includes" -I "$LSTAR_BUILD_TOP/deps/verto/src/cu"
-        -I "$LSTAR_BUILD_TOP/deps/orior/src/cu" -I "$LSTAR_BUILD_TOP"
+        -I "$LSTAR_BUILD_TOP/deps/orior/includes" -I "$LSTAR_BUILD_TOP/deps/orior/src/cu" -I "$LSTAR_BUILD_TOP"
         -I "$LSTAR_BUILD_TOP/deps/arto/includes" -I "$LSTAR_BUILD_TOP/deps/tessera/includes")
     source "$LSTAR_BUILD_TOP/deps/base/includes/base/exact_types/exact_types.sh"
     source "$LSTAR_BUILD_TOP/deps/tessera/includes/compute/tessera/tessera_sources.sh"

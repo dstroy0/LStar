@@ -20,7 +20,7 @@ export QRY_TOP
 # the writer and the reader copy and compare through MMgr, whose sources the writer compiles beside them. The writer
 # is a program of the platform
 source "$QRY_TOP/utils/tools/toolchain_where.sh"
-source "$QRY_TOP/deps/orior/includes/build_sources.sh"
+source "$QRY_TOP/includes/build_sources.sh"
 
 qry_writer_built() {
     local folder="$1"

@@ -23,7 +23,7 @@ mkdir -p "$OUT/decode"
 source "$TOP/src/cu/transpiler/lstar/protocol/qry_run.sh"
 # the program is a program of the platform: it links the process stage, the pool, the system calls and the carcer
 source "$TOP/utils/tools/toolchain_where.sh"
-source "$TOP/deps/orior/includes/build_sources.sh"
+source "$TOP/includes/build_sources.sh"
 qry_writer_built "$OUT"
 # the CUDA toolkit's disassembler names the fields, as this tree's imp finds it
 toolchain_where cuda nvdisasm > /dev/null || exit 1

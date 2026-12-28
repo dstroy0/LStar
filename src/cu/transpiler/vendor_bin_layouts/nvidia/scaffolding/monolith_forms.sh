@@ -18,7 +18,7 @@ fi
 
 TOP="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../../../.." && pwd)"
 source "$TOP/utils/tools/toolchain_where.sh"
-source "$TOP/deps/orior/includes/build_sources.sh"
+source "$TOP/includes/build_sources.sh"
 HERE="$TOP/src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding"
 RULESETS="$TOP/deps/base/includes/file_defs/table"
 CYCLE="$TOP/deps/orior/src/cu/engine/analysis/cycle"
@@ -33,7 +33,7 @@ KEY_SCHEDULE="$TOP/deps/orior/src/cu/engine/analysis/key_schedule"
 KEY_SCHEDULE_CU="$TOP/deps/orior/src/cu/engine/analysis/key_schedule"
 NO_ROUNDING_EXPORT="$TOP/deps/export/includes/base/exact_types/integers"
 NO_ROUNDING="$TOP/deps/base/includes/base/exact_types/integers"
-source "$TOP/deps/orior/includes/build_sources.sh"
+source "$TOP/includes/build_sources.sh"
 OUT="$TOP/build/monolith/forms"
 # the objects, in a folder that the LTO flags name, so that an object of other flags is not current
 OBJECT_OUT="$OUT/objects_$FILE_DEFS_LTO_KEY"
