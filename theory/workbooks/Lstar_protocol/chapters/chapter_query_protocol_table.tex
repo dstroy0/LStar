@@ -5,13 +5,13 @@
 
 \textbf{Scope:} each step between a question put to a target and a branch that consumes the answer. That is the ask, the unbound and bound passes, the gate, the order of asks, the contention read, cross-branch comparison and the record.
 
-Its inputs are the entries of \texttt{Lstar.\allowbreak{}klq}, the bridge between languages, and of each language's \texttt{.\allowbreak{}klm}. Each step gives back entries of them. The protocol's form and its mnemonics are in gnascor.md. Its open work is in this table. That is each step's next move, then the protocol and its open work, then the run as a database. Statuses follow README.md, and each status names the run behind it.
+Its inputs are the entries of \texttt{Lstar.\allowbreak{}klq}, the bridge between languages, and of each language's \texttt{.\allowbreak{}klm}. Each step gives back entries of them. The protocol's form and its mnemonics are in gnascor.md. Its open work is in this table. That is each step's next move, then the protocol and its open work, then the run as a database. Statuses follow \href{https://github.com/dstroy0/orior/blob/main/theory/workbooks/engine/README.md}{README.md}, and each status names the run behind it.
 
 \section{\texorpdfstring{The rule the protocol must satisfy}{The rule the protocol must satisfy}}
 
 \textbf{Gate, then rank. Never one score.} A relation holds or it does not, and that answer carries no noise. A cost is a measurement, and each cost carries noise. The gate decides which candidates are admissible, and the rank orders the survivors; nothing ever adds the two together. Kept apart, a noisy cost can cost speed, and can never cost correctness.
 
-The engine already holds this rule in its own descent (\texttt{includes/\allowbreak{}compute/\allowbreak{}instrument/\allowbreak{}orior/\allowbreak{}orior\_\allowbreak{}descent.\allowbreak{}h}). Survival is a conjunction, and order cannot change a conjunction. A planner that steers badly costs speed, and never a wrong survivor.
+The engine already holds this rule in its own descent (\texttt{deps/\allowbreak{}orior/\allowbreak{}includes/\allowbreak{}compute/\allowbreak{}instrument/\allowbreak{}orior/\allowbreak{}orior\_\allowbreak{}descent.\allowbreak{}h}). Survival is a conjunction, and order cannot change a conjunction. A planner that steers badly costs speed, and never a wrong survivor.
 
 \textbf{Steer on what we know to be true.} Each relation of the ladder is arithmetic that each system that computes agrees about, and the host computes it. The host plans the gate against that ground truth.
 
@@ -216,7 +216,7 @@ file & holds \\
 \end{longtable}
 }
 
-\textbf{The bridge.} \texttt{src/\allowbreak{}cu/\allowbreak{}transpiler/\allowbreak{}lstar/\allowbreak{}protocol/\allowbreak{}table/\allowbreak{}}
+\textbf{The bridge.} \texttt{deps/\allowbreak{}verto/\allowbreak{}src/\allowbreak{}cu/\allowbreak{}transpiler/\allowbreak{}table/\allowbreak{}}
 
 {\small
 \setlength{\tabcolsep}{6pt}
@@ -239,9 +239,9 @@ Git tracks the rulesets \texttt{c.\allowbreak{}krs}, \texttt{cu.\allowbreak{}krs
 \textbf{The query.} It has three parts:
 
 \begin{itemize}
-\item the query, in C at \texttt{ui/\allowbreak{}query/\allowbreak{}src} (the section “The query” below);
-\item \texttt{ui/\allowbreak{}cli/\allowbreak{}src/\allowbreak{}runs/\allowbreak{}query\_\allowbreak{}jobs.\allowbreak{}c}, its face on the command line;
-\item an item of the Protocol menu in \texttt{ui/\allowbreak{}cli/\allowbreak{}commands.\allowbreak{}json}, the one list that the command line and the window both read.
+\item the query, in C at \texttt{includes/\allowbreak{}develop} (the section “The query” below);
+\item \texttt{deps/\allowbreak{}tabvla/\allowbreak{}ui/\allowbreak{}cli/\allowbreak{}src/\allowbreak{}runs/\allowbreak{}query\_\allowbreak{}jobs.\allowbreak{}c}, its face on the command line;
+\item an item of the Protocol menu in \texttt{deps/\allowbreak{}tabvla/\allowbreak{}ui/\allowbreak{}cli/\allowbreak{}commands.\allowbreak{}json}, the one list that the command line and the window both read.
 \end{itemize}
 
 \texttt{imp protocol query -\allowbreak{}-\allowbreak{}<from> -\allowbreak{}-\allowbreak{}<to> [-\allowbreak{}-\allowbreak{}<part>]} names three things. They are the language of the program, the target language, and the part where it runs. The bridge's folder must hold each whole: a language as its \texttt{.\allowbreak{}klm} and \texttt{.\allowbreak{}krs}, and a part as its \texttt{.\allowbreak{}khw}, \texttt{.\allowbreak{}kqr} and \texttt{.\allowbreak{}ksc}.
@@ -287,7 +287,7 @@ file & holds \\
 
 \textbf{The record, checked.} \texttt{utils/\allowbreak{}test/\allowbreak{}src/\allowbreak{}cu/\allowbreak{}types/\allowbreak{}file\_\allowbreak{}defs/\allowbreak{}kqr/\allowbreak{}kqr\_\allowbreak{}check.\allowbreak{}c}, built and run by \texttt{chain\_\allowbreak{}check.\allowbreak{}sh}: R read whole and written whole, an ask it holds not put again (Q9).
 
-\textbf{The relations, checked.} \texttt{utils/\allowbreak{}test/\allowbreak{}src/\allowbreak{}cu/\allowbreak{}transpiler/\allowbreak{}rmc/\allowbreak{}ruleset\_\allowbreak{}read\_\allowbreak{}test.\allowbreak{}cu}, run by \texttt{ruleset\_\allowbreak{}read\_\allowbreak{}test.\allowbreak{}sh}: every target's files and the map between cu's and sass's (Q19).
+\textbf{The relations, checked.} \texttt{deps/\allowbreak{}verto/\allowbreak{}utils/\allowbreak{}test/\allowbreak{}src/\allowbreak{}cu/\allowbreak{}transpiler/\allowbreak{}rmc/\allowbreak{}ruleset\_\allowbreak{}read\_\allowbreak{}test.\allowbreak{}cu}, run by \texttt{ruleset\_\allowbreak{}read\_\allowbreak{}test.\allowbreak{}sh}: every target's files and the map between cu's and sass's (Q19).
 
 \textbf{The part, asked.} \texttt{src/\allowbreak{}cu/\allowbreak{}transpiler/\allowbreak{}vendor\_\allowbreak{}bin\_\allowbreak{}layouts/\allowbreak{}nvidia/\allowbreak{}scaffolding/\allowbreak{}}: the SASS probe (\texttt{interface\_\allowbreak{}sass\_\allowbreak{}probe\_\allowbreak{}*.\allowbreak{}c}, \texttt{interface\_\allowbreak{}sass\_\allowbreak{}probe.\allowbreak{}h}), its runs (\texttt{interface\_\allowbreak{}sass\_\allowbreak{}*.\allowbreak{}sh}) and their records (\texttt{interface\_\allowbreak{}sass\_\allowbreak{}*.\allowbreak{}md}) (Q16, Q17). The probe goes through the toolkit and is scaffolding, an answer key and never the run channel.
 
@@ -308,7 +308,7 @@ file & holds \\
 \tablerecord{\textbf{Q2. The unbound pass and the baseline}}
 \begin{description}
 \item[{the algebra it holds to}] An ask with no bound returns its cost in place of a bit. The spread of those costs is \texttt{.\allowbreak{}knf}, and every bound after is expressed against it. Over the bridge a cost is retained at the key it was read at, its spread beside it, and a cost read in one language is read at the same key in another.
-\item[{does}] \texttt{monolith\_\allowbreak{}cost} (\texttt{src/\allowbreak{}cu/\allowbreak{}transpiler/\allowbreak{}vendor\_\allowbreak{}bin\_\allowbreak{}layouts/\allowbreak{}nvidia/\allowbreak{}monolith.\allowbreak{}cu}) reads the part's clock (\texttt{CS2R SR\_\allowbreak{}CLOCKLO}) before and after a chain of each base precept, 100 steps a turn and \texttt{turns} turns, every step one PTX instruction under a predicate read from a parameter the assembler cannot see, and each precept again interleaved with every other. \texttt{monolith\_\allowbreak{}run} puts it \texttt{cost runs} times and reads each section's least m, its spread s and its mean, and holds every chain's last word to \texttt{precept\_\allowbreak{}applied} on the host.
+\item[{does}] \texttt{monolith\_\allowbreak{}cost} (\texttt{deps/\allowbreak{}verto/\allowbreak{}src/\allowbreak{}cu/\allowbreak{}transpiler/\allowbreak{}vendor\_\allowbreak{}bin\_\allowbreak{}layouts/\allowbreak{}nvidia/\allowbreak{}monolith.\allowbreak{}cu}) reads the part's clock (\texttt{CS2R SR\_\allowbreak{}CLOCKLO}) before and after a chain of each base precept, 100 steps a turn and \texttt{turns} turns, every step one PTX instruction under a predicate read from a parameter the assembler cannot see, and each precept again interleaved with every other. \texttt{monolith\_\allowbreak{}run} puts it \texttt{cost runs} times and reads each section's least m, its spread s and its mean, and holds every chain's last word to \texttt{precept\_\allowbreak{}applied} on the host.
 \item[{wants}] A watchdog stop marked as a censored sample and not a cost. A reference ask put alongside each real one, in the same conditions.
 \item[{tried, and what it gave}] \textbf{Measured} on the RTX 3070, sm\_\allowbreak{}86 (\texttt{monolith\_\allowbreak{}run}, 10000 turns of 100 steps, 16 runs, 315 checks, 0 failed): every single-instruction precept reads m = 4.05 to 4.06 cycles a step, NAND and NOR 8.05, NOP and MOV 0. The spread s reaches 2.22 cycles a step alone and 2.53 interleaved, and the means, 4.14 to 4.45, sit inside it. A chain written plainly comes out of the assembler as one instruction a turn, an empty fence after each step notwithstanding; predicated, every step is retained.
 \item[{status}] \textbf{measured}
@@ -458,7 +458,7 @@ file & holds \\
 \tablerecord{\textbf{Q17. Checked against NVIDIA's compiler}}
 \begin{description}
 \item[{the algebra it holds to}] A program written as C source and as the part's own code answers the same on every lane and costs no more than what NVIDIA's compiler writes for the C (P8). Where it costs more, the forms NVIDIA's compiler wrote over that run are the next positions Q16 asks. Its listing is a reading of what the part can do and never a rule: a form enters a ruleset once the part answers for it. Over the bridge the program's lane is read \texttt{cu.\allowbreak{}klm} to \texttt{Lstar.\allowbreak{}klq} to \texttt{sass.\allowbreak{}klm}, and a relation the map holds is a line the lane cannot be read through as it is (P8).
-\item[{does}] The monolith (\texttt{src/\allowbreak{}cu/\allowbreak{}transpiler/\allowbreak{}vendor\_\allowbreak{}bin\_\allowbreak{}layouts/\allowbreak{}nvidia/\allowbreak{}monolith.\allowbreak{}cu}): one program holding every base precept between tags, built once by NVIDIA's compiler, its listing the answer key. \texttt{src/\allowbreak{}cu/\allowbreak{}transpiler/\allowbreak{}vendor\_\allowbreak{}bin\_\allowbreak{}layouts/\allowbreak{}nvidia/\allowbreak{}scaffolding/\allowbreak{}monolith\_\allowbreak{}emit.\allowbreak{}sh} holds every block against our reader, our assembler and the word our compiler writes the block's precept with through \texttt{sass.\allowbreak{}krs}, and writes \texttt{monolith\_\allowbreak{}differences.\allowbreak{}md} whole on every run. \texttt{src/\allowbreak{}cu/\allowbreak{}transpiler/\allowbreak{}vendor\_\allowbreak{}bin\_\allowbreak{}layouts/\allowbreak{}nvidia/\allowbreak{}scaffolding/\allowbreak{}sass\_\allowbreak{}lane\_\allowbreak{}needs.\allowbreak{}sh} decides the 8 record programs the host oracle runs for SASS: 16 lane programs written, 84 of the schema's 99 forms asked, every instruction assembled against sm\_\allowbreak{}86's machine file (936 for arithmetic, 1110 for division, 0 refused), and no lane run on the part. The same programs run as C source on the record tests (engine\_\allowbreak{}table.md, item 11).
+\item[{does}] The monolith (\texttt{deps/\allowbreak{}verto/\allowbreak{}src/\allowbreak{}cu/\allowbreak{}transpiler/\allowbreak{}vendor\_\allowbreak{}bin\_\allowbreak{}layouts/\allowbreak{}nvidia/\allowbreak{}monolith.\allowbreak{}cu}): one program holding every base precept between tags, built once by NVIDIA's compiler, its listing the answer key. \texttt{deps/\allowbreak{}verto/\allowbreak{}src/\allowbreak{}cu/\allowbreak{}transpiler/\allowbreak{}vendor\_\allowbreak{}bin\_\allowbreak{}layouts/\allowbreak{}nvidia/\allowbreak{}scaffolding/\allowbreak{}monolith\_\allowbreak{}emit.\allowbreak{}sh} holds every block against our reader, our assembler and the word our compiler writes the block's precept with through \texttt{sass.\allowbreak{}krs}, and writes \texttt{monolith\_\allowbreak{}differences.\allowbreak{}md} whole on every run. \texttt{deps/\allowbreak{}verto/\allowbreak{}src/\allowbreak{}cu/\allowbreak{}transpiler/\allowbreak{}vendor\_\allowbreak{}bin\_\allowbreak{}layouts/\allowbreak{}nvidia/\allowbreak{}scaffolding/\allowbreak{}sass\_\allowbreak{}lane\_\allowbreak{}needs.\allowbreak{}sh} decides the 8 record programs the host oracle runs for SASS: 16 lane programs written, 84 of the schema's 99 forms asked, every instruction assembled against sm\_\allowbreak{}86's machine file (936 for arithmetic, 1110 for division, 0 refused), and no lane run on the part. The same programs run as C source on the record tests (\href{https://github.com/dstroy0/orior/blob/main/theory/workbooks/engine/engine_table.md}{engine\_\allowbreak{}table.md}, item 11).
 \item[{wants}] Each lane assembled into a cubin and run where its C route runs; both read word for word against the host; both timed (P6) and their instructions counted; every program where ours costs more read form by form against NVIDIA's listing.
 \item[{tried, and what it gave}] \textbf{Measured} (\texttt{monolith\_\allowbreak{}differences.\allowbreak{}md}, 98 of NVIDIA's instructions over 18 blocks): where the machine file holds a form, our reader gives NVIDIA's text and our assembler its operation bits on every instruction. 1 has operation bits apart and 85 scheduler bits apart. \textbf{Measured}, each field the disassembler hides put to the disassembler a bit at a time: a field whose value renames the operation (\texttt{IMAD}'s multiplier at bits 32 to 63, \texttt{.\allowbreak{}MOV} at 0 and \texttt{.\allowbreak{}IADD} at 1), one whose 0 drops the operand (\texttt{BPT.\allowbreak{}TRAP}'s code from bit 34), the descriptor register a \texttt{term[URn]} address does not name, and an operand a form holds and does not print, whose run a sibling one bit away prints (\texttt{IMAD}'s carry-in at 87 to 90, in 685 forms). \textbf{Measured} on the part (\texttt{interface\_\allowbreak{}sass\_\allowbreak{}unprinted.\allowbreak{}md}: every value of each field written into a question's instruction and run over one case, no disassembler asked): \texttt{IMAD}'s carry-in without \texttt{.\allowbreak{}X} and \texttt{ISETP}'s predicate at 68 to 71 without \texttt{.\allowbreak{}EX} answer as printed at all 16 values. The 1 instruction still apart, \texttt{IMAD.\allowbreak{}IADD} with P2 at 87 to 90 where NVIDIA writes !PT, is apart only at bits the part does not read there. The load's bits 64 to 67 are one predicate, its index inverted at 64 to 66 with 000 for PT and bit 67 negating it, and a load whose predicate is false writes 0. Our assembler writes a printed load predicate there inverted, and the part answers P1, P2, !P1, !P2 and !PT as written. The descriptor register of the load (32 to 37) and of the store (64 to 69) is read whether bit 101 is set or clear: an odd register or UR62 is refused as an illegal instruction, and every even one below answers as printed whatever it holds. Bits 38 and 39 of the load and 70 and 71 of the store answer as printed at every value. \textbf{Measured} on the part over every form holding an unprinted operand (\texttt{interface\_\allowbreak{}sass\_\allowbreak{}unprinted\_\allowbreak{}forms.\allowbreak{}md}, each form written with its operands filled by their types, four copies to a run): of 437 forms, 368 are asked, and 375 of their 379 runs answer alike at every value asked, every \texttt{ISETP}, \texttt{IMAD}, \texttt{LEA}, \texttt{HFMA2}, \texttt{F2FP}, \texttt{UIMAD} and \texttt{ULEA} among them. A kernel refuses a register number past the count it declares: \texttt{F2FP}'s run at 64 to 72 is refused at bits 68 to 71 under the 10 the pattern declares and answers alike at every bit under 255. None of the 40 atomics holding an unprinted register at 64 to 71 runs at its own bits: 22 are refused as illegal instructions, and 18 take a 32-bit or shared address nothing in the question backs. Every one was reached by turning bits; NVIDIA's compiler writes an atomic only for an atomic on \texttt{.\allowbreak{}global} through a 64-bit pointer, \texttt{ATOMG.\allowbreak{}E.\allowbreak{}ADD.\allowbreak{}64.\allowbreak{}STRONG.\allowbreak{}GPU} for \texttt{atom.\allowbreak{}global.\allowbreak{}add.\allowbreak{}u64}, \texttt{ATOMG.\allowbreak{}E.\allowbreak{}CAS.\allowbreak{}64.\allowbreak{}STRONG.\allowbreak{}GPU} for \texttt{atom.\allowbreak{}global.\allowbreak{}cas.\allowbreak{}b64} and \texttt{RED.\allowbreak{}E.\allowbreak{}ADD.\allowbreak{}STRONG.\allowbreak{}GPU} for \texttt{red.\allowbreak{}global.\allowbreak{}add.\allowbreak{}u32}. On its 64-bit add, run at every value of bits 64 to 71: 64 to 69 are the descriptor register, an odd one or UR62 refused and every other answering as printed whatever it holds; bit 70 clear is refused as an illegal address, and bit 71 set beside it as an illegal instruction. The pair R100 and R101 named there answers as printed at 0, at 4 and at 1 in its high word: no register is read from those bits. Asked of the part by \texttt{learn turns} and \texttt{learn registers} (\texttt{src/\allowbreak{}cu/\allowbreak{}transpiler/\allowbreak{}lstar/\allowbreak{}protocol/\allowbreak{}khw\_\allowbreak{}learn/\allowbreak{}khw\_\allowbreak{}learn.\allowbreak{}c}), each operation bit of every form turned and run, no disassembler asked, and the runs it reads kept in the machine file: a turned bit whose opcode holds a control transfer, a wait or no form is not run (P9). Our compiler writes AND, OR and XOR bit for bit, and JCC's guard and operation; SHL and SHR one bit apart, NVIDIA's \texttt{.\allowbreak{}W} against a clamp that answers 0 for a count of 32 or more where the precept wraps it; ADD and SUB as \texttt{IADD3} where NVIDIA writes \texttt{IMAD.\allowbreak{}IADD}; and for NOT, NAND, NOR, ASR, ROL, ROR and BRA it has no word. \textbf{Measured}, cost (P6): NVIDIA writes NAND and NOR as two \texttt{LOP3}, 8.05 cycles a step, where one \texttt{LOP3} is the gate, and ROL and ROR with the source's guard in front of the one \texttt{SHF} the part needs.
 \item[{status}] \textbf{measured} (the monolith and its record), \textbf{built} (the 16 lanes), \textbf{theory} (the lanes beside their C route)
@@ -692,7 +692,7 @@ An ask that holds a read with a wait carries its own bound in the body. That is 
 
 A check runs on an ask that turns an instruction's bits, before the ask goes out. The opcode, the low word's bits 0 to 11, names the operation. A turned instruction goes to the part only where its key holds forms in the machine file, with no control transfer or wait among them. Such an instruction falls through, whatever its other bits hold. A turn past the key leaves the operation as it was.
 
-Each other turn gets a skipped mark, and runs on nothing. That closes the first context above for each key that the machine file holds (\texttt{src/\allowbreak{}cu/\allowbreak{}transpiler/\allowbreak{}vendor\_\allowbreak{}bin\_\allowbreak{}layouts/\allowbreak{}nvidia/\allowbreak{}cubin\_\allowbreak{}safe/\allowbreak{}rules.\allowbreak{}c}, Q17).
+Each other turn gets a skipped mark, and runs on nothing. That closes the first context above for each key that the machine file holds (\texttt{deps/\allowbreak{}verto/\allowbreak{}src/\allowbreak{}cu/\allowbreak{}transpiler/\allowbreak{}vendor\_\allowbreak{}bin\_\allowbreak{}layouts/\allowbreak{}nvidia/\allowbreak{}cubin\_\allowbreak{}safe/\allowbreak{}rules.\allowbreak{}c}, Q17).
 
 The assembler sets the scheduler word once for a run, and no turned bit reaches it (\texttt{sass\_\allowbreak{}control\_\allowbreak{}safe}). It writes each instruction:
 
@@ -992,9 +992,9 @@ case & h = add & or & xor & and & take & mul \\
 
 A pair alike on each k in K stays gray, with |K| its reading. A case closes a pair once, and a closed pair gets no second ask (P5).
 
-\textbf{Step 8. The bound in place of a counterexample.} An L* learner asks whether a conjecture is the machine. When it is not, the learner gets a case apart. The part gives no such case. K stands in for it, as a test suite does (learning\_\allowbreak{}a\_\allowbreak{}ruleset.md).
+\textbf{Step 8. The bound in place of a counterexample.} An L* learner asks whether a conjecture is the machine. When it is not, the learner gets a case apart. The part gives no such case. K stands in for it, as a test suite does (\href{https://github.com/dstroy0/orior/blob/main/theory/thought_experiments/engine/learning_a_ruleset.md}{learning\_\allowbreak{}a\_\allowbreak{}ruleset.md}).
 
-An operation on words holds no state, and so the bound is on cases, and not on states. A form is exact on K, and gray past it. A two-operand form of 32 bits has 2\textasciicircum{}64 cases. Only an added case finds a form apart on a case outside K. \textbf{Measured} at 16 bits: 55 forms on all 65,536 cases, against the integers of the host (learning\_\allowbreak{}a\_\allowbreak{}ruleset.md, Status).
+An operation on words holds no state, and so the bound is on cases, and not on states. A form is exact on K, and gray past it. A two-operand form of 32 bits has 2\textasciicircum{}64 cases. Only an added case finds a form apart on a case outside K. \textbf{Measured} at 16 bits: 55 forms on all 65,536 cases, against the integers of the host (\href{https://github.com/dstroy0/orior/blob/main/theory/thought_experiments/engine/learning_a_ruleset.md}{learning\_\allowbreak{}a\_\allowbreak{}ruleset.md}, Status).
 
 \textbf{Where the questions have bounds.} Each step asks only what the step before it can hold. Each bound is a place where the ruleset is gray. Read off the stick's 1016 questions:
 
@@ -1628,7 +1628,7 @@ a model holding state & f(k\_\allowbreak{}1 … k\_\allowbreak{}n) over sequence
 \end{longtable}
 }
 
-The last row is the stick's memory, atomic, warp and sync questions, 72 of them. A per-lane relation does not reach them. They ask a sequence of an answerer that holds state. They are exact only up to a stated bound on its states (learning\_\allowbreak{}a\_\allowbreak{}ruleset.md).
+The last row is the stick's memory, atomic, warp and sync questions, 72 of them. A per-lane relation does not reach them. They ask a sequence of an answerer that holds state. They are exact only up to a stated bound on its states (\href{https://github.com/dstroy0/orior/blob/main/theory/thought_experiments/engine/learning_a_ruleset.md}{learning\_\allowbreak{}a\_\allowbreak{}ruleset.md}).
 
 \textbf{Collapse 1. One relation for each exact answer.} The host gives an exact value, bracketed at the result's width w. Each ask of it is f(k) ∈ [down(k), up(k)].
 
@@ -2007,12 +2007,12 @@ The channel samples the range coarse with the classify ask. The gate's descent s
 
 The width of a decoded region reads last, from the mask that a LIVE register gives back when written all ones. The part sets the width, and no hand writes it. On that rests the part's run channel: the records found this way, with the known order, its solve and the descent over them. NVRTC, nvJitLink and the CUDA runtime leave the loop once a written form goes to a record, and its bit reads back.
 
-\textbf{The monolith.} Our compiler gets its check against the monolith (\texttt{src/\allowbreak{}cu/\allowbreak{}transpiler/\allowbreak{}vendor\_\allowbreak{}bin\_\allowbreak{}layouts/\allowbreak{}nvidia/\allowbreak{}monolith.\allowbreak{}cu}).
+\textbf{The monolith.} Our compiler gets its check against the monolith (\texttt{deps/\allowbreak{}verto/\allowbreak{}src/\allowbreak{}cu/\allowbreak{}transpiler/\allowbreak{}vendor\_\allowbreak{}bin\_\allowbreak{}layouts/\allowbreak{}nvidia/\allowbreak{}monolith.\allowbreak{}cu}).
 
 \begin{itemize}
 \item It is one program, built once by NVIDIA's compiler, with each base precept between tags.
 \item Its listing is the answer key. \texttt{monolith\_\allowbreak{}run} reads its costs on the part.
-\item \texttt{src/\allowbreak{}cu/\allowbreak{}transpiler/\allowbreak{}vendor\_\allowbreak{}bin\_\allowbreak{}layouts/\allowbreak{}nvidia/\allowbreak{}scaffolding/\allowbreak{}monolith\_\allowbreak{}emit.\allowbreak{}sh} holds each block against our reader, our assembler, and the word that our compiler writes it with. It writes \texttt{monolith\_\allowbreak{}differences.\allowbreak{}md} whole on each run.
+\item \texttt{deps/\allowbreak{}verto/\allowbreak{}src/\allowbreak{}cu/\allowbreak{}transpiler/\allowbreak{}vendor\_\allowbreak{}bin\_\allowbreak{}layouts/\allowbreak{}nvidia/\allowbreak{}scaffolding/\allowbreak{}monolith\_\allowbreak{}emit.\allowbreak{}sh} holds each block against our reader, our assembler, and the word that our compiler writes it with. It writes \texttt{monolith\_\allowbreak{}differences.\allowbreak{}md} whole on each run.
 \item Wherever the machine file holds a form, our reader and assembler give NVIDIA's operation bits exactly.
 \end{itemize}
 
@@ -2394,7 +2394,7 @@ The panel lays the pass out as a line of nodes before it runs, one a round, from
 
 It says each step on its console as it begins, \texttt{course: step <k> of <n>: <name>}. It says where it stops, and that it ended.
 
-The app's protocol panel (\texttt{ui/\allowbreak{}README.\allowbreak{}md}, the protocol panel) shows the course as one line.
+The app's protocol panel (\texttt{deps/\allowbreak{}tabvla/\allowbreak{}ui/\allowbreak{}README.\allowbreak{}md}, the protocol panel) shows the course as one line.
 
 \begin{itemize}
 \item A circle for each step holds its name, with the fuse between them.
@@ -2532,7 +2532,7 @@ The oracles are \texttt{accounts.\allowbreak{}oracle.\allowbreak{}tsv}, \texttt{
 An oracle that a program of the run passed as a current file is in the run, and goes to its place. \texttt{orior\_\allowbreak{}kdecode} reads an oracle as the run holds it, the latest blob of its name. Where the run holds none, it reads it from the tree.
 
 \texttt{kdecode\_\allowbreak{}check.\allowbreak{}sh} runs from \texttt{chain\_\allowbreak{}check.\allowbreak{}sh}, on the run that the checks of R, the who and the rows wrote. It holds the select to what the run holds. It decodes the run through its own oracles, with no tree to read one from (12 checks).
-\item The plan blob of the teacher's passes, and the app's protocol panel (\texttt{ui/\allowbreak{}README.\allowbreak{}md}, the protocol panel). The panel reads a live run through \texttt{qry\_\allowbreak{}read}, from where its last read stopped.
+\item The plan blob of the teacher's passes, and the app's protocol panel (\texttt{deps/\allowbreak{}tabvla/\allowbreak{}ui/\allowbreak{}README.\allowbreak{}md}, the protocol panel). The panel reads a live run through \texttt{qry\_\allowbreak{}read}, from where its last read stopped.
 
 \begin{itemize}
 \item \textbf{Built}: the plan and the panel.
@@ -2543,7 +2543,7 @@ An oracle that a program of the run passed as a current file is in the run, and 
 
 \section{\texorpdfstring{The query}{The query}}
 
-\textbf{The run's lifecycle and each loop of the protocol are one C module, \texttt{ui/\allowbreak{}query/\allowbreak{}src}.} The writer, the carrier, the cross and the teacher are C programs of their own.
+\textbf{The run's lifecycle and each loop of the protocol are one C module, \texttt{includes/\allowbreak{}develop}.} The writer, the carrier, the cross and the teacher are C programs of their own.
 
 \begin{itemize}
 \item The run is a database of processes.
@@ -2553,7 +2553,7 @@ An oracle that a program of the run passed as a current file is in the run, and 
 
 The query starts, joins, carries into, reads, leaves, stops and keeps a run. It builds each program where its sources are newer. It holds the order that each loop runs its programs in, with the words that it gives them.
 
-\textbf{Where it lives.} \texttt{ui/\allowbreak{}cli/\allowbreak{}build.\allowbreak{}sh} compiles \texttt{ui/\allowbreak{}query/\allowbreak{}src} into \texttt{imp}, the command line, beside \texttt{ui/\allowbreak{}cli/\allowbreak{}src}. \texttt{query.\allowbreak{}h} is its face. \texttt{query\_\allowbreak{}jobs.\allowbreak{}c} (\texttt{ui/\allowbreak{}cli/\allowbreak{}src/\allowbreak{}runs}) reads its command list.
+\textbf{Where it lives.} \texttt{deps/\allowbreak{}tabvla/\allowbreak{}ui/\allowbreak{}cli/\allowbreak{}build.\allowbreak{}sh} compiles \texttt{includes/\allowbreak{}develop} into \texttt{imp}, the command line, beside \texttt{deps/\allowbreak{}tabvla/\allowbreak{}ui/\allowbreak{}cli/\allowbreak{}src}. \texttt{query.\allowbreak{}h} is its face. \texttt{query\_\allowbreak{}jobs.\allowbreak{}c} (\texttt{deps/\allowbreak{}tabvla/\allowbreak{}ui/\allowbreak{}cli/\allowbreak{}src/\allowbreak{}runs}) reads its command list.
 
 \begin{itemize}
 \item The query gives a plain list of its commands. Each has its id, title, what it is for, its params, and the words that run it (\texttt{commands\_\allowbreak{}list.\allowbreak{}c}).
@@ -2639,7 +2639,7 @@ The query reads a finished run's \texttt{.\allowbreak{}qry} through the same lib
 \item only the newest \texttt{QRY\_\allowbreak{}RETAINED} runs of the folder stay, 64 where it names none.
 \end{enumerate}
 
-A run that the loop started, and did not join, stops its writer however the loop ends. Where \texttt{qry\_\allowbreak{}crystal} builds, the keepers store a run as its crystal, and read it back from there. \texttt{qry\_\allowbreak{}crystal} keeps its build against the engine in \texttt{build/\allowbreak{}qry\_\allowbreak{}crystal/\allowbreak{}engine}, through \texttt{src/\allowbreak{}build\_\allowbreak{}engine.\allowbreak{}sh}, a build script, which stays.
+A run that the loop started, and did not join, stops its writer however the loop ends. Where \texttt{qry\_\allowbreak{}crystal} builds, the keepers store a run as its crystal, and read it back from there. \texttt{qry\_\allowbreak{}crystal} keeps its build against the engine in \texttt{build/\allowbreak{}qry\_\allowbreak{}crystal/\allowbreak{}engine}, through \texttt{deps/\allowbreak{}orior/\allowbreak{}src/\allowbreak{}build\_\allowbreak{}engine.\allowbreak{}sh}, a build script, which stays.
 
 \textbf{The loops.} Each runs its programs with the words below, in the folder below. It carries, reads and leaves what its row holds.
 
@@ -2693,7 +2693,7 @@ Then comes the prompt, a file at a time: \texttt{y}, \texttt{n}, \texttt{all} or
 \item its one step \texttt{imp} itself, with the words \texttt{protocol <command> .\allowbreak{}.\allowbreak{}.\allowbreak{}} filled from the form.
 \end{itemize}
 
-The Protocol menu of \texttt{ui/\allowbreak{}cli/\allowbreak{}commands.\allowbreak{}json} lists each.
+The Protocol menu of \texttt{deps/\allowbreak{}tabvla/\allowbreak{}ui/\allowbreak{}cli/\allowbreak{}commands.\allowbreak{}json} lists each.
 
 \textbf{Errors.} A program's exit code is the loop's.
 
@@ -2718,7 +2718,7 @@ The Protocol menu of \texttt{ui/\allowbreak{}cli/\allowbreak{}commands.\allowbre
 No shell script drives a loop. Each place in a source's comment, and in this table, that names a loop names its command. \texttt{build\_\allowbreak{}stamp.\allowbreak{}sh} stays with the engine's build, and with the examples that source it. \texttt{file\_\allowbreak{}defs.\allowbreak{}sh} and \texttt{qry\_\allowbreak{}run.\allowbreak{}sh} stay with the scaffolding and the checks.
 
 \begin{itemize}
-\item \textbf{Built.} The query in C (\texttt{ui/\allowbreak{}query/\allowbreak{}src}), compiled into \texttt{imp}, with its suites under \texttt{utils/\allowbreak{}test/\allowbreak{}ui/\allowbreak{}query/\allowbreak{}src}.
+\item \textbf{Built.} The query in C (\texttt{includes/\allowbreak{}develop}), compiled into \texttt{imp}, with its suites under \texttt{utils/\allowbreak{}test/\allowbreak{}ui/\allowbreak{}query/\allowbreak{}src}.
 \item \textbf{Measured}, \texttt{learn turns} on sm\_\allowbreak{}86: a round of 8184 questions. The airlock took 6.0 s (pop 1.0 s, cross 4.6 s), and the carrier 2.2 s. The carrier read 7342 questions in 115 readings, with 5424 distinct position encodings.
 \item \textbf{Deferred.} A run's name stamps universal time, where the old scripts stamped local time.
 \end{itemize}
@@ -3502,7 +3502,7 @@ The pool of the program is 256 MB and holds no round.
 \item A standby submits with a wait of 1 s and no override. Where it finds no room, it ends and holds nothing.
 \end{itemize}
 
-\textbf{The faulted table is a file of the tree.} \texttt{src/\allowbreak{}cu/\allowbreak{}transpiler/\allowbreak{}lstar/\allowbreak{}protocol/\allowbreak{}table/\allowbreak{}sm\_\allowbreak{}86.\allowbreak{}faulted.\allowbreak{}txt} holds each encoding that faulted the part. A live carrier refuses to start without \texttt{-\allowbreak{}-\allowbreak{}faulted}. The carrier adds each new fault as a critical addition, and the run leaves the table to the tree.
+\textbf{The faulted table is a file of the tree.} \texttt{deps/\allowbreak{}verto/\allowbreak{}src/\allowbreak{}cu/\allowbreak{}transpiler/\allowbreak{}table/\allowbreak{}sm\_\allowbreak{}86.\allowbreak{}faulted.\allowbreak{}txt} holds each encoding that faulted the part. A live carrier refuses to start without \texttt{-\allowbreak{}-\allowbreak{}faulted}. The carrier adds each new fault as a critical addition, and the run leaves the table to the tree.
 
 \textbf{The likely faulters go last.} A round carries first each question whose probe's opcode class has no line in the faulted table. The class is the low 12 bits of the first word. The likely faulters follow as a second carried pass.
 
