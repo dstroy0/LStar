@@ -3,12 +3,11 @@
 # the verdict, bounded or unread. Last come the digest of the text that a bounded read rests on, and why.
 # unread ceiling: 0
 includes/compute/learn/cross.c	query_list_carried	s_other.qry	args->latest	1	bounded	fbc68016b3ccf35a	the one caller passes latest, a QUERY_PATH_MAX_LEN local that latest_run writes by a line of its room, and s_other.qry is QUERY_PATH_MAX_LEN
-includes/compute/learn/learn_files.c	query_words_text	text	args->text	1	bounded	75ba3514662a26c6	each text row is QUERY_WORD_TEXT_MAX; the callers pass locals that lines fill, of QUERY_WORD_TEXT_MAX, of QUERY_PATH_MAX_LEN, of 64 bytes and of 32
 includes/compute/learn/learn_steps.c	query_offline_files	args->costs	files->costs	1	bounded	4cabd92d80125384	files->costs is a QUERY_PATH_MAX_LEN field, and the one caller passes a QUERY_PATH_MAX_LEN local
 includes/compute/learn/learn_steps.c	query_offline_files	args->machine	files->machine	1	bounded	6eaa43a78d633cbe	files->machine is a QUERY_PATH_MAX_LEN field, and the one caller passes a QUERY_PATH_MAX_LEN local
 includes/compute/learn/learn_steps.c	query_offline_files	args->record	files->record	1	bounded	857d92e33a20eaf7	files->record is a QUERY_PATH_MAX_LEN field, and the one caller passes a QUERY_PATH_MAX_LEN local
 includes/compute/learn/pairs.c	query_identity_writer	&s_writer_setting[at]	args->fields[field]	1	bounded	9638ef9ef140ca20	the check above refuses a field of its capacity or more, and the copy leaves out the NUL
-includes/compute/learn/pairs_modes.c	query_text_identity	run_folder	folder	1	bounded	bb83d62a91a0052b	the one caller fills folder by cellul.copy capped at QUERY_PATH_MAX_LEN, which keeps its NUL in the room, and run_folder is QUERY_PATH_MAX_LEN
+includes/compute/learn/pairs_modes.c	query_text_identity	run_folder	folder	1	bounded	40b37cd7362ec4e9	the one caller fills folder by cellul.copy capped at QUERY_PATH_MAX_LEN, which keeps its NUL in the room, and run_folder is QUERY_PATH_MAX_LEN
 includes/develop/runs/query_run.c	query_run_leave	args->run->left.path[args->run->left.count]	args->paths_characters[at]	1	bounded	bb6a0f912213f6ba	both callers in stick.c give locals of QUERY_PATH_MAX_LEN, the room of a record
 includes/develop/runs/query_run.c	query_run_read	args->run->read.path[args->run->read.count]	args->paths_characters[at]	1	bounded	3c349a7798c4c89d	the loop refuses a path of QUERY_PATH_MAX_LEN or more before it gets here, the room of a record
 includes/develop/runs/query_run.c	query_run_start	run->folder	args->folder	1	bounded	d3ffcaee522f26e7	the line above joins the folder and the run's name into a QUERY_PATH_MAX_LEN room and refuses one that does not fit, and run->folder is QUERY_PATH_MAX_LEN
