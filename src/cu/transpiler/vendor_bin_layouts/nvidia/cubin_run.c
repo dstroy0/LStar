@@ -1882,7 +1882,7 @@ static CubinRunStatus cubin_run_room(void **address, embed_word *room, embed_wor
 }
 
 // One launch of `function` over `arguments` under rule 7 of cubin_safe. It runs alone between the two fences of a
-// bounded launch of the platform, which stamp the clock of the part (theory/crossing, Crossing/Fence.lean). The call
+// bounded launch of the platform, which stamp the clock of the part (Crossing/Fence.lean of base). The call
 // reads the done word of the second fence with no wait on it. It reads until the part reaches it, the driver gives
 // an error, or CUBIN_SAFE_LAUNCH_BOUND passes on the host clock. Its block latency in nanoseconds goes into
 // `nanoseconds`.

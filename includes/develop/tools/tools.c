@@ -118,7 +118,6 @@ static const char *const s_query_file_defs_headers[] = {"includes/file_defs", "d
 static const char *const s_tree_includes[] = {"includes",
                                               "deps/export/includes",
                                               "deps/base/includes",
-                                              "deps/window/includes",
                                               "deps/arto/includes",
                                               "deps/tessera/includes",
                                               EMBED_NULL};
@@ -389,8 +388,7 @@ static const char *const s_tables_read_headers[] = {"deps/verto/src/cu/transpile
 
 static const char *const s_kdecode[] = {"src/cu/transpiler/lstar/protocol/kdecode/kdecode.c", EMBED_NULL};
 
-static const char *const s_kdecode_headers[] = {"src/cu/transpiler/lstar/protocol/kdecode/orior_kdecode",
-                                                "src/cu/transpiler/lstar/protocol", "deps/base/includes/file_defs/kqr",
+static const char *const s_kdecode_headers[] = {"src/cu/transpiler/lstar/protocol", "deps/base/includes/file_defs/kqr",
                                                 EMBED_NULL};
 
 static const char *const s_stick_read[] = {"src/cu/transpiler/vendor_bin_layouts/nvidia/measuring_stick_read.c",

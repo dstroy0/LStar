@@ -2,7 +2,7 @@
 # LStar - Copyright (C) 2026 Douglas Quigg (dstroy0) <dquigg123@gmail.com>
 # SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Commercial OR LicenseRef-Educational
 # Asks the part what the bits the disassembler does not print do (interface_sass_probe_unprinted.c), and writes
-# interface_sass_unprinted.md beside this script whole.
+# interface_sass_unprinted.md whole. The tables are in the same folder of verto, whose monolith_emit.cpp reads them.
 #
 # The runner, the pattern cubin and the kernel's text are an earlier SASS probe run's. That run is the newest folder
 # under build/ whose sass/ holds form_0.cubin and form_0.text, and the PTX probe that run built beside it. The script
@@ -21,10 +21,10 @@ echo "  not run: the questions of this probe do not go through the run channel"
 exit 1
 
 FORMS=""
-RECORD="src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/interface_sass_unprinted.md"
+RECORD="deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/interface_sass_unprinted.md"
 if [ "${1:-}" = "--forms" ]; then
     FORMS="forms"
-    RECORD="src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/interface_sass_unprinted_forms.md"
+    RECORD="deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/interface_sass_unprinted_forms.md"
     shift
 fi
 

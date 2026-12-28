@@ -323,8 +323,8 @@ int program_main(int count, char **words)
     {
         mmgr_line_put(record,
                       "# Bits the disassembler does not print, probed on the part\n\nWritten by "
-                      "`interface_sass_probe_unprinted` (`interface_sass_unprinted.sh`) whole on every run. Each row "
-                      "is one value of the field written into the question's instruction and run on the part over the "
+                      "`interface_sass_probe_unprinted` (`interface_sass_unprinted.sh` of LStar) whole on every run. "
+                      "Each row is one value of the field written into the question's instruction and run on the part over the "
                       "case 0xb, 0x7. A value that answers as printed leaves the field without effect on that "
                       "question.\n\nEach question's lines, put in place of the kernel's `IADD3`:\n\n");
     }
@@ -1209,8 +1209,8 @@ static void unprinted_forms(VerbaLinea *record)
         mmgr_line_put(
             record,
             "# Every form's unprinted operands, probed on the part\n\nWritten by `interface_sass_probe_unprinted` "
-            "(`interface_sass_unprinted.sh --forms`) whole on every run. Each form containing a run of an operand it "
-            "does not print is written with its operands filled: its result R8, P0 or UR6, registers it reads R0 and "
+            "(`interface_sass_unprinted.sh --forms` of LStar) whole on every run. Each form containing a run of an "
+            "operand it does not print is written with its operands filled: its result R8, P0 or UR6, registers it reads R0 and "
             "R6 (0xb and 0x7), predicates it reads P1 (true), uniform registers UR4, a constant in bank 0 c[0x0][0x0], "
             "four copies to a run, each answering one word. A form that takes an address is written once a run with "
             "its address the answer's third word, R4 with 0x8 added, a register before the address R10 and one after "

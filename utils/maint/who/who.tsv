@@ -6089,3 +6089,4 @@ number	source
 0x17cb	deps/verto/utils/test/src/lng/sanitize_main.c
 0x17cc	deps/base/utils/bench/bench_exact.c
 0x17cd	deps/base/utils/bench/bench_exact_arms.c
+0x17ce	deps/export/includes/platform/posix/linux/linux_clipboard_window.c
