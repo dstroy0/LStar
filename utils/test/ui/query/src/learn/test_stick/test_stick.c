@@ -210,8 +210,8 @@ static int s_tree_own;
 #define query_count_err_msg_internal (*(s_tree_own ? &query_count_err_msg_internal : &s_test_count))
 #define query_text_internal (*(s_tree_own ? &query_text_internal : &s_test_print))
 #define query_loops_context_folder (*(s_tree_own ? &query_loops_context_folder : &s_test_listings))
-#include "includes/compute/learn/learn_internal.h"
-#include "includes/compute/learn/stick.c"
+#include "compute/learn/learn_internal.h"
+#include "compute/learn/stick.c"
 #undef query_loops_context_folder
 #undef query_loops_context_err_msg_name_run
 #undef query_loops_err_msg_context

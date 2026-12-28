@@ -16,7 +16,7 @@
 #include "base/callback_cfg/callback_cfg.h"
 #include "base/system_calls/query_internal.h"
 #include "base/system_calls/query_loops.h"
-#include "includes/compute/learn/tables_internal.h"
+#include "compute/learn/tables_internal.h"
 #include "file_defs/qry/writer/qry_member.h"
 #include "text/messages/messages.h"
 #include "text/text.h"
@@ -236,7 +236,7 @@ static const QueryLoopsContextErrMsgNameNs s_test_loops = {.loop_run = loop_give
 #define query_context_err_msg_run_internal s_test_end
 #define query_loops_context_err_msg_name s_test_loops
 #define query_terminal_is terminal_given
-#include "includes/program/command_line/query_commands.c"
+#include "program/command_line/query_commands.c"
 #undef g_platform_guard
 #undef qry_member_run
 #undef qry_member_append

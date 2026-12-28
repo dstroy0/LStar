@@ -15,7 +15,7 @@
 // and reports a file that is not there. The writers read their words
 #include "base/callback_cfg/callback_cfg.h"
 #include "base/system_calls/query_loops.h"
-#include "includes/compute/learn/tables_internal.h"
+#include "compute/learn/tables_internal.h"
 #include "utils/test/src/ui/cli/unit/support/cli_unity.h"
 
 static char s_root[QUERY_PATH_MAX_LEN];

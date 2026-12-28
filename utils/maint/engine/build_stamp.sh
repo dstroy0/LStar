@@ -5,7 +5,7 @@
 # The engine is orior's src/cu/engine, found from this file's own place. A build in orior and a project
 # that takes orior as a submodule and sources this file read the same engine. Without it the build fails here,
 # before anything compiles
-ENGINE="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)/src/cu/engine"
+ENGINE="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)/deps/orior/src/cu/engine"
 if [ ! -f "$ENGINE/engine_config.h" ]; then
     echo "  build failed: no engine at $ENGINE (git submodule update --init orior)"
     exit 1
@@ -31,9 +31,9 @@ build_path()
 # once for its flags. A later build links that object until the source or a file that its compile read is newer. The
 # key names the roots of this project and of the engine, and this file takes it once. COMPILE_CACHE=0 turns it off.
 #
-# This tree's imp finds the nvcc (ui/cli/toolchain_where.sh), and a CUDA toolchain off the PATH builds. Where imp
+# This tree's imp finds the nvcc (utils/tools/toolchain_where.sh), and a CUDA toolchain off the PATH builds. Where imp
 # finds none, no function of that name exists, and a build's own check of nvcc finds none
-source "$ENGINE/../../../ui/cli/toolchain_where.sh"
+source "$ENGINE/../../../utils/tools/toolchain_where.sh"
 COMPILE_CACHE_NVCC="${TOOLCHAIN_NVCC:-}"
 case "$(uname -s)" in
     MINGW*|MSYS*|CYGWIN*) COMPILE_CACHE_PYTHON="$(type -P python 2> /dev/null)" ;;

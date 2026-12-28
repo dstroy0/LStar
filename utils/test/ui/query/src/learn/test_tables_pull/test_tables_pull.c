@@ -16,7 +16,7 @@
 #include "base/callback_cfg/callback_cfg.h"
 #include "base/system_calls/query_internal.h"
 #include "base/system_calls/query_loops.h"
-#include "includes/compute/learn/tables_internal.h"
+#include "compute/learn/tables_internal.h"
 #include "text/messages/messages.h"
 #include "utils/test/src/ui/cli/unit/support/cli_unity.h"
 
@@ -290,7 +290,7 @@ static const QueryLoopsContextErrMsgNameRunNs s_test_runs = {.context_teed = ran
 #define query_loops_context_run s_test_run
 #define query_text_internal s_test_print
 #define query_loops_context_err_msg_name_run s_test_runs
-#include "includes/compute/learn/tables_pull.c"
+#include "compute/learn/tables_pull.c"
 #undef query_tables_err_msg_internal
 #undef query_tables_out_err_msg_internal
 #undef query_tables_out_arch_internal

@@ -11,7 +11,7 @@
 // pairs. The pairs read their words
 #include "base/system_calls/query_internal.h"
 #include "base/system_calls/query_loops.h"
-#include "includes/compute/learn/pairs_internal.h"
+#include "compute/learn/pairs_internal.h"
 #include "text/messages/messages.h"
 #include "text/text.h"
 #include "utils/test/src/ui/cli/unit/support/cli_unity.h"
@@ -381,7 +381,7 @@ static const QueryPairsContextErrMsgNs s_test_modes = {
 #define query_count_name_internal s_test_latest
 #define query_loops_context_err_msg_name_run s_test_runs
 #define query_pairs_context_err_msg_internal s_test_modes
-#include "includes/compute/learn/pairs.c"
+#include "compute/learn/pairs.c"
 #undef query_loops_err_msg_context
 #undef query_loops_err_msg
 #undef query_count_err_msg_internal

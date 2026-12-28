@@ -22,7 +22,7 @@ for dep in deps/*/includes; do
     WORDS+=(-I "$dep")
 done
 # the folders that the build of each program gives, whose headers a source names alone
-for folder in src/cu/transpiler/lstar/protocol/table deps/verto/src/cu/transpiler/rmc deps/verto/src/cu/record_machine \
+for folder in src/cu/transpiler/lstar/protocol/table deps/orior/src/cu/transpiler/rmc deps/orior/src/cu/engine/analysis \
     deps/orior/src/cu/engine/analysis/{cycle,keymath,key_schedule} deps/{export,base}/includes/text/parsers; do
     WORDS+=(-I "$folder")
 done

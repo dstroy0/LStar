@@ -106,8 +106,8 @@ STATUS=$?
 echo "  interface ptx test exit $STATUS"
 
 # Again, in a ruleset whose carry chains and product are constructs of more basic forms. No instruction of it sets or
-# reads the condition code (deps/verto/utils/test/src/cu/transpiler/rmc/rulesets/flagless)
-FLAGLESS="$TEST/../../../../../../deps/verto/utils/test/src/cu/transpiler/rmc/rulesets/flagless"
+# reads the condition code (deps/orior/utils/test/src/cu/transpiler/rmc/rulesets/flagless)
+FLAGLESS="$TEST/../../../../../../deps/orior/utils/test/src/cu/transpiler/rmc/rulesets/flagless"
 case "$(uname -s)" in
     MINGW*|MSYS*|CYGWIN*) FLAGLESS="$(cygpath -m "$FLAGLESS")" ;;
     *) ;;

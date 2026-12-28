@@ -10,7 +10,7 @@
 // itself
 #include "base/callback_cfg/callback_cfg.h"
 #include "base/system_calls/query_internal.h"
-#include "includes/develop/tools/tools.c"
+#include "develop/tools/tools.c"
 #include "file_defs/qry/writer/qry_member.h"
 #include "text/messages/messages.h"
 #include "utils/test/src/ui/cli/unit/support/cli_unity.h"
@@ -221,7 +221,7 @@ static const QueryMillisecondsNs s_test_pause = {.pause = pause_given};
 #define query_process_internal s_test_wait
 #define query_errors_internal s_test_terminal
 #define query_milliseconds_internal s_test_pause
-#include "includes/develop/runs/writer.c"
+#include "develop/runs/writer.c"
 #undef qry_member_writer_runs
 #undef qry_member_joined
 #undef qry_member_path

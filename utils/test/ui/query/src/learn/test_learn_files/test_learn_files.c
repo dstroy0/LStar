@@ -10,7 +10,7 @@
 // carrier's words and the steps' words. The part's files are beside the bridge. The paths that the learn gives to the
 // vendor are native on Windows and on Linux. The learn compiles the stick again only where its text changed
 #include "base/system_calls/query_internal.h"
-#include "includes/compute/learn/learn_internal.h"
+#include "compute/learn/learn_internal.h"
 #include "file_defs/qry/writer/qry_member.h"
 #include "text/messages/messages.h"
 #include "text/text.h"
@@ -130,7 +130,8 @@ static const QueryTextNsTable s_test_print = {.print = print_given};
 #define query_loops_context_err_msg_name_run s_test_runs
 #define query_name_bytes_internal s_test_append
 #define query_text_internal s_test_print
-#include "includes/compute/learn/learn_files.c"
+#include "base/system_calls/query_words.c"
+#include "compute/learn/learn_files.c"
 #undef g_platform_guard
 #undef query_loops_context_err_msg_name_run
 #undef query_name_bytes_internal

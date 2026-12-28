@@ -16,7 +16,7 @@
 #include "base/callback_cfg/callback_cfg.h"
 #include "base/system_calls/query_internal.h"
 #include "base/system_calls/query_loops.h"
-#include "includes/compute/learn/tables_internal.h"
+#include "compute/learn/tables_internal.h"
 #include "text/messages/messages.h"
 #include "text/text.h"
 #include "utils/test/src/ui/cli/unit/support/cli_unity.h"
@@ -286,7 +286,7 @@ static void *temporary_refused(embed_word size, const CellOwner *owner)
 #define query_text_internal s_test_print
 #define query_loops_context_err_msg_name_run s_test_runs
 #define query_loops_context_err_msg s_test_compile
-#include "includes/compute/learn/cross.c"
+#include "compute/learn/cross.c"
 #undef g_platform_guard
 #undef query_loops_err_msg_context
 #undef query_loops_err_msg

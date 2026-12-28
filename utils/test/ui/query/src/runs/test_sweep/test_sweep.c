@@ -9,7 +9,7 @@
 // the pool's cells. The clock steps the same span each read, and so each entry's time is exact. The tree is a folder of
 // the case, and the host's header lands there
 #include "base/callback_cfg/callback_cfg.h"
-#include "includes/develop/runs/retention_internal.h"
+#include "develop/runs/retention_internal.h"
 #include "file_defs/qry/writer/qry_writer_internal.h"
 #include "text/messages/messages.h"
 #include "text/text.h"
@@ -308,7 +308,7 @@ static const QueryNameValueNs s_test_value = {.environment_read = environment_re
 #define query_path_bytes_size_internal s_test_bytes
 #define query_path_seconds_internal s_test_seconds
 #define query_name_value_internal s_test_value
-#include "includes/develop/runs/sweep.c"
+#include "develop/runs/sweep.c"
 #undef qry_member_clock
 #undef qry_member_append
 #undef qry_shared_positioned

@@ -11,7 +11,7 @@
 // pairs. The pairs read their words
 #include "base/callback_cfg/callback_cfg.h"
 #include "base/system_calls/query_internal.h"
-#include "includes/compute/learn/pairs_internal.h"
+#include "compute/learn/pairs_internal.h"
 #include "file_defs/kernel_blob/kernel_blob.h"
 #include "text/messages/messages.h"
 #include "text/text.h"
@@ -324,7 +324,7 @@ static const QueryPairsContextNs s_test_host = {.host_answer = host_given};
 #define query_pairs_part_context_dry_internal s_test_tools_words
 #define query_pairs_context_err_msg_run_internal s_test_identity
 #define query_pairs_context_internal s_test_host
-#include "includes/compute/learn/pairs_judged.c"
+#include "compute/learn/pairs_judged.c"
 #undef query_loops_context_run
 #undef query_loops_err_msg_context
 #undef query_loops_context_err_msg_name_run

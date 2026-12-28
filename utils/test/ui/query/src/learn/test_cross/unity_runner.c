@@ -5,7 +5,7 @@
 #include "base/callback_cfg/callback_cfg.h"
 #include "text/messages/messages.h"
 #include "text/text.h"
-#include "includes/compute/learn/tables_internal.h"
+#include "compute/learn/tables_internal.h"
 #include "base/system_calls/query_internal.h"
 #include "base/system_calls/query_loops.h"
 

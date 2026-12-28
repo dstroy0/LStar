@@ -6,7 +6,7 @@
 #include "base/system_calls/query_internal.h"
 #include "base/system_calls/query_loops.h"
 #include "file_defs/qry/writer/qry_member.h"
-#include "includes/compute/learn/tables_internal.h"
+#include "compute/learn/tables_internal.h"
 
 /*=======External Functions This Runner Calls=====*/
 extern void setUp(void);

@@ -83,7 +83,7 @@
 #   - `gnascor_trace` puts gnascor_scenario.txt's sides to the host as real asks, and gnascor_read.py reads the states.
 #
 #     utils/maint/engine/chain_check.sh
-#     utils/maint/engine/chain_check.sh sm_86 deps/verto/src/cu/transpiler/table/sm_86.kdm
+#     utils/maint/engine/chain_check.sh sm_86 deps/base/includes/file_defs/table/sm_86.kdm
 #     CHAIN_ONLY="relation_check stale_check" utils/maint/engine/chain_check.sh
 #
 # With arguments it writes that part's .kdm to that path; with none it runs every check and stops. The harness gives

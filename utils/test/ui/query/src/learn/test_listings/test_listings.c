@@ -145,7 +145,7 @@ static void *temporary_refused(embed_word size, const CellOwner *owner)
 #define query_count_name_internal s_test_writer
 #define query_path_bytes_size_internal s_test_writer_file
 #define query_name_bytes_internal s_test_append
-#include "includes/compute/learn/listings.c"
+#include "compute/learn/listings.c"
 #undef g_platform_guard
 #undef query_loops_err_msg_context
 #undef query_loops_context_err_msg_name_run

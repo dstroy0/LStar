@@ -14,7 +14,7 @@
 // the first of its names on the PATH, before the folder order. On Windows, no tool links a POSIX library
 #include "ascii_persona_bitorum/ascii_persona_bitorum.h"
 #include "embed_types.h"
-#include "includes/develop/tools/tools.c"
+#include "develop/tools/tools.c"
 #include "text/text.h"
 #include "utils/test/src/ui/cli/unit/support/cli_unity.h"
 
@@ -25,6 +25,19 @@ static char s_root[QUERY_PATH_MAX_LEN];
 static QueryPaths s_found;
 
 static char s_error[1024];
+
+// The tools build from the tree of LStar with its own deps. The case ignores a tree that has LStar as a dep
+static void tree_of_the_protocol(void)
+{
+    char folder[QUERY_PATH_MAX_LEN];
+    unsigned long long seconds = 0ULL;
+    EMBED_CALL(root_internal.full, JupyterRootCtx, .root = s_root,
+               .relative = "src/cu/transpiler/lstar/interface/interface.h", .joined = folder);
+    if (!EMBED_CALL(query_path_seconds_internal.modify, QueryPathSecondsCtx, .path = folder, .seconds = &seconds))
+    {
+        TEST_IGNORE_MESSAGE("the tree does not have the protocol");
+    }
+}
 
 // one pattern names a file under the tree
 static void assert_reaches(const char *pattern)
@@ -111,6 +124,7 @@ void tearDown(void)
 
 void test_every_pattern_of_every_tool_reaches_a_file_of_the_tree(void)
 {
+    tree_of_the_protocol();
     for (const QueryTool *tool = s_query_tools; tool->name != EMBED_NULL; tool += 1)
     {
         for (unsigned int group = 0u; group < QUERY_TOOL_GROUPS; group += 1u)
@@ -196,6 +210,7 @@ void test_no_tool_links_a_posix_library_on_windows(void)
 
 void test_the_file_definitions_are_what_every_program_links(void)
 {
+    tree_of_the_protocol();
     (void)EMBED_CALL(query_paths_internal.paths_alloc, QueryPathsCtx, .paths = &s_found, .count = QUERY_SOURCES_MAX);
     const unsigned int count = EMBED_CALL(query_tools_root_internal.sources, QueryToolsRootCtx, .root = s_root,
                                           .patterns = s_query_file_defs, .found = &s_found);
@@ -317,6 +332,7 @@ void test_a_binary_older_than_its_sources_is_stale(void)
 // The header scan reads the folder of each source of a tool, the carrier's `cubin_run` folder among them
 void test_the_newest_header_of_a_tool_counts_a_header_beside_its_sources(void)
 {
+    tree_of_the_protocol();
     const QueryTool *const tool =
         EMBED_CALL(query_tools_internal.tool_by_name, QueryToolsCtx, .name = "orior_cubin_run");
     TEST_ASSERT_NOT_NULL(tool);

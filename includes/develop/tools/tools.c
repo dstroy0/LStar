@@ -135,7 +135,7 @@ static const char *const s_interface[] = {"src/cu/transpiler/lstar/interface/lst
                                           EMBED_NULL};
 
 // the code generator, compiled as C++, and the sources every reader of it skips
-static const char *const s_codegen[] = {"deps/verto/src/cu/transpiler/rmc/*.cu", "deps/base/includes/file_defs/krs/ruleset_flat/*.cu",
+static const char *const s_codegen[] = {"deps/orior/src/cu/transpiler/rmc/*.cu", "deps/base/includes/file_defs/krs/ruleset_flat/*.cu",
                                         EMBED_NULL};
 
 static const char *const s_codegen_skipped[] = {"asm_printer_", "codegen", EMBED_NULL};
@@ -208,8 +208,8 @@ static const char *const s_device_defaults[] = {"deps/base/includes/platform/pla
 static const char *const s_cubin_run[] = {"src/cu/transpiler/vendor_bin_layouts/nvidia/cubin_run.c",
                                           "src/cu/transpiler/vendor_bin_layouts/nvidia/cubin_run/*.c",
                                           "deps/verto/includes/platform/windows/windows_mmio_read.c",
-                                          "deps/orior/includes/platform/windows/windows_driver_events.c",
-                                          "deps/orior/includes/platform/posix/posix_driver_events.c",
+                                          "includes/platform/windows/windows_driver_events.c",
+                                          "includes/platform/posix/posix_driver_events.c",
                                           "deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/cubin_safe/*.c",
                                           "deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/nvidia_read.c",
                                           "deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/choices.c",
@@ -284,7 +284,7 @@ static const char *const s_krs_write[] = {"includes/file_defs/krs/krs_write.c", 
                                           "includes/file_defs/vendor_writer_run.c", EMBED_NULL};
 
 // the word web and the precepts the words go over
-static const char *const s_rmc[] = {"deps/verto/src/cu/transpiler/rmc", EMBED_NULL};
+static const char *const s_rmc[] = {"deps/orior/src/cu/transpiler/rmc", EMBED_NULL};
 
 static const char *const s_gsm_write[] = {"includes/file_defs/gsm/gsm_write.c",
                                           "includes/file_defs/vendor_writer_run.c", EMBED_NULL};
@@ -311,14 +311,14 @@ static const char *const s_regexp_c[] = {"deps/export/includes/text/regexp/regex
 static const char *const s_klq_write[] = {"includes/file_defs/klq/klq_write/klq_write.cu", EMBED_NULL};
 
 static const char *const s_klq_includes[] = {"deps/orior/src/cu/engine",
-                                             "deps/verto/src/cu/transpiler/rmc",
+                                             "deps/orior/src/cu/transpiler/rmc",
                                              "deps/export/includes/text/parsers",
                                              "deps/base/includes/text/parsers",
                                              "src/cu/transpiler/lstar/protocol",
                                              EMBED_NULL};
 
 static const char *const s_klq_write_headers[] = {"src/cu/transpiler/lstar/protocol",
-                                                  "deps/verto/src/cu/transpiler/table", EMBED_NULL};
+                                                  "deps/base/includes/file_defs/table", EMBED_NULL};
 
 static const char *const s_klq_identity_c[] = {
     "src/cu/transpiler/lstar/protocol/teacher/run_channel/*.c",
@@ -350,11 +350,11 @@ static const char *const s_klq_identity_cxx[] = {"src/cu/transpiler/lstar/protoc
                                                  "includes/file_defs/klq/query_trace.cu", EMBED_NULL};
 
 static const char *const s_klq_identity_includes[] = {"deps/orior/src/cu/engine",
-                                                      "deps/verto/src/cu/transpiler/rmc",
+                                                      "deps/orior/src/cu/transpiler/rmc",
                                                       "deps/export/includes/text/parsers",
                                                       "deps/base/includes/text/parsers",
                                                       "src/cu/transpiler/lstar/protocol",
-                                                      "deps/verto/src/cu/transpiler/table",
+                                                      "deps/base/includes/file_defs/table",
                                                       "deps/orior/includes/compute/instrument/orior",
                                                       "deps/export/includes/base/exact_types/integers",
                                                       "deps/base/includes/base/exact_types/integers",
@@ -368,7 +368,7 @@ static const char *const s_klq_decoder_cxx[] = {"src/cu/transpiler/lstar/protoco
                                                 "includes/file_defs/klq/query_trace.cu", EMBED_NULL};
 
 static const char *const s_klq_decoder_includes[] = {
-    "deps/verto/src/cu/transpiler/table", "deps/export/includes/text/parsers", "deps/base/includes/text/parsers",
+    "deps/base/includes/file_defs/table", "deps/export/includes/text/parsers", "deps/base/includes/text/parsers",
     "src/cu/transpiler/lstar/protocol", EMBED_NULL};
 
 static const char *const s_tables_funnel[] = {"deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/tables_funnel.c",
@@ -422,7 +422,7 @@ static const char *const s_stick_engine_tool[] = {
 static const char *const s_stick_engine_includes[] = {"deps/orior/src/cu/engine",
                                                       "deps/base/includes/codecs/crc",
                                                       "deps/orior/src/cu/engine/analysis/cycle",
-                                                      "deps/verto/src/cu/transpiler/rmc",
+                                                      "deps/orior/src/cu/transpiler/rmc",
                                                       "deps/export/includes/text/parsers",
                                                       "deps/base/includes/text/parsers",
                                                       "deps/orior/src/cu/engine/analysis/keymath",
@@ -430,7 +430,7 @@ static const char *const s_stick_engine_includes[] = {"deps/orior/src/cu/engine"
                                                       "deps/export/includes/base/exact_types/integers",
                                                       "deps/base/includes/base/exact_types/integers",
                                                       "src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding",
-                                                      "deps/verto/utils/test/deps/orior/src/cu/engine/analysis/cycle",
+                                                      "deps/orior/utils/test/src/cu/engine/analysis/cycle",
                                                       "src/cu/transpiler/lstar/interface",
                                                       EMBED_NULL};
 

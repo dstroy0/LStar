@@ -15,7 +15,7 @@
 #include "base/system_calls/query_internal.h"
 #include "base/system_calls/query_loops.h"
 #include "file_defs/qry/writer/qry_member.h"
-#include "includes/compute/learn/tables_internal.h"
+#include "compute/learn/tables_internal.h"
 #include "utils/test/src/ui/cli/unit/support/cli_unity.h"
 
 static char s_root[QUERY_PATH_MAX_LEN];
@@ -273,10 +273,10 @@ void test_a_path_is_named_under_the_top_of_the_tree(void)
     char path[QUERY_PATH_MAX_LEN];
     char name[QUERY_PATH_MAX_LEN];
     EMBED_CALL(root_internal.full, JupyterRootCtx, .root = s_root,
-               .relative = "deps/verto/src/cu/transpiler/table/sm_86.khw", .joined = path);
+               .relative = "deps/base/includes/file_defs/table/sm_86.khw", .joined = path);
     EMBED_CALL(query_capacity_path_name_internal.by_name, QueryCapacityPathNameCtx, .top = s_root, .path = path,
                .name_out = name, .capacity = EMBED_SIZEOF(name));
-    TEST_ASSERT_EQUAL_STRING("deps/verto/src/cu/transpiler/table/sm_86.khw", name);
+    TEST_ASSERT_EQUAL_STRING("deps/base/includes/file_defs/table/sm_86.khw", name);
 }
 
 void test_windows_a_path_on_a_drive_outside_the_tree_is_named_by_its_file(void)

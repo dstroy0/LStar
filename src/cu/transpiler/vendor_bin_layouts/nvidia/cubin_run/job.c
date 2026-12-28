@@ -8,7 +8,7 @@
 // The daemon refuses at once a job that needs more than the whole part. A job that other memory blocks waits, and the
 // daemon measures the part again at each sweep of the job.
 //
-// The signum of the job is the hash of the name of the carrier. The shape copies deps/verto/src/sims/cu/sim_job.cu
+// The signum of the job is the hash of the name of the carrier. The shape copies deps/orior/src/sims/cu/sim_job.cu
 #include "cubin_run_internal.h"
 
 #include "base/error_frame/error_note.h"

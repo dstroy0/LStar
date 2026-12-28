@@ -6,7 +6,7 @@
 //
 // Stand-ins take the step's words, the tools and the runs of the teacher, the carrier and the clock, and the run's
 // lines. The tree of the case, its folders, its part's files and the copies of a dry pass stay the tree's own
-#include "includes/compute/learn/learn_internal.h"
+#include "compute/learn/learn_internal.h"
 #include "text/messages/messages.h"
 #include "text/text.h"
 #include "utils/test/src/ui/cli/unit/support/cli_unity.h"
@@ -230,7 +230,7 @@ static const QueryLearnRunNs s_test_verdicts = {.verdicts_print = verdicts_given
 #define query_loops_words_words_transport s_test_transport
 #define query_text_internal s_test_print
 #define query_learn_run_internal s_test_verdicts
-#include "includes/compute/learn/learn_steps.c"
+#include "compute/learn/learn_steps.c"
 #undef query_learn_words_internal
 #undef query_bar0_driver_runs
 #undef query_loops_err_msg_context

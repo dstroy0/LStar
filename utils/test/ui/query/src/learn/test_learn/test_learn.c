@@ -10,7 +10,7 @@
 // carrier's words and the steps' words. The part's files are beside the bridge. The paths that the learn gives to the
 // vendor are native on Windows and on Linux. The learn compiles the stick again only where its text changed
 #include "base/system_calls/query_internal.h"
-#include "includes/compute/learn/learn_internal.h"
+#include "compute/learn/learn_internal.h"
 #include "text/text.h"
 #include "utils/test/src/ui/cli/unit/support/cli_unity.h"
 
@@ -309,7 +309,7 @@ static const QueryProcessNs s_test_wait = {.process_wait = wait_given};
 #define query_started_internal s_test_start
 #define query_process_piece_internal s_test_piece
 #define query_process_internal s_test_wait
-#include "includes/compute/learn/learn.c"
+#include "compute/learn/learn.c"
 #undef query_count_name_internal
 #undef query_capacity_root_internal
 #undef query_count_folder_internal

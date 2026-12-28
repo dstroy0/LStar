@@ -10,7 +10,7 @@
 #include "base/callback_cfg/callback_cfg.h"
 #include "base/system_calls/query_internal.h"
 #include "base/system_calls/query_loops.h"
-#include "includes/compute/learn/pairs_internal.h"
+#include "compute/learn/pairs_internal.h"
 #include "text/messages/messages.h"
 #include "text/text.h"
 #include "utils/test/src/ui/cli/unit/support/cli_unity.h"
@@ -191,7 +191,7 @@ static const QueryPairsContextNs s_test_host = {.host_answer = host_given};
 #define query_pairs_part_context_dry_internal s_test_tools_words
 #define query_pairs_context_err_msg_run_internal s_test_identity
 #define query_pairs_context_internal s_test_host
-#include "includes/compute/learn/pairs_modes.c"
+#include "compute/learn/pairs_modes.c"
 #undef query_loops_context_run
 #undef query_loops_err_msg_context
 #undef query_loops_context_err_msg_name_run

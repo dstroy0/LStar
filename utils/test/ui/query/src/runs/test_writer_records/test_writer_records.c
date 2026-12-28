@@ -186,7 +186,7 @@ static const QueryCountNameNs s_test_names = {.writer_is_member = member_given,
 #define qry_member_file_blob member_file_blob_given
 #define qry_member_append member_append_given
 #define qry_member_settled member_settled_given
-#include "includes/develop/runs/writer_records.c"
+#include "develop/runs/writer_records.c"
 #undef g_platform_guard
 #undef query_count_name_internal
 #undef qry_member_blob

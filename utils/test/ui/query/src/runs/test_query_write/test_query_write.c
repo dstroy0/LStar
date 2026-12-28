@@ -16,7 +16,7 @@
 #include "base/callback_cfg/callback_cfg.h"
 #include "base/system_calls/query_internal.h"
 #include "base/system_calls/query_loops.h"
-#include "includes/compute/learn/tables_internal.h"
+#include "compute/learn/tables_internal.h"
 #include "text/messages/messages.h"
 #include "text/text.h"
 #include "utils/test/src/ui/cli/unit/support/cli_unity.h"
@@ -376,7 +376,7 @@ static const QueryLoopsContextErrMsgPartNs s_test_pairs = {.pairs_pair = pairs_g
 #define query_count_err_msg_internal s_test_read
 #define query_loops_context_err_msg_name_run s_test_runs
 #define query_loops_context_err_msg_part s_test_pairs
-#include "includes/develop/runs/query_write.c"
+#include "develop/runs/query_write.c"
 #undef query_loops_err_msg_context
 #undef query_loops_context_run
 #undef query_count_err_msg_internal

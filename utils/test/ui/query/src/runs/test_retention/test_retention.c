@@ -13,7 +13,7 @@
 #include "embed_types.h"
 #include "base/callback_cfg/callback_cfg.h"
 #include "base/system_calls/query_internal.h"
-#include "includes/develop/runs/retention_internal.h"
+#include "develop/runs/retention_internal.h"
 #include "text/messages/messages.h"
 #include "text/text.h"
 #include "utils/test/src/ui/cli/unit/support/cli_unity.h"
@@ -448,7 +448,7 @@ static const QueryCountNameNs s_test_latest = {.writer_latest = latest_given};
 #define query_writer_internal s_test_writer
 #define query_capacity_path_internal s_test_full
 #define query_count_name_internal s_test_latest
-#include "includes/develop/runs/retention.c"
+#include "develop/runs/retention.c"
 #undef g_platform_guard
 #undef query_text_internal
 #undef query_name_internal

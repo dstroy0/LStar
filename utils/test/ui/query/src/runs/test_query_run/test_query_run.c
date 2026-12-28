@@ -45,7 +45,7 @@ static const QueryProcessNs s_test_wait = {.process_wait = wait_given};
 // the source compiled here, with the test's wait
 #define query_process_internal s_test_wait
 #include "file_defs/qry/writer/qry_member.h"
-#include "includes/develop/runs/query_run.c"
+#include "develop/runs/query_run.c"
 #undef query_process_internal
 
 // a line printed, discarded

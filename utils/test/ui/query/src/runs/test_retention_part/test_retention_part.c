@@ -10,7 +10,7 @@
 // record, a process of the tree on the part is found however its path is written, the part's allowed use is read,
 // folders with runs skip git's and the restored, and the median rate names the runs under half of it
 #include "base/callback_cfg/callback_cfg.h"
-#include "includes/develop/runs/retention_internal.h"
+#include "develop/runs/retention_internal.h"
 #include "utils/test/src/ui/cli/unit/support/cli_unity.h"
 
 static char s_root[QUERY_PATH_MAX_LEN];

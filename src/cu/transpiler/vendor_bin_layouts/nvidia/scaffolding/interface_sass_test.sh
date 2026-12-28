@@ -71,8 +71,8 @@ for source in "${FILE_DEFS_FORMATS[@]}"; do
     FORMAT_SOURCE["$source"]=1
 done
 FORMAT_OBJECTS=()
-for source in "$INTERFACE/lstar_interface.c" "${PLATFORM_PROBE[@]}" "$INTERFACE/interface_names.c" "$TOP"/src/cu/transpiler/vendor_bin_layouts/nvidia/sass_machine/*.c "${FILE_DEFS_FORMATS[@]}" \
-              "$TOP"/src/cu/transpiler/vendor_bin_layouts/nvidia/sass_assemble/*.c "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/cubin_write.c" "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/container_write.c" "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/container_pattern.c" "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/container_layout.c" "$TOP"/src/cu/transpiler/vendor_bin_layouts/nvidia/cubin_safe/*.c "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/nvidia_read.c" "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/choices.c" "$TEST/interface_sass_probe_main.c" "$TEST/interface_sass_probe_machine.c" \
+for source in "$INTERFACE/lstar_interface.c" "${PLATFORM_PROBE[@]}" "$INTERFACE/interface_names.c" "$TOP"/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/sass_machine/*.c "${FILE_DEFS_FORMATS[@]}" \
+              "$TOP"/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/sass_assemble/*.c "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/cubin_write.c" "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/container_write.c" "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/container_pattern.c" "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/container_layout.c" "$TOP"/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/cubin_safe/*.c "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/nvidia_read.c" "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/choices.c" "$TEST/interface_sass_probe_main.c" "$TEST/interface_sass_probe_machine.c" \
               "$TEST"/interface_sass_probe_query/*.c "$TEST/interface_sass_probe_class.c" "$TEST/interface_sass_probe_cubin.c" \
               "$TEST/interface_sass_probe_read.c" "$TEST/interface_sass_probe_check.c" \
               "$TOP"/src/cu/transpiler/lstar/protocol/teacher/run_channel/*.c "$TOP"/src/cu/transpiler/lstar/protocol/overseer/*.c \
@@ -115,8 +115,8 @@ LAYOUTS="$TOP/src/cu/transpiler/vendor_bin_layouts"
 TESSERA="$TOP/deps/tessera/includes/compute/tessera"
 EXACT_TYPES_PROGRAM_FLAGS=("${FILE_DEFS_MMGR_FLAGS[@]}")
 exact_types_device_program "$OUT/orior_cubin_run" "$NVIDIA/cubin_run.c" "$NVIDIA"/cubin_run/*.c \
-    "$TOP/deps/verto/includes/platform/windows/windows_mmio_read.c" "$TOP/deps/orior/includes/platform/windows/windows_driver_events.c" \
-    "$TOP/deps/orior/includes/platform/posix/posix_driver_events.c" "$NVIDIA"/cubin_safe/*.c "$NVIDIA/tables/nvidia_read.c" \
+    "$TOP/deps/verto/includes/platform/windows/windows_mmio_read.c" "$TOP/includes/platform/windows/windows_driver_events.c" \
+    "$TOP/includes/platform/posix/posix_driver_events.c" "$NVIDIA"/cubin_safe/*.c "$NVIDIA/tables/nvidia_read.c" \
     "$NVIDIA/tables/choices.c" "$NVIDIA/cubin_write.c" "$LAYOUTS/container_write.c" "$LAYOUTS/container_pattern.c" \
     "$LAYOUTS/container_layout.c" "$NVIDIA"/sass_assemble/*.c "$NVIDIA"/sass_machine/*.c "${FILE_DEFS_FORMATS[@]}" \
     "$TESSERA"/tessera_client_{socket,jobs}.c "$TESSERA"/tessera_{paths,frame,self}.c "${PLATFORM_TESSERA_LINK[@]}" \

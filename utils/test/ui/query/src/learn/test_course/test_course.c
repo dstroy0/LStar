@@ -16,7 +16,7 @@
 #include "base/callback_cfg/callback_cfg.h"
 #include "base/system_calls/query_internal.h"
 #include "base/system_calls/query_loops.h"
-#include "includes/compute/learn/tables_internal.h"
+#include "compute/learn/tables_internal.h"
 #include "text/messages/messages.h"
 #include "utils/test/src/ui/cli/unit/support/cli_unity.h"
 
@@ -209,7 +209,7 @@ static const QueryTextNsTable s_test_print = {.print = print_given};
 #define query_loops_context_run s_test_run
 #define query_err_msg_writer_internal s_test_join
 #define query_text_internal s_test_print
-#include "includes/compute/learn/course.c"
+#include "compute/learn/course.c"
 #undef query_tables_run
 #undef query_learn_run
 #undef query_write_run

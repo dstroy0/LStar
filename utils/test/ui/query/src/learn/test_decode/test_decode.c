@@ -110,7 +110,7 @@ static const QueryTextNsTable s_test_print = {.print = print_given};
 #define query_loops_context_err_msg_name_run s_test_runs
 #define query_count_name_internal s_test_writer
 #define query_text_internal s_test_print
-#include "includes/compute/learn/decode.c"
+#include "compute/learn/decode.c"
 #undef query_loops_err_msg_context
 #undef query_loops_context_run
 #undef query_loops_context_err_msg_name_run

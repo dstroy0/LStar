@@ -61,7 +61,7 @@ esac
 # the tool, linked from the code generator and the record programs as sass_lane_needs is
 INCLUDES=(-I "$TOP/deps/orior/src/cu/engine" -I "$TOP/deps/base/includes/codecs/crc" -I "$CYCLE"
     -I "$CYCLE_CU" -I "$CODEGEN" -I "$CODEGEN_CU" -I "$CODEGEN_CU_2_EXPORT" -I "$CODEGEN_CU_2" -I "$KEYMATH" -I "$KEYMATH_CU" -I "$KEY_SCHEDULE"
-    -I "$KEY_SCHEDULE_CU" -I "$NO_ROUNDING_EXPORT" -I "$NO_ROUNDING" "${FILE_DEFS_MMGR_FLAGS[@]}" -I "$TOP/deps/verto/utils/test/deps/orior/src/cu/engine/analysis/cycle")
+    -I "$KEY_SCHEDULE_CU" -I "$NO_ROUNDING_EXPORT" -I "$NO_ROUNDING" "${FILE_DEFS_MMGR_FLAGS[@]}" -I "$TOP/deps/orior/utils/test/src/cu/engine/analysis/cycle")
 
 # 0 where an object needs a compile: no object is there, or its source or a header that its last compile read is
 # newer than it. Each compile writes the files that it reads into the object's .d file (-MMD)
@@ -104,7 +104,7 @@ done
 # The machine file's reader and our assembler, which assemble each SASS form that the tool reads before it writes the
 # form. Then the system classification, which takes the folds that this pass finds (interface_sass_probe_class.c). Then
 # the interface, which runs nvcc and cuobjdump for the tool
-for source in "$TOP"/src/cu/transpiler/vendor_bin_layouts/nvidia/sass_machine/*.c "${FILE_DEFS_FORMATS[@]}" "$TOP"/src/cu/transpiler/vendor_bin_layouts/nvidia/sass_assemble/*.c \
+for source in "$TOP"/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/sass_machine/*.c "${FILE_DEFS_FORMATS[@]}" "$TOP"/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/sass_assemble/*.c \
     "$TOP/src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/interface_sass_probe_class.c" \
     "$TOP/src/cu/transpiler/lstar/interface/lstar_interface.c" "$TOP/src/cu/transpiler/lstar/interface/interface_names.c" \
     "${PLATFORM_PROBE[@]}"; do
