@@ -2,9 +2,9 @@
 
 /*=======Automagically Detected Files To Include=====*/
 #include "unity.h"
-#include "text/messages/messages.h"
 #include "base/system_calls/query_internal.h"
 #include "base/system_calls/query_loops.h"
+#include "text/messages/messages.h"
 
 /*=======External Functions This Runner Calls=====*/
 extern void setUp(void);
@@ -99,11 +99,11 @@ static void run_test(UnityTestFunction func, const char* name, UNITY_LINE_TYPE l
   }
 #endif
   UnityBegin("utils/test/ui/query/src/learn/test_decode/test_decode.c");
-  run_test(test_the_decoder_runs_with_its_words_and_each_line_it_passed_is_printed, "test_the_decoder_runs_with_its_words_and_each_line_it_passed_is_printed", 155);
-  run_test(test_a_decoder_that_passed_nothing_prints_nothing, "test_a_decoder_that_passed_nothing_prints_nothing", 167);
-  run_test(test_a_line_past_its_room_is_not_printed, "test_a_line_past_its_room_is_not_printed", 174);
-  run_test(test_the_decoder_takes_its_room_of_words_and_drops_the_rest, "test_the_decoder_takes_its_room_of_words_and_drops_the_rest", 185);
-  run_test(test_the_decode_takes_words_and_stops_where_a_step_fails, "test_the_decode_takes_words_and_stops_where_a_step_fails", 196);
+  run_test(test_the_decoder_runs_with_its_words_and_each_line_it_passed_is_printed, "test_the_decoder_runs_with_its_words_and_each_line_it_passed_is_printed", 157);
+  run_test(test_a_decoder_that_passed_nothing_prints_nothing, "test_a_decoder_that_passed_nothing_prints_nothing", 169);
+  run_test(test_a_line_past_its_room_is_not_printed, "test_a_line_past_its_room_is_not_printed", 176);
+  run_test(test_the_decoder_takes_its_room_of_words_and_drops_the_rest, "test_the_decoder_takes_its_room_of_words_and_drops_the_rest", 187);
+  run_test(test_the_decode_takes_words_and_stops_where_a_step_fails, "test_the_decode_takes_words_and_stops_where_a_step_fails", 198);
 
   return UNITY_END();
 }

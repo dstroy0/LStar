@@ -2,9 +2,9 @@
 
 /*=======Automagically Detected Files To Include=====*/
 #include "unity.h"
-#include "text/text.h"
-#include "compute/learn/learn_internal.h"
 #include "base/system_calls/query_internal.h"
+#include "compute/learn/learn_internal.h"
+#include "text/text.h"
 
 /*=======External Functions This Runner Calls=====*/
 extern void setUp(void);
@@ -176,14 +176,14 @@ static void run_test(UnityTestFunction func, const char* name, UNITY_LINE_TYPE l
   run_test(test_no_words_are_refused, "test_no_words_are_refused", 153);
   run_test(test_each_pass_is_read_and_a_pass_with_other_words_is_refused, "test_each_pass_is_read_and_a_pass_with_other_words_is_refused", 158);
   run_test(test_rounds_past_a_number_or_past_its_room_are_refused, "test_rounds_past_a_number_or_past_its_room_are_refused", 172);
-  run_test(test_a_runs_lines_are_those_that_are_not_blank, "test_a_runs_lines_are_those_that_are_not_blank", 355);
-  run_test(test_a_pass_carries_its_forms_and_with_its_lessons_the_overseer, "test_a_pass_carries_its_forms_and_with_its_lessons_the_overseer", 375);
-  run_test(test_the_teachers_words_name_the_part_its_files_and_the_writer, "test_the_teachers_words_name_the_part_its_files_and_the_writer", 398);
-  run_test(test_the_gates_verdicts_are_counted_and_printed_in_their_order, "test_the_gates_verdicts_are_counted_and_printed_in_their_order", 420);
-  run_test(test_a_verdict_past_its_room_is_cut_at_127_bytes, "test_a_verdict_past_its_room_is_cut_at_127_bytes", 436);
-  run_test(test_no_dry_listing_prints_nothing, "test_no_dry_listing_prints_nothing", 452);
-  run_test(test_verdicts_past_the_lists_room_are_not_counted, "test_verdicts_past_the_lists_room_are_not_counted", 459);
-  run_test(test_the_bar0_driver_runs_where_the_controller_says_running, "test_the_bar0_driver_runs_where_the_controller_says_running", 481);
+  run_test(test_a_runs_lines_are_those_that_are_not_blank, "test_a_runs_lines_are_those_that_are_not_blank", 356);
+  run_test(test_a_pass_carries_its_forms_and_with_its_lessons_the_overseer, "test_a_pass_carries_its_forms_and_with_its_lessons_the_overseer", 376);
+  run_test(test_the_teachers_words_name_the_part_its_files_and_the_writer, "test_the_teachers_words_name_the_part_its_files_and_the_writer", 399);
+  run_test(test_the_gates_verdicts_are_counted_and_printed_in_their_order, "test_the_gates_verdicts_are_counted_and_printed_in_their_order", 421);
+  run_test(test_a_verdict_past_its_room_is_cut_at_127_bytes, "test_a_verdict_past_its_room_is_cut_at_127_bytes", 437);
+  run_test(test_no_dry_listing_prints_nothing, "test_no_dry_listing_prints_nothing", 453);
+  run_test(test_verdicts_past_the_lists_room_are_not_counted, "test_verdicts_past_the_lists_room_are_not_counted", 460);
+  run_test(test_the_bar0_driver_runs_where_the_controller_says_running, "test_the_bar0_driver_runs_where_the_controller_says_running", 482);
 
   return UNITY_END();
 }

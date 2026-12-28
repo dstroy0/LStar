@@ -2,12 +2,12 @@
 
 /*=======Automagically Detected Files To Include=====*/
 #include "unity.h"
+#include "base/callback_cfg/callback_cfg.h"
+#include "base/system_calls/query_internal.h"
 #include "file_defs/qry/qry_read.h"
 #include "file_defs/qry/writer/qry_member.h"
-#include "base/callback_cfg/callback_cfg.h"
 #include "text/messages/messages.h"
 #include "text/text.h"
-#include "base/system_calls/query_internal.h"
 
 /*=======External Functions This Runner Calls=====*/
 extern void setUp(void);
@@ -129,20 +129,20 @@ static void run_test(UnityTestFunction func, const char* name, UNITY_LINE_TYPE l
   }
 #endif
   UnityBegin("utils/test/ui/query/src/runs/test_writer_records/test_writer_records.c");
-  run_test(test_the_latest_record_of_a_name_is_read_from_the_finished_qry, "test_the_latest_record_of_a_name_is_read_from_the_finished_qry", 269);
-  run_test(test_the_latest_record_of_a_name_is_the_members_while_it_is_one, "test_the_latest_record_of_a_name_is_the_members_while_it_is_one", 286);
-  run_test(test_no_finished_qry_gives_no_record, "test_no_finished_qry_gives_no_record", 296);
-  run_test(test_every_record_of_a_name_is_joined_in_the_order_written, "test_every_record_of_a_name_is_joined_in_the_order_written", 317);
-  run_test(test_every_record_of_a_name_is_joined_into_a_cell_of_its_size, "test_every_record_of_a_name_is_joined_into_a_cell_of_its_size", 341);
-  run_test(test_a_members_records_of_a_name_are_gathered_again_where_more_came, "test_a_members_records_of_a_name_are_gathered_again_where_more_came", 357);
-  run_test(test_a_file_as_the_run_stores_it_is_the_members_alone, "test_a_file_as_the_run_stores_it_is_the_members_alone", 373);
-  run_test(test_the_latest_record_of_each_name_is_carried_from_a_finished_qry, "test_the_latest_record_of_each_name_is_carried_from_a_finished_qry", 416);
-  run_test(test_a_qry_with_none_of_the_names_carries_nothing, "test_a_qry_with_none_of_the_names_carries_nothing", 435);
-  run_test(test_records_are_carried_only_into_a_run_this_process_is_a_member_of, "test_records_are_carried_only_into_a_run_this_process_is_a_member_of", 445);
-  run_test(test_a_qry_not_read_whole_carries_nothing, "test_a_qry_not_read_whole_carries_nothing", 454);
-  run_test(test_the_names_of_a_list_are_carried_each_trimmed, "test_the_names_of_a_list_are_carried_each_trimmed", 477);
-  run_test(test_a_list_that_names_nothing_carries_nothing, "test_a_list_that_names_nothing_carries_nothing", 497);
-  run_test(test_a_list_whose_cells_are_refused_carries_nothing, "test_a_list_whose_cells_are_refused_carries_nothing", 505);
+  run_test(test_the_latest_record_of_a_name_is_read_from_the_finished_qry, "test_the_latest_record_of_a_name_is_read_from_the_finished_qry", 270);
+  run_test(test_the_latest_record_of_a_name_is_the_members_while_it_is_one, "test_the_latest_record_of_a_name_is_the_members_while_it_is_one", 287);
+  run_test(test_no_finished_qry_gives_no_record, "test_no_finished_qry_gives_no_record", 297);
+  run_test(test_every_record_of_a_name_is_joined_in_the_order_written, "test_every_record_of_a_name_is_joined_in_the_order_written", 318);
+  run_test(test_every_record_of_a_name_is_joined_into_a_cell_of_its_size, "test_every_record_of_a_name_is_joined_into_a_cell_of_its_size", 342);
+  run_test(test_a_members_records_of_a_name_are_gathered_again_where_more_came, "test_a_members_records_of_a_name_are_gathered_again_where_more_came", 358);
+  run_test(test_a_file_as_the_run_stores_it_is_the_members_alone, "test_a_file_as_the_run_stores_it_is_the_members_alone", 374);
+  run_test(test_the_latest_record_of_each_name_is_carried_from_a_finished_qry, "test_the_latest_record_of_each_name_is_carried_from_a_finished_qry", 417);
+  run_test(test_a_qry_with_none_of_the_names_carries_nothing, "test_a_qry_with_none_of_the_names_carries_nothing", 436);
+  run_test(test_records_are_carried_only_into_a_run_this_process_is_a_member_of, "test_records_are_carried_only_into_a_run_this_process_is_a_member_of", 446);
+  run_test(test_a_qry_not_read_whole_carries_nothing, "test_a_qry_not_read_whole_carries_nothing", 455);
+  run_test(test_the_names_of_a_list_are_carried_each_trimmed, "test_the_names_of_a_list_are_carried_each_trimmed", 478);
+  run_test(test_a_list_that_names_nothing_carries_nothing, "test_a_list_that_names_nothing_carries_nothing", 498);
+  run_test(test_a_list_whose_cells_are_refused_carries_nothing, "test_a_list_whose_cells_are_refused_carries_nothing", 506);
 
   return UNITY_END();
 }

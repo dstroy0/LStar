@@ -2,8 +2,8 @@
 
 /*=======Automagically Detected Files To Include=====*/
 #include "unity.h"
-#include "text/messages/messages.h"
 #include "base/system_calls/query_loops.h"
+#include "text/messages/messages.h"
 
 /*=======External Functions This Runner Calls=====*/
 extern void setUp(void);
@@ -98,11 +98,11 @@ static void run_test(UnityTestFunction func, const char* name, UNITY_LINE_TYPE l
   }
 #endif
   UnityBegin("utils/test/ui/query/src/learn/test_listings/test_listings.c");
-  run_test(test_the_answered_rows_give_their_codes_in_the_order_of_the_rows, "test_the_answered_rows_give_their_codes_in_the_order_of_the_rows", 208);
-  run_test(test_a_run_with_no_table_or_no_answered_row_lists_nothing, "test_a_run_with_no_table_or_no_answered_row_lists_nothing", 218);
-  run_test(test_each_tool_or_step_of_the_listing_that_fails_ends_it, "test_each_tool_or_step_of_the_listing_that_fails_ends_it", 229);
-  run_test(test_codes_with_no_cell_for_their_paths_or_their_list_end_the_listing, "test_codes_with_no_cell_for_their_paths_or_their_list_end_the_listing", 262);
-  run_test(test_a_code_whose_path_passes_its_bound_ends_the_listing, "test_a_code_whose_path_passes_its_bound_ends_the_listing", 276);
+  run_test(test_the_answered_rows_give_their_codes_in_the_order_of_the_rows, "test_the_answered_rows_give_their_codes_in_the_order_of_the_rows", 209);
+  run_test(test_a_run_with_no_table_or_no_answered_row_lists_nothing, "test_a_run_with_no_table_or_no_answered_row_lists_nothing", 219);
+  run_test(test_each_tool_or_step_of_the_listing_that_fails_ends_it, "test_each_tool_or_step_of_the_listing_that_fails_ends_it", 230);
+  run_test(test_codes_with_no_cell_for_their_paths_or_their_list_end_the_listing, "test_codes_with_no_cell_for_their_paths_or_their_list_end_the_listing", 264);
+  run_test(test_a_code_whose_path_passes_its_bound_ends_the_listing, "test_a_code_whose_path_passes_its_bound_ends_the_listing", 278);
 
   return UNITY_END();
 }

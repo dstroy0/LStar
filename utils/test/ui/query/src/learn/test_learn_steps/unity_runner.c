@@ -2,9 +2,9 @@
 
 /*=======Automagically Detected Files To Include=====*/
 #include "unity.h"
+#include "compute/learn/learn_internal.h"
 #include "text/messages/messages.h"
 #include "text/text.h"
-#include "compute/learn/learn_internal.h"
 
 /*=======External Functions This Runner Calls=====*/
 extern void setUp(void);
@@ -147,27 +147,27 @@ static void run_test(UnityTestFunction func, const char* name, UNITY_LINE_TYPE l
   }
 #endif
   UnityBegin("utils/test/ui/query/src/learn/test_learn_steps/test_learn_steps.c");
-  run_test(test_a_step_whose_words_or_tools_or_folder_fail_ends_at_once, "test_a_step_whose_words_or_tools_or_folder_fail_ends_at_once", 327);
-  run_test(test_the_clock_is_read_from_the_bus_with_its_costs, "test_the_clock_is_read_from_the_bus_with_its_costs", 353);
-  run_test(test_the_clock_with_no_driver_or_tool_or_run_ends_at_once, "test_the_clock_with_no_driver_or_tool_or_run_ends_at_once", 362);
-  run_test(test_the_clock_whose_reads_or_run_or_end_fail_answers_minus_one, "test_the_clock_whose_reads_or_run_or_end_fail_answers_minus_one", 377);
-  run_test(test_a_pass_runs_the_teacher_with_its_step_and_the_carrier, "test_a_pass_runs_the_teacher_with_its_step_and_the_carrier", 393);
-  run_test(test_a_pass_on_a_base_compiles_it_first, "test_a_pass_on_a_base_compiles_it_first", 402);
-  run_test(test_a_pass_with_no_tool_or_run_or_files_ends_without_the_teacher, "test_a_pass_with_no_tool_or_run_or_files_ends_without_the_teacher", 412);
-  run_test(test_a_seeded_discover_passes_its_seeds_to_the_teacher, "test_a_seeded_discover_passes_its_seeds_to_the_teacher", 435);
-  run_test(test_a_seeded_discover_asks_the_seeds_of_the_parts_instruction_set, "test_a_seeded_discover_asks_the_seeds_of_the_parts_instruction_set", 443);
-  run_test(test_seeds_that_fail_end_the_pass, "test_seeds_that_fail_end_the_pass", 462);
-  run_test(test_rounds_run_the_teacher_on_the_tree_s_files, "test_rounds_run_the_teacher_on_the_tree_s_files", 494);
-  run_test(test_rounds_with_no_tool_or_run_or_files_end_at_once, "test_rounds_with_no_tool_or_run_or_files_end_at_once", 503);
-  run_test(test_a_dry_pass_copies_the_tree_s_files_and_carries_its_questions, "test_a_dry_pass_copies_the_tree_s_files_and_carries_its_questions", 526);
-  run_test(test_a_dry_pass_carries_its_questions_against_the_kernel_s_places, "test_a_dry_pass_carries_its_questions_against_the_kernel_s_places", 548);
-  run_test(test_a_dry_pass_whose_gate_file_is_not_written_carries_nothing, "test_a_dry_pass_whose_gate_file_is_not_written_carries_nothing", 573);
-  run_test(test_a_dry_pass_whose_files_cannot_be_copied_says_which, "test_a_dry_pass_whose_files_cannot_be_copied_says_which", 590);
-  run_test(test_a_dry_pass_that_did_not_run_or_put_no_question_fails, "test_a_dry_pass_that_did_not_run_or_put_no_question_fails", 597);
-  run_test(test_an_enumeration_tells_the_place_of_its_questions, "test_an_enumeration_tells_the_place_of_its_questions", 622);
-  run_test(test_an_enumeration_seeds_from_the_forms_of_its_work_or_of_the_run, "test_an_enumeration_seeds_from_the_forms_of_its_work_or_of_the_run", 633);
-  run_test(test_an_enumeration_that_did_not_run_or_put_no_question_fails, "test_an_enumeration_that_did_not_run_or_put_no_question_fails", 646);
-  run_test(test_an_enumeration_whose_place_passes_its_line_tells_no_place, "test_an_enumeration_whose_place_passes_its_line_tells_no_place", 659);
+  run_test(test_a_step_whose_words_or_tools_or_folder_fail_ends_at_once, "test_a_step_whose_words_or_tools_or_folder_fail_ends_at_once", 330);
+  run_test(test_the_clock_is_read_from_the_bus_with_its_costs, "test_the_clock_is_read_from_the_bus_with_its_costs", 356);
+  run_test(test_the_clock_with_no_driver_or_tool_or_run_ends_at_once, "test_the_clock_with_no_driver_or_tool_or_run_ends_at_once", 365);
+  run_test(test_the_clock_whose_reads_or_run_or_end_fail_answers_minus_one, "test_the_clock_whose_reads_or_run_or_end_fail_answers_minus_one", 380);
+  run_test(test_a_pass_runs_the_teacher_with_its_step_and_the_carrier, "test_a_pass_runs_the_teacher_with_its_step_and_the_carrier", 396);
+  run_test(test_a_pass_on_a_base_compiles_it_first, "test_a_pass_on_a_base_compiles_it_first", 405);
+  run_test(test_a_pass_with_no_tool_or_run_or_files_ends_without_the_teacher, "test_a_pass_with_no_tool_or_run_or_files_ends_without_the_teacher", 415);
+  run_test(test_a_seeded_discover_passes_its_seeds_to_the_teacher, "test_a_seeded_discover_passes_its_seeds_to_the_teacher", 438);
+  run_test(test_a_seeded_discover_asks_the_seeds_of_the_parts_instruction_set, "test_a_seeded_discover_asks_the_seeds_of_the_parts_instruction_set", 446);
+  run_test(test_seeds_that_fail_end_the_pass, "test_seeds_that_fail_end_the_pass", 465);
+  run_test(test_rounds_run_the_teacher_on_the_tree_s_files, "test_rounds_run_the_teacher_on_the_tree_s_files", 497);
+  run_test(test_rounds_with_no_tool_or_run_or_files_end_at_once, "test_rounds_with_no_tool_or_run_or_files_end_at_once", 506);
+  run_test(test_a_dry_pass_copies_the_tree_s_files_and_carries_its_questions, "test_a_dry_pass_copies_the_tree_s_files_and_carries_its_questions", 529);
+  run_test(test_a_dry_pass_carries_its_questions_against_the_kernel_s_places, "test_a_dry_pass_carries_its_questions_against_the_kernel_s_places", 552);
+  run_test(test_a_dry_pass_whose_gate_file_is_not_written_carries_nothing, "test_a_dry_pass_whose_gate_file_is_not_written_carries_nothing", 577);
+  run_test(test_a_dry_pass_whose_files_cannot_be_copied_says_which, "test_a_dry_pass_whose_files_cannot_be_copied_says_which", 594);
+  run_test(test_a_dry_pass_that_did_not_run_or_put_no_question_fails, "test_a_dry_pass_that_did_not_run_or_put_no_question_fails", 601);
+  run_test(test_an_enumeration_tells_the_place_of_its_questions, "test_an_enumeration_tells_the_place_of_its_questions", 626);
+  run_test(test_an_enumeration_seeds_from_the_forms_of_its_work_or_of_the_run, "test_an_enumeration_seeds_from_the_forms_of_its_work_or_of_the_run", 637);
+  run_test(test_an_enumeration_that_did_not_run_or_put_no_question_fails, "test_an_enumeration_that_did_not_run_or_put_no_question_fails", 650);
+  run_test(test_an_enumeration_whose_place_passes_its_line_tells_no_place, "test_an_enumeration_whose_place_passes_its_line_tells_no_place", 663);
 
   return UNITY_END();
 }

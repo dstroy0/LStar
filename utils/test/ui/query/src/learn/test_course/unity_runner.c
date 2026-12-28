@@ -3,10 +3,10 @@
 /*=======Automagically Detected Files To Include=====*/
 #include "unity.h"
 #include "base/callback_cfg/callback_cfg.h"
-#include "text/messages/messages.h"
-#include "compute/learn/tables_internal.h"
 #include "base/system_calls/query_internal.h"
 #include "base/system_calls/query_loops.h"
+#include "compute/learn/tables_internal.h"
+#include "text/messages/messages.h"
 
 /*=======External Functions This Runner Calls=====*/
 extern void setUp(void);
@@ -129,11 +129,11 @@ static void run_test(UnityTestFunction func, const char* name, UNITY_LINE_TYPE l
   run_test(test_a_from_flag_with_no_name_is_refused, "test_a_from_flag_with_no_name_is_refused", 93);
   run_test(test_a_from_name_no_step_has_is_refused, "test_a_from_name_no_step_has_is_refused", 102);
   run_test(test_words_before_the_from_flag_are_passed_over, "test_words_before_the_from_flag_are_passed_over", 113);
-  run_test(test_the_course_runs_every_step_in_its_own_run_and_says_it_ended, "test_the_course_runs_every_step_in_its_own_run_and_says_it_ended", 250);
-  run_test(test_the_course_starts_at_the_step_named, "test_the_course_starts_at_the_step_named", 267);
-  run_test(test_a_step_that_ends_with_a_code_stops_the_course_with_it, "test_a_step_that_ends_with_a_code_stops_the_course_with_it", 276);
-  run_test(test_a_step_that_fails_stops_the_course_with_its_why, "test_a_step_that_fails_stops_the_course_with_its_why", 288);
-  run_test(test_the_course_stops_where_its_words_or_its_run_fail, "test_the_course_stops_where_its_words_or_its_run_fail", 299);
+  run_test(test_the_course_runs_every_step_in_its_own_run_and_says_it_ended, "test_the_course_runs_every_step_in_its_own_run_and_says_it_ended", 254);
+  run_test(test_the_course_starts_at_the_step_named, "test_the_course_starts_at_the_step_named", 271);
+  run_test(test_a_step_that_ends_with_a_code_stops_the_course_with_it, "test_a_step_that_ends_with_a_code_stops_the_course_with_it", 280);
+  run_test(test_a_step_that_fails_stops_the_course_with_its_why, "test_a_step_that_fails_stops_the_course_with_its_why", 292);
+  run_test(test_the_course_stops_where_its_words_or_its_run_fail, "test_the_course_stops_where_its_words_or_its_run_fail", 303);
 
   return UNITY_END();
 }

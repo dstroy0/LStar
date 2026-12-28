@@ -3,11 +3,11 @@
 /*=======Automagically Detected Files To Include=====*/
 #include "unity.h"
 #include "base/callback_cfg/callback_cfg.h"
-#include "text/messages/messages.h"
-#include "text/text.h"
-#include "compute/learn/tables_internal.h"
 #include "base/system_calls/query_internal.h"
 #include "base/system_calls/query_loops.h"
+#include "compute/learn/tables_internal.h"
+#include "text/messages/messages.h"
+#include "text/text.h"
 
 /*=======External Functions This Runner Calls=====*/
 extern void setUp(void);
@@ -161,16 +161,16 @@ static void run_test(UnityTestFunction func, const char* name, UNITY_LINE_TYPE l
   run_test(test_only_a_compute_word_of_an_architectures_length_names_one, "test_only_a_compute_word_of_an_architectures_length_names_one", 152);
   run_test(test_a_path_outside_the_tree_goes_in_whole, "test_a_path_outside_the_tree_goes_in_whole", 162);
   run_test(test_an_architectures_tables_are_its_instructions_and_its_latencies, "test_an_architectures_tables_are_its_instructions_and_its_latencies", 176);
-  run_test(test_with_no_words_the_architectures_are_those_the_compiler_lists, "test_with_no_words_the_architectures_are_those_the_compiler_lists", 358);
-  run_test(test_a_compiler_that_lists_nothing_names_no_architecture, "test_a_compiler_that_lists_nothing_names_no_architecture", 367);
-  run_test(test_a_run_that_kept_no_list_or_version_gives_none, "test_a_run_that_kept_no_list_or_version_gives_none", 383);
-  run_test(test_the_disassembler_is_fetched_and_unpacked_once, "test_the_disassembler_is_fetched_and_unpacked_once", 407);
-  run_test(test_the_disassembler_is_not_given_where_a_step_of_its_fetch_fails, "test_the_disassembler_is_not_given_where_a_step_of_its_fetch_fails", 421);
-  run_test(test_a_version_that_nvcc_does_not_name_fetches_nothing, "test_a_version_that_nvcc_does_not_name_fetches_nothing", 435);
-  run_test(test_an_archive_not_fetched_unpacked_or_holding_no_disassembler_gives_none, "test_an_archive_not_fetched_unpacked_or_holding_no_disassembler_gives_none", 444);
-  run_test(test_a_download_folder_that_cannot_be_made_fetches_nothing, "test_a_download_folder_that_cannot_be_made_fetches_nothing", 490);
-  run_test(test_the_key_is_written_and_compiled_for_an_architecture, "test_the_key_is_written_and_compiled_for_an_architecture", 508);
-  run_test(test_a_key_cubin_is_not_given_where_its_key_or_compile_fails, "test_a_key_cubin_is_not_given_where_its_key_or_compile_fails", 528);
+  run_test(test_with_no_words_the_architectures_are_those_the_compiler_lists, "test_with_no_words_the_architectures_are_those_the_compiler_lists", 361);
+  run_test(test_a_compiler_that_lists_nothing_names_no_architecture, "test_a_compiler_that_lists_nothing_names_no_architecture", 370);
+  run_test(test_a_run_that_kept_no_list_or_version_gives_none, "test_a_run_that_kept_no_list_or_version_gives_none", 386);
+  run_test(test_the_disassembler_is_fetched_and_unpacked_once, "test_the_disassembler_is_fetched_and_unpacked_once", 410);
+  run_test(test_the_disassembler_is_not_given_where_a_step_of_its_fetch_fails, "test_the_disassembler_is_not_given_where_a_step_of_its_fetch_fails", 424);
+  run_test(test_a_version_that_nvcc_does_not_name_fetches_nothing, "test_a_version_that_nvcc_does_not_name_fetches_nothing", 438);
+  run_test(test_an_archive_not_fetched_unpacked_or_holding_no_disassembler_gives_none, "test_an_archive_not_fetched_unpacked_or_holding_no_disassembler_gives_none", 447);
+  run_test(test_a_download_folder_that_cannot_be_made_fetches_nothing, "test_a_download_folder_that_cannot_be_made_fetches_nothing", 492);
+  run_test(test_the_key_is_written_and_compiled_for_an_architecture, "test_the_key_is_written_and_compiled_for_an_architecture", 510);
+  run_test(test_a_key_cubin_is_not_given_where_its_key_or_compile_fails, "test_a_key_cubin_is_not_given_where_its_key_or_compile_fails", 530);
 
   return UNITY_END();
 }

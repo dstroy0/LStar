@@ -3,11 +3,11 @@
 /*=======Automagically Detected Files To Include=====*/
 #include "unity.h"
 #include "base/callback_cfg/callback_cfg.h"
-#include "text/messages/messages.h"
-#include "text/text.h"
-#include "compute/learn/tables_internal.h"
 #include "base/system_calls/query_internal.h"
 #include "base/system_calls/query_loops.h"
+#include "compute/learn/tables_internal.h"
+#include "text/messages/messages.h"
+#include "text/text.h"
 
 /*=======External Functions This Runner Calls=====*/
 extern void setUp(void);
@@ -160,13 +160,13 @@ static void run_test(UnityTestFunction func, const char* name, UNITY_LINE_TYPE l
   run_test(test_flags_that_are_unknown_have_no_word_or_lead_with_another_are_read_so, "test_flags_that_are_unknown_have_no_word_or_lead_with_another_are_read_so", 217);
   run_test(test_words_past_a_querys_room_are_dropped, "test_words_past_a_querys_room_are_dropped", 236);
   run_test(test_a_query_table_with_no_bridge_reports_it, "test_a_query_table_with_no_bridge_reports_it", 257);
-  run_test(test_the_bridge_is_written_over_the_default_rulesets_or_those_named, "test_the_bridge_is_written_over_the_default_rulesets_or_those_named", 417);
-  run_test(test_the_bridge_takes_its_room_of_rulesets_and_drops_the_rest, "test_the_bridge_takes_its_room_of_rulesets_and_drops_the_rest", 432);
-  run_test(test_the_bridge_is_not_written_where_a_step_fails, "test_the_bridge_is_not_written_where_a_step_fails", 444);
-  run_test(test_the_rulesets_and_the_machine_files_writers_run_over_the_parts_files, "test_the_rulesets_and_the_machine_files_writers_run_over_the_parts_files", 457);
-  run_test(test_a_parts_writer_does_not_run_where_a_step_fails, "test_a_parts_writer_does_not_run_where_a_step_fails", 475);
-  run_test(test_a_query_writes_the_bridge_over_its_languages_then_puts_its_pairs_to_the_part, "test_a_query_writes_the_bridge_over_its_languages_then_puts_its_pairs_to_the_part", 526);
-  run_test(test_a_query_whose_words_are_refused_writes_nothing, "test_a_query_whose_words_are_refused_writes_nothing", 543);
+  run_test(test_the_bridge_is_written_over_the_default_rulesets_or_those_named, "test_the_bridge_is_written_over_the_default_rulesets_or_those_named", 419);
+  run_test(test_the_bridge_takes_its_room_of_rulesets_and_drops_the_rest, "test_the_bridge_takes_its_room_of_rulesets_and_drops_the_rest", 434);
+  run_test(test_the_bridge_is_not_written_where_a_step_fails, "test_the_bridge_is_not_written_where_a_step_fails", 446);
+  run_test(test_the_rulesets_and_the_machine_files_writers_run_over_the_parts_files, "test_the_rulesets_and_the_machine_files_writers_run_over_the_parts_files", 459);
+  run_test(test_a_parts_writer_does_not_run_where_a_step_fails, "test_a_parts_writer_does_not_run_where_a_step_fails", 477);
+  run_test(test_a_query_writes_the_bridge_over_its_languages_then_puts_its_pairs_to_the_part, "test_a_query_writes_the_bridge_over_its_languages_then_puts_its_pairs_to_the_part", 528);
+  run_test(test_a_query_whose_words_are_refused_writes_nothing, "test_a_query_whose_words_are_refused_writes_nothing", 545);
 
   return UNITY_END();
 }

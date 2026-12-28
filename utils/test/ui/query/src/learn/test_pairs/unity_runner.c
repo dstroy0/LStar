@@ -2,11 +2,11 @@
 
 /*=======Automagically Detected Files To Include=====*/
 #include "unity.h"
-#include "text/messages/messages.h"
-#include "text/text.h"
-#include "compute/learn/pairs_internal.h"
 #include "base/system_calls/query_internal.h"
 #include "base/system_calls/query_loops.h"
+#include "compute/learn/pairs_internal.h"
+#include "text/messages/messages.h"
+#include "text/text.h"
 
 /*=======External Functions This Runner Calls=====*/
 extern void setUp(void);
@@ -189,19 +189,19 @@ static void run_test(UnityTestFunction func, const char* name, UNITY_LINE_TYPE l
   run_test(test_no_words_are_refused, "test_no_words_are_refused", 175);
   run_test(test_a_trace_folder_past_a_paths_room_is_refused_before_the_run_reads_its_tree, "test_a_trace_folder_past_a_paths_room_is_refused_before_the_run_reads_its_tree", 180);
   run_test(test_words_past_a_modes_room_are_dropped, "test_words_past_a_modes_room_are_dropped", 194);
-  run_test(test_the_carriers_words_name_its_tools_and_the_parts_files, "test_the_carriers_words_name_its_tools_and_the_parts_files", 475);
-  run_test(test_the_carriers_words_are_not_given_where_a_tool_is_missing, "test_the_carriers_words_are_not_given_where_a_tool_is_missing", 491);
-  run_test(test_a_run_reads_the_parts_files_the_faulted_table_the_bridge_the_rulesets_and_the_sticks_manifest, "test_a_run_reads_the_parts_files_the_faulted_table_the_bridge_the_rulesets_and_the_sticks_manifest", 507);
-  run_test(test_the_hosts_questions_are_compiled_with_wrapping_and_run_for_its_answers, "test_the_hosts_questions_are_compiled_with_wrapping_and_run_for_its_answers", 532);
-  run_test(test_the_host_answers_nothing_where_a_step_of_it_fails, "test_the_host_answers_nothing_where_a_step_of_it_fails", 556);
-  run_test(test_the_host_answers_nothing_where_its_source_cannot_be_written, "test_the_host_answers_nothing_where_its_source_cannot_be_written", 580);
-  run_test(test_each_mode_runs_with_the_writer_and_the_ruleset_given_and_takes_them_back, "test_each_mode_runs_with_the_writer_and_the_ruleset_given_and_takes_them_back", 614);
-  run_test(test_a_seed_is_given_as_its_eight_bytes, "test_a_seed_is_given_as_its_eight_bytes", 641);
-  run_test(test_a_seed_that_is_no_number_is_refused, "test_a_seed_that_is_no_number_is_refused", 650);
-  run_test(test_a_mode_with_no_stick_or_part_file_is_refused, "test_a_mode_with_no_stick_or_part_file_is_refused", 660);
-  run_test(test_a_mode_stops_where_its_tools_or_its_work_folder_are_missing, "test_a_mode_stops_where_its_tools_or_its_work_folder_are_missing", 674);
-  run_test(test_a_part_past_the_writers_room_is_refused, "test_a_part_past_the_writers_room_is_refused", 695);
-  run_test(test_a_pair_writes_in_sass_alone_and_its_words_must_be_read, "test_a_pair_writes_in_sass_alone_and_its_words_must_be_read", 707);
+  run_test(test_the_carriers_words_name_its_tools_and_the_parts_files, "test_the_carriers_words_name_its_tools_and_the_parts_files", 477);
+  run_test(test_the_carriers_words_are_not_given_where_a_tool_is_missing, "test_the_carriers_words_are_not_given_where_a_tool_is_missing", 493);
+  run_test(test_a_run_reads_the_parts_files_the_faulted_table_the_bridge_the_rulesets_and_the_sticks_manifest, "test_a_run_reads_the_parts_files_the_faulted_table_the_bridge_the_rulesets_and_the_sticks_manifest", 509);
+  run_test(test_the_hosts_questions_are_compiled_with_wrapping_and_run_for_its_answers, "test_the_hosts_questions_are_compiled_with_wrapping_and_run_for_its_answers", 534);
+  run_test(test_the_host_answers_nothing_where_a_step_of_it_fails, "test_the_host_answers_nothing_where_a_step_of_it_fails", 558);
+  run_test(test_the_host_answers_nothing_where_its_source_cannot_be_written, "test_the_host_answers_nothing_where_its_source_cannot_be_written", 582);
+  run_test(test_each_mode_runs_with_the_writer_and_the_ruleset_given_and_takes_them_back, "test_each_mode_runs_with_the_writer_and_the_ruleset_given_and_takes_them_back", 616);
+  run_test(test_a_seed_is_given_as_its_eight_bytes, "test_a_seed_is_given_as_its_eight_bytes", 643);
+  run_test(test_a_seed_that_is_no_number_is_refused, "test_a_seed_that_is_no_number_is_refused", 652);
+  run_test(test_a_mode_with_no_stick_or_part_file_is_refused, "test_a_mode_with_no_stick_or_part_file_is_refused", 662);
+  run_test(test_a_mode_stops_where_its_tools_or_its_work_folder_are_missing, "test_a_mode_stops_where_its_tools_or_its_work_folder_are_missing", 676);
+  run_test(test_a_part_past_the_writers_room_is_refused, "test_a_part_past_the_writers_room_is_refused", 697);
+  run_test(test_a_pair_writes_in_sass_alone_and_its_words_must_be_read, "test_a_pair_writes_in_sass_alone_and_its_words_must_be_read", 709);
 
   return UNITY_END();
 }
