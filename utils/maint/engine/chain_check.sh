@@ -255,10 +255,10 @@ chain_programs()
         [ -f "$check" ] || check="$TOP/deps/base/utils/test/src/cu/types/file_defs/$format/${format}_check.c"
         chain_program "${format}_check" "$check" "${CHAIN_FORMATS[@]}"
     done
-    chain_program qry_rows_check "$TOP/utils/test/src/cu/types/file_defs/qry/qry_rows_check.c" "${CHAIN_FORMATS[@]}"
-    chain_program qry_files_check "$TOP/utils/test/src/cu/types/file_defs/qry/qry_files_check.c" "${CHAIN_FORMATS[@]}"
-    chain_program qry_named_check "$TOP/utils/test/src/cu/types/file_defs/qry/qry_named_check.c" "${CHAIN_FORMATS[@]}"
-    chain_program qry_settled_check "$TOP/utils/test/src/cu/types/file_defs/qry/qry_settled_check.c" "${CHAIN_FORMATS[@]}"
+    chain_program qry_rows_check "$TOP/deps/base/utils/test/src/cu/types/file_defs/qry/qry_rows_check.c" "${CHAIN_FORMATS[@]}"
+    chain_program qry_files_check "$TOP/deps/base/utils/test/src/cu/types/file_defs/qry/qry_files_check.c" "${CHAIN_FORMATS[@]}"
+    chain_program qry_named_check "$TOP/deps/base/utils/test/src/cu/types/file_defs/qry/qry_named_check.c" "${CHAIN_FORMATS[@]}"
+    chain_program qry_settled_check "$TOP/deps/base/utils/test/src/cu/types/file_defs/qry/qry_settled_check.c" "${CHAIN_FORMATS[@]}"
     chain_program frame_check "$CHECKS/lstar/protocol/frame_check.c" "$TOP/includes/file_defs/krs/krs_write/head.c" \
         "$TOP/includes/file_defs/krs/krs_write/fixed.c" "$TOP/includes/file_defs/krs/krs_write/frame_forms.c" \
         "$TOP/includes/file_defs/krs/krs_write/krs_write_words.c" "$TOP/includes/file_defs/khw/khw_machine_write/opening.c" \
@@ -427,7 +427,7 @@ if chain_wanted qry_dropped_check; then
 (
     source "$TOP/src/cu/transpiler/lstar/protocol/qry_run.sh"
     qry_writer_built "$OUT"
-    bash "$TOP/utils/test/src/cu/types/file_defs/qry/qry_dropped_check.sh" "$QRY_WRITER" "$OUT/qry_dropped" "$TOP"
+    bash "$TOP/deps/base/utils/test/src/cu/types/file_defs/qry/qry_dropped_check.sh" "$QRY_WRITER" "$OUT/qry_dropped" "$TOP"
 ) || exit 1
 fi
 chain_wanted survivors_check && { "$OUT/survivors_check" || exit 1; }

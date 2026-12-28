@@ -139,8 +139,6 @@ utils/test/src/cu/transpiler/lstar/protocol/survivors_check.c	1
 utils/test/src/cu/transpiler/vendor_bin_layouts/nvidia/cubin_listing_check.c	6
 utils/test/src/cu/types/file_defs/kdecode_check.sh	1
 utils/test/src/cu/types/file_defs/kdm/kdm_check.c	7
-utils/test/src/cu/types/file_defs/qry/qry_rows_check.c	2
-utils/test/src/cu/types/file_defs/who/who_check.c	2
 utils/test/test_motion_read.py	2
 utils/test/ui/query/src/runs/test_retention/test_retention.c	6
 utils/test/ui/query/src/runs/test_retention_part/test_retention_part.c	6
