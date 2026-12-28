@@ -6087,3 +6087,5 @@ number	source
 0x17c9	deps/verto/utils/test/src/cu/unit/transpiler/vendor_bin_layouts/nvidia/scaffolding/sass_target_wrap.cu
 0x17ca	deps/verto/utils/test/src/lng/lng_check_test.c
 0x17cb	deps/verto/utils/test/src/lng/sanitize_main.c
+0x17cc	deps/base/utils/bench/bench_exact.c
+0x17cd	deps/base/utils/bench/bench_exact_arms.c

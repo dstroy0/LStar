@@ -170,7 +170,7 @@ It is one job of the catalog. First it writes the bridge over the two rulesets (
 | `record_identity_check.c` | the identity of a question in R, one byte more where the probe is a late operation |
 | `../../../types/file_defs/qry/qry_named_check.c`, `../../../types/file_defs/qry/qry_settled_check.c` | the latest record of each name of a round in one walk of the run; the writer's pause after an append |
 
-**The record, checked.** `utils/test/src/cu/types/file_defs/kqr/kqr_check.c`, built and run by `chain_check.sh`: R read whole and written whole, an ask it holds not put again (Q9).
+**The record, checked.** `utils/test/src/cu/types/file_defs/kqr/kqr_check.c` of base, built and run by `chain_check.sh`: R read whole and written whole, an ask it holds not put again (Q9).
 
 **The relations, checked.** `deps/orior/utils/test/src/cu/transpiler/rmc/ruleset_read_test.cu`, run by `ruleset_read_test.sh`: every target's files and the map between cu's and sass's (Q19).
 
