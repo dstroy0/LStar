@@ -5,9 +5,12 @@
 .githooks/pre-commit	38
 .github/workflows/codeql.yml	2
 .github/workflows/docs.yml	4
+.gitignore	2
 docs/javascript/LStar.js	25
 docs/javascript/mathjax.js	1
 docs/stylesheets/LStar.css	31
+repotools.toml	3
+sonar-project.properties	5
 utils/maint/claims/claim_check.py	28
 utils/maint/engine/build_engine.ps1	20
 utils/maint/engine/build_gpu_raster.ps1	12
