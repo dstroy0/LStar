@@ -17,7 +17,7 @@ source "$TOP/utils/tools/toolchain_where.sh"
 source "$TOP/includes/build_sources.sh"
 build_stamp concept_product_test
 
-INCLUDES=(-I "$TOP/deps/orior/src/cu/engine" -I "$CODEGEN" -I "$CODEGEN_CU" -I "$CODEGEN_CU_2_EXPORT" -I "$CODEGEN_CU_2" -I "$TOP/deps/base/includes/file_defs/table" "${FILE_DEFS_MMGR_FLAGS[@]}")
+INCLUDES=(-I "$TOP/src/cu/transpiler/lstar/protocol/table" -I "$TOP/deps/orior/src/cu/engine" -I "$CODEGEN" -I "$CODEGEN_CU" -I "$CODEGEN_CU_2_EXPORT" -I "$CODEGEN_CU_2" -I "$TOP/deps/base/includes/file_defs/table" "${FILE_DEFS_MMGR_FLAGS[@]}")
 BINARY="$OUT/concept_product_test"
 rm -f "$BINARY"
 OBJECTS=()
