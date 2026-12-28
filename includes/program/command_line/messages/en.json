@@ -1,0 +1,17 @@
+{
+  "locale": "en",
+  "messages": {
+    "menu.protocol": "Protocol",
+    "menu.protocol.course": "Protocol",
+    "menu.protocol.cross": "Cross…",
+    "menu.protocol.decode": "Decode",
+    "menu.protocol.learn": "Learn…",
+    "menu.protocol.pairs": "Pairs…",
+    "menu.protocol.query": "Query…",
+    "menu.protocol.retention": "Retention",
+    "menu.protocol.stick": "Stick…",
+    "menu.protocol.sweep": "Sweep",
+    "menu.protocol.tables": "Tables",
+    "menu.protocol.write": "Write…"
+  }
+}

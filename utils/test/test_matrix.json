@@ -1,4 +1,95 @@
 {
   "_note": "Single source of truth for LStar's test suites: one env per suite, run as a tessera job by utils/test/harness.py run. NEVER rewrite this file with json.dump: mutate it with harness.py env add/update/remove, or from a script through harness.splice_replace + harness.write_verified.",
-  "envs": {}
+  "envs": {
+    "interface": {
+      "desc": "The interface, a probe runner.",
+      "script": "utils/test/src/cu/transpiler/lstar/interface/interface_test.sh",
+      "src": [
+        "+<cu/transpiler/lstar/interface/*>"
+      ],
+      "tests": [
+        "src/cu/transpiler/lstar/interface"
+      ]
+    },
+    "chain": {
+      "desc": "The ladder's relations and the query protocol off the device: the gate, the order, the overseer, the scheduler, the file formats and the vendor's tables.",
+      "script": "utils/maint/engine/chain_check.sh",
+      "src": [
+        "+<cu/transpiler/lstar/protocol/*>",
+        "+<cu/transpiler/lstar/parser/*>",
+        "+<cu/transpiler/vendor_bin_layouts/nvidia/*>",
+        "+<../includes/file_defs/*>"
+      ],
+      "tests": [
+        "src/cu/transpiler/lstar/protocol",
+        "src/cu/transpiler/lstar/parser",
+        "src/cu/transpiler/vendor_bin_layouts/nvidia",
+        "src/cu/types/file_defs"
+      ]
+    },
+    "interface_ptx": {
+      "desc": "The interface's probe runner as PTX.",
+      "script": "src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/interface_ptx_test.sh",
+      "src": [
+        "+<cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/*>",
+        "+<cu/transpiler/lstar/interface/*>",
+        "+<cu/transpiler/codegen/*>",
+        "+<../deps/export/includes/text/parsers/*>",
+        "+<../deps/base/includes/text/parsers/*>"
+      ],
+      "tests": [
+        "src/cu/transpiler/lstar/interface"
+      ]
+    },
+    "interface_sass": {
+      "desc": "The device's machine code probed and written back: each ptx.krs form's SASS operations, each operation's bit fields, the shapes and their fields as a machine file, every instruction assembled from its text alone, each kernel written again into a cubin of its own and run, and questions asked in code no toolchain wrote.",
+      "script": "src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/interface_sass_test.sh",
+      "src": [
+        "+<cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/*>",
+        "+<cu/transpiler/lstar/interface/*>",
+        "+<cu/transpiler/codegen/*>",
+        "+<../deps/export/includes/text/parsers/*>",
+        "+<../deps/base/includes/text/parsers/*>"
+      ],
+      "tests": [
+        "src/cu/transpiler/lstar/interface"
+      ]
+    },
+    "concept_product": {
+      "desc": "The product of a pair and the record of the queries, which grow through a run, against plain tables.",
+      "script": "utils/test/src/cu/transpiler/lstar/protocol/table/concept_product_test.sh",
+      "src": [
+        "+<cu/transpiler/lstar/protocol/table/concept_product.h>",
+        "+<cu/transpiler/lstar/protocol/table/identity/identity_internal.h>"
+      ],
+      "tests": [
+        "src/cu/transpiler/lstar/protocol/table"
+      ]
+    },
+    "engine_c": {
+      "desc": "The C engine through its CMake, then its graders (test_steer, test_adversarial, test_arm_agreement and the benches) on what it built.",
+      "script": "utils/maint/engine/build_engine.sh",
+      "src": [],
+      "tests": [
+        "maint/engine",
+        "deps/arto/includes/compute/period",
+        "deps/orior/src/cu/engine/analysis/period",
+        "deps/orior/src/cu/engine/analysis"
+      ]
+    },
+    "arto": {
+      "desc": "Builds arto into build/arto/arto with cc alone.",
+      "script": "deps/arto/ui/arto/build_arto.sh",
+      "src": [
+        "+<../deps/arto/ui/arto/*>",
+        "+<../deps/arto/includes/compute/entry/*>",
+        "+<../deps/export/includes/formats/*>",
+        "+<../deps/base/includes/formats/*>",
+        "+<../deps/export/includes/codecs/*>",
+        "+<../deps/base/includes/codecs/*>",
+        "+<../deps/base/includes/file_defs/krep/*>"
+      ],
+      "tests": []
+    }
+  }
 }

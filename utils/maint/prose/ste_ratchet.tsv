@@ -1,8 +1,13 @@
-CONTRIBUTING.md	0
-README.md	0
-SECURITY.md	0
 docs/condition_of_use.md	0
+docs/index.md	0
 docs/licensing.md	0
+src/cu/transpiler/vendor_bin_layouts/nvidia/measuring_stick.md	6
+src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/interface_sass_unprinted.md	0
+src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/interface_sass_unprinted_forms.md	9
+src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/monolith_forms.md	10
 theory/README.md	11
+theory/workbooks/Lstar_protocol/README.md	2
+theory/workbooks/Lstar_protocol/angluin.md	79
+theory/workbooks/Lstar_protocol/query_protocol_table.md	14
 utils/maint/README.md	0
 utils/maint/prose/fixtures/machine_reference.md	45

@@ -83,7 +83,7 @@
 #   - `gnascor_trace` puts gnascor_scenario.txt's sides to the host as real asks, and gnascor_read.py reads the states.
 #
 #     utils/maint/engine/chain_check.sh
-#     utils/maint/engine/chain_check.sh sm_86 src/cu/transpiler/lstar/protocol/table/sm_86.kdm
+#     utils/maint/engine/chain_check.sh sm_86 deps/verto/src/cu/transpiler/table/sm_86.kdm
 #     CHAIN_ONLY="relation_check stale_check" utils/maint/engine/chain_check.sh
 #
 # With arguments it writes that part's .kdm to that path; with none it runs every check and stops. The harness gives
@@ -125,9 +125,8 @@ chain_wanted()
 }
 
 TOP="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
-source "$TOP/ui/cli/toolchain_where.sh"
-source "$TOP/includes/file_defs/file_defs.sh"
-source "$TOP/includes/base/exact_types/exact_types.sh"
+source "$TOP/utils/tools/toolchain_where.sh"
+source "$TOP/deps/orior/includes/build_sources.sh"
 OUT="$TOP/build/engine"
 mkdir -p "$OUT"
 # The checks are programs of the platform. Each source compiles one time into an object of build/shared_objects, and
@@ -139,10 +138,10 @@ INTERFACE="$TOP/src/cu/transpiler/lstar/interface"
 CHECKS="$TOP/utils/test/src/cu/transpiler"
 NVIDIA="$TOP/src/cu/transpiler/vendor_bin_layouts/nvidia"
 LAYOUTS="$TOP/src/cu/transpiler/vendor_bin_layouts"
-SIFT="$TOP/includes/compute/instrument/orior"
+SIFT="$TOP/deps/orior/includes/compute/instrument/orior"
 CHAIN_WORDS=(cc -std=c11 "${FILE_DEFS_LTO_CC[@]}" "${PLATFORM_LINUX_WORDS[@]+"${PLATFORM_LINUX_WORDS[@]}"}" -O2 -Wall -Wextra
     "${EXACT_TYPES_FLAGS[@]}" -I "$PROTOCOL/teacher" -I "$PROTOCOL/query" -I "$PROTOCOL/gate" -I "$PROTOCOL/order"
-    -I "$TOP/src/cu/engine" -I "$SIFT")
+    -I "$TOP/deps/orior/src/cu/engine" -I "$SIFT")
 # the words of a link. Each object holds the words of its compile, and the link of LTO gets the optimization again
 CHAIN_LINK=(cc -std=c11 "${FILE_DEFS_LTO_CC[@]}" "${PLATFORM_LINUX_WORDS[@]+"${PLATFORM_LINUX_WORDS[@]}"}" -O2)
 
@@ -223,12 +222,12 @@ chain_programs()
     chain_program machine_kept_check "$CHECKS/lstar/parser/machine_kept_check.c" \
         "$TOP/includes/file_defs/khw/khw_write/machine_kept.c" "${CHAIN_FORMATS[@]}"
     chain_program tables_funnel_check "$CHECKS/vendor_bin_layouts/nvidia/tables_funnel_check.c" "$NVIDIA/tables/funnel.c" \
-        "$TOP/includes/text/parsers/line_read.c" "${CHAIN_BASE[@]}"
+        "$TOP/deps/export/includes/text/parsers/line_read.c" "${CHAIN_BASE[@]}"
     chain_program tables_read_check "$CHECKS/vendor_bin_layouts/nvidia/tables_read_check.c" "$NVIDIA/tables/nvidia_read.c" "$NVIDIA/tables/choices.c" \
-        "$NVIDIA/tables/seed.c" "$TOP/includes/text/parsers/line_read.c" "${CHAIN_BASE[@]}"
+        "$NVIDIA/tables/seed.c" "$TOP/deps/export/includes/text/parsers/line_read.c" "${CHAIN_BASE[@]}"
     chain_program constant_check "$CHECKS/vendor_bin_layouts/nvidia/constant_check.c" "$NVIDIA/cubin_safe/constant.c" \
-        "$NVIDIA/tables/nvidia_read.c" "$NVIDIA/tables/choices.c" "$NVIDIA/tables/nvidia_print.c" "$TOP/includes/text/parsers/line_read.c" "$TOP/includes/file_defs/qry/writer"/*.c "$TOP/includes/file_defs/ksg/ksg_seal.c" "$TOP/includes/file_defs/ksg/ksg_writing.c" \
-        "${PLATFORM_QRY_RUN[@]}" "$TOP/includes/file_defs/qry/qry_read.c" "${CHAIN_BASE[@]}"
+        "$NVIDIA/tables/nvidia_read.c" "$NVIDIA/tables/choices.c" "$NVIDIA/tables/nvidia_print.c" "$TOP/deps/export/includes/text/parsers/line_read.c" "$TOP/deps/base/includes/file_defs/qry/writer"/*.c "$TOP/deps/base/includes/file_defs/ksg/ksg_seal.c" "$TOP/deps/export/includes/base/whole_file/whole_file.c" \
+        "${PLATFORM_QRY_RUN[@]}" "$TOP/deps/base/includes/file_defs/qry/qry_read.c" "${CHAIN_BASE[@]}"
     chain_program naming_check "$CHECKS/vendor_bin_layouts/nvidia/naming_check.c" \
         "$TOP/includes/file_defs/khw/khw_machine_write/form_text.c" \
         "$TOP/includes/file_defs/khw/khw_machine_write/opening.c" "$NVIDIA/tables/nvidia_read.c" "$NVIDIA/tables/choices.c" \
@@ -241,12 +240,12 @@ chain_programs()
     chain_program cubin_listing_check "$CHECKS/vendor_bin_layouts/nvidia/cubin_listing_check.c" \
         "$NVIDIA/cubin_listing/cut.c" "${CHAIN_BASE[@]}"
     chain_program gate_lists_check "$CHECKS/vendor_bin_layouts/nvidia/gate_lists_check.c" \
-        "$NVIDIA/cubin_safe/verdicts.c" "$TOP/includes/text/parsers/line_read.c" "${CHAIN_BASE[@]}"
+        "$NVIDIA/cubin_safe/verdicts.c" "$TOP/deps/export/includes/text/parsers/line_read.c" "${CHAIN_BASE[@]}"
     chain_program address_check "$CHECKS/vendor_bin_layouts/nvidia/address_check.c" \
         "$NVIDIA"/measuring_stick_query/*.c "$INTERFACE/lstar_interface.c" "${PLATFORM_PROBE[@]}" "$INTERFACE/interface_names.c" \
         "$NVIDIA/cubin_safe/constant.c" "$NVIDIA/tables/nvidia_read.c" "$NVIDIA/tables/choices.c" "$NVIDIA/tables/nvidia_print.c" \
-        "$TOP/includes/text/parsers/line_read.c" "$TOP/includes/file_defs/qry/writer"/*.c "$TOP/includes/file_defs/ksg/ksg_seal.c" "$TOP/includes/file_defs/ksg/ksg_writing.c" "${PLATFORM_QRY_RUN[@]}" \
-        "$TOP/includes/file_defs/qry/qry_read.c" "${CHAIN_BASE[@]}"
+        "$TOP/deps/export/includes/text/parsers/line_read.c" "$TOP/deps/base/includes/file_defs/qry/writer"/*.c "$TOP/deps/base/includes/file_defs/ksg/ksg_seal.c" "$TOP/deps/export/includes/base/whole_file/whole_file.c" "${PLATFORM_QRY_RUN[@]}" \
+        "$TOP/deps/base/includes/file_defs/qry/qry_read.c" "${CHAIN_BASE[@]}"
     chain_program seeds_check "$CHECKS/vendor_bin_layouts/nvidia/seeds_check.c" \
         "$NVIDIA/sass_listing_seeds/memory_operands.c" "$NVIDIA/sass_listing_seeds/qualifiers.c" "${CHAIN_BASE[@]}"
     local format
@@ -373,16 +372,16 @@ chain_wanted wide_relation_check && { "$OUT/wide_relation_check" || exit 1; }
 chain_wanted turning_check && { "$OUT/turning_check" || exit 1; }
 chain_wanted standing_check && { "$OUT/standing_check" || exit 1; }
 chain_wanted machine_kept_check && { "$OUT/machine_kept_check" || exit 1; }
-chain_wanted relation_check && { "$OUT/relation_check" "$TOP/src/cu/transpiler/lstar/protocol/table/sm_86.khw" || exit 1; }
+chain_wanted relation_check && { "$OUT/relation_check" "$TOP/deps/base/includes/file_defs/table/sm_86.khw" || exit 1; }
 chain_wanted stale_check && { "$OUT/stale_check" || exit 1; }
-chain_wanted round_related_check && { "$OUT/round_related_check" "$TOP/src/cu/transpiler/lstar/protocol/table/sm_86.khw" || exit 1; }
+chain_wanted round_related_check && { "$OUT/round_related_check" "$TOP/deps/base/includes/file_defs/table/sm_86.khw" || exit 1; }
 chain_wanted tables_funnel_check && { "$OUT/tables_funnel_check" || exit 1; }
 chain_wanted tables_read_check && { "$OUT/tables_read_check" || exit 1; }
 chain_wanted constant_check && { "$OUT/constant_check" || exit 1; }
 chain_wanted record_identity_check && { "$OUT/record_identity_check" || exit 1; }
-chain_wanted naming_check && { "$OUT/naming_check" "$TOP/src/cu/transpiler/vendor_bin_layouts/nvidia/mnemonic_nvidia.tsv" || exit 1; }
-chain_wanted assemble_check && { "$OUT/assemble_check" "$TOP/src/cu/transpiler/lstar/protocol/table/sm_86.khw" || exit 1; }
-chain_wanted container_check && { "$OUT/container_check" "$TOP/src/cu/transpiler/vendor_bin_layouts/nvidia/elf64_nvidia.tsv" || exit 1; }
+chain_wanted naming_check && { "$OUT/naming_check" "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/mnemonic_nvidia.tsv" || exit 1; }
+chain_wanted assemble_check && { "$OUT/assemble_check" "$TOP/deps/base/includes/file_defs/table/sm_86.khw" || exit 1; }
+chain_wanted container_check && { "$OUT/container_check" "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/elf64_nvidia.tsv" || exit 1; }
 chain_wanted cubin_listing_check && { "$OUT/cubin_listing_check" || exit 1; }
 chain_wanted address_check && { "$OUT/address_check" || exit 1; }
 chain_wanted seeds_check && { "$OUT/seeds_check" || exit 1; }
@@ -395,7 +394,7 @@ if chain_wanted kqr_check; then
     qry_writer_built "$OUT"
     unset QRY
     run_started "$OUT/kqr_runs"
-    "$OUT/kqr_check" "$OUT" "$TOP/src/cu/transpiler/lstar/protocol/table/sm_86.kqr" &&
+    "$OUT/kqr_check" "$OUT" "$TOP/deps/base/includes/file_defs/table/sm_86.kqr" &&
         "$OUT/who_check" "$OUT" &&
         "$OUT/qry_rows_check" &&
         "$OUT/qry_files_check" "$OUT" &&
@@ -403,8 +402,8 @@ if chain_wanted kqr_check; then
         "$OUT/qry_settled_check" &&
         "$OUT/frame_check" "$OUT" &&
         "$OUT/krf_check" "$OUT" &&
-        "$OUT/ksc_check" "$OUT" "$TOP/src/cu/transpiler/lstar/protocol/table/sm_86.ksc" &&
-        "$OUT/kdm_check" "$OUT" "$TOP/src/cu/transpiler/lstar/protocol/table/sm_86.kdm"
+        "$OUT/ksc_check" "$OUT" "$TOP/deps/base/includes/file_defs/table/sm_86.ksc" &&
+        "$OUT/kdm_check" "$OUT" "$TOP/deps/base/includes/file_defs/table/sm_86.kdm"
 ) || exit 1
 # the file kdm_check passed its run, in its place once that run ended: it names the run's .qry, the newest
 newest_run="$(ls -t "$OUT"/kqr_runs/query*.qry | head -1)"
