@@ -14,7 +14,7 @@ src/cu/transpiler/lstar/protocol/query/query_put.h names them.
 
 A side that was not asked is written as - for its type and - for its cost.
 
-The tables are read out of deps/verto/src/cu/transpiler/gnascor.md each run and are never copied here.
+The tables are read out of deps/verto/theory/workbooks/transpiler/gnascor.md each run and are never copied here.
 
 A side reads 1 where its ask was satisfied inside the bound, and 0 where it did not hold, ended its asker or
 came in past the bound. A cycle's state follows from the two sides and from how they read:

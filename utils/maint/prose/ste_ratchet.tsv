@@ -11,6 +11,8 @@ src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/monolith_scheduler.md	12
 theory/README.md	11
 theory/workbooks/Lstar_protocol/README.md	2
 theory/workbooks/Lstar_protocol/angluin.md	79
+theory/workbooks/Lstar_protocol/learning_a_ruleset.md	18
 theory/workbooks/Lstar_protocol/query_protocol_table.md	14
+theory/workbooks/Lstar_protocol/ruleset_asked.md	7
 utils/maint/README.md	0
 utils/maint/prose/fixtures/machine_reference.md	45

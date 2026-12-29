@@ -348,7 +348,7 @@ def check_transplant(say):
 # document says, because nothing is copied here. The document is verto's. MATRIX_DOC is its path here or in the deps.
 # Where neither has it, MATRIX_DOC names no file
 TOP = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-MATRIX_PAGE = os.path.join("src", "cu", "transpiler", "gnascor.md")
+MATRIX_PAGE = os.path.join("theory", "workbooks", "transpiler", "gnascor.md")
 MATRIX_DOC = next((page for page in (os.path.join(TOP, MATRIX_PAGE), os.path.join(TOP, "deps", "verto", MATRIX_PAGE))
                    if os.path.isfile(page)), os.path.join(TOP, MATRIX_PAGE))
 MATRIX_HEAD = re.compile(r"^\|\s*past \(N-1\)")

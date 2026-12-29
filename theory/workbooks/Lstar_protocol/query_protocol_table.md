@@ -3,7 +3,7 @@
 **Purpose:** The query protocol step by step. For each step: what it asks, the algebra it holds to, what it does and what it wants. Also what we tried, what that gave, its status, and the next move.
 **Scope:** each step between a question put to a target and a branch that consumes the answer. That is the ask, the unbound and bound passes, the gate, the order of asks, the contention read, cross-branch comparison and the record.
 
-Its inputs are the entries of `Lstar.klq`, the bridge between languages, and of each language's `.klm`. Each step gives back entries of them. The protocol's form and its mnemonics are in [gnascor.md](../../../deps/verto/src/cu/transpiler/gnascor.md). Its open work is in this table. That is each step's next move, then the protocol and its open work, then the run as a database. Statuses follow [README.md](https://github.com/dstroy0/orior/blob/main/theory/workbooks/engine/README.md), and each status names the run behind it.
+Its inputs are the entries of `Lstar.klq`, the bridge between languages, and of each language's `.klm`. Each step gives back entries of them. The protocol's form and its mnemonics are in [gnascor.md](../../../deps/verto/theory/workbooks/transpiler/gnascor.md). Its open work is in this table. That is each step's next move, then the protocol and its open work, then the run as a database. Statuses follow [README.md](https://github.com/dstroy0/orior/blob/main/theory/workbooks/engine/README.md), and each status names the run behind it.
 
 ## The rule the protocol must satisfy
 
@@ -592,9 +592,9 @@ Where the three do not agree, no ask goes past this step. **Theory.**
 
 A pair alike on each k in K stays gray, with |K| its reading. A case closes a pair once, and a closed pair gets no second ask (P5).
 
-**Step 8. The bound in place of a counterexample.** An L* learner asks whether a conjecture is the machine. When it is not, the learner gets a case apart. The part gives no such case. K stands in for it, as a test suite does ([learning_a_ruleset.md](https://github.com/dstroy0/orior/blob/main/theory/thought_experiments/engine/learning_a_ruleset.md)).
+**Step 8. The bound in place of a counterexample.** An L* learner asks whether a conjecture is the machine. When it is not, the learner gets a case apart. The part gives no such case. K stands in for it, as a test suite does ([learning_a_ruleset.md](learning_a_ruleset.md)).
 
-An operation on words holds no state, and so the bound is on cases, and not on states. A form is exact on K, and gray past it. A two-operand form of 32 bits has 2^64 cases. Only an added case finds a form apart on a case outside K. **Measured** at 16 bits: 55 forms on all 65,536 cases, against the integers of the host ([learning_a_ruleset.md](https://github.com/dstroy0/orior/blob/main/theory/thought_experiments/engine/learning_a_ruleset.md), Status).
+An operation on words holds no state, and so the bound is on cases, and not on states. A form is exact on K, and gray past it. A two-operand form of 32 bits has 2^64 cases. Only an added case finds a form apart on a case outside K. **Measured** at 16 bits: 55 forms on all 65,536 cases, against the integers of the host ([learning_a_ruleset.md](learning_a_ruleset.md), Status).
 
 **Where the questions have bounds.** Each step asks only what the step before it can hold. Each bound is a place where the ruleset is gray. Read off the stick's 1016 questions:
 
@@ -762,7 +762,7 @@ Each bound of P11 is a row of this table. A category with no answerer, the float
 Each set below is open. We know of no whole set (P10). An added entry gets the same asks as the others.
 
 - **The categories.** C* = ⋃_c c, and a category is a pair c = (asked, answerer).
-  - The asked side is gnascor's thing and doing words, the tables of [gnascor.md](../../../deps/verto/src/cu/transpiler/gnascor.md). It is also the sets of our coherence below, which those tables file among their thing, doing and gluing words.
+  - The asked side is gnascor's thing and doing words, the tables of [gnascor.md](../../../deps/verto/theory/workbooks/transpiler/gnascor.md). It is also the sets of our coherence below, which those tables file among their thing, doing and gluing words.
   - Each such set has the name `<n>_coherence`, with a stem that says what it holds.
   - The answerer side is one of the types below.
   - Each category has a clear operational line. Where two categories blur, the blur is another category.
@@ -1066,7 +1066,7 @@ equality_coherence                every ask: f = g over K
 | the part's clock | c(r, t) ≤ hi | the bounced sustain, Step 10 |
 | a model holding state | f(k_1 … k_n) over sequences, a stated bound on states | none yet |
 
-The last row is the stick's memory, atomic, warp and sync questions, 72 of them. A per-lane relation does not reach them. They ask a sequence of an answerer that holds state. They are exact only up to a stated bound on its states ([learning_a_ruleset.md](https://github.com/dstroy0/orior/blob/main/theory/thought_experiments/engine/learning_a_ruleset.md)).
+The last row is the stick's memory, atomic, warp and sync questions, 72 of them. A per-lane relation does not reach them. They ask a sequence of an answerer that holds state. They are exact only up to a stated bound on its states ([learning_a_ruleset.md](learning_a_ruleset.md)).
 
 **Collapse 1. One relation for each exact answer.** The host gives an exact value, bracketed at the result's width w. Each ask of it is f(k) ∈ [down(k), up(k)].
 - An integer case is a bracket of one word, down = up, and the ask is f(k) = h(k).
@@ -1257,7 +1257,7 @@ A known order also beats a drawn one, and by more the further out the reading is
 
 Cross-branch comparison follows from that, and it is the reason why the app keeps all the arrangements. Each arrangement that produces an operator is a branch, and each branch slices into the same relation. A comparison of them link by link gives the best path for a given problem. It replaces one arrangement that suits nothing in particular. A chain that reads worse as a total can hold the cheapest link for the job. Only a sliced reading can see it.
 
-The rest of the protocol, the pair states and the mnemonics that the bits resolve to, is in [gnascor.md](../../../deps/verto/src/cu/transpiler/gnascor.md). The table above holds each step of it, what backs it, and the run behind its status. A step changes status there and nowhere else.
+The rest of the protocol, the pair states and the mnemonics that the bits resolve to, is in [gnascor.md](../../../deps/verto/theory/workbooks/transpiler/gnascor.md). The table above holds each step of it, what backs it, and the run behind its status. A step changes status there and nowhere else.
 
 **The gate is the engine's own descent.** Each candidate arrangement is an alignment, and a relation's cases are the needle.
 
@@ -1305,7 +1305,7 @@ An operator is a chain of primitives, and the chain can change its arrangement. 
    **The loop.** It is the loop, and it is the work. The query protocol above gives the loop its shape, and nothing emits one yet.
    - The cost bound is the open part of it. It can be static, written into the query as `$10ms`. Or it can be dynamic, measured against a running average.
    - The chain clock already reads a cost in the part's own time. A bound would come from that reading.
-   - That clock runs inside the SASS probe, through the toolkit, and is scaffolding (the method of [the engine plan](../../../deps/orior/src/engine_plan.md)).
+   - That clock runs inside the SASS probe, through the toolkit, and is scaffolding (the method of [the plan](protocol_plan.md)).
    - The loop's clock reads by an ask put through `host_entry.h`, as each other answer does.
 
    **The ask.** That ask is `query_put` (`src/cu/transpiler/lstar/protocol/query/query_put.{h,c}`). It takes an address and a qualifier: `QUERY_RETAINS`, `QUERY_EQUALS` or `QUERY_ADVANCES`. It returns a cost unbound, and a bit bound. It reads the cost off a clock that is itself an address.
