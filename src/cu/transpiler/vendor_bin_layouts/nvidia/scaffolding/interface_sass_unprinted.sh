@@ -2,7 +2,7 @@
 # LStar - Copyright (C) 2026 Douglas Quigg (dstroy0) <dquigg123@gmail.com>
 # SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Commercial OR LicenseRef-Educational
 # Asks the part what the bits the disassembler does not print do (interface_sass_probe_unprinted.c), and writes
-# interface_sass_unprinted.md whole. The tables are in the same folder of verto, whose monolith_emit.cpp reads them.
+# interface_sass_unprinted.md whole. The program monolith_emit.cpp reads the tables.
 #
 # The runner, the pattern cubin and the kernel's text are an earlier SASS probe run's. That run is the newest folder
 # under build/ whose sass/ holds form_0.cubin and form_0.text, and the PTX probe that run built beside it. The script
@@ -21,10 +21,10 @@ echo "  not run: the questions of this probe do not go through the run channel"
 exit 1
 
 FORMS=""
-RECORD="deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/interface_sass_unprinted.md"
+RECORD="src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/interface_sass_unprinted.md"
 if [ "${1:-}" = "--forms" ]; then
     FORMS="forms"
-    RECORD="deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/interface_sass_unprinted_forms.md"
+    RECORD="src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/interface_sass_unprinted_forms.md"
     shift
 fi
 
@@ -51,8 +51,8 @@ RUNNER="$(ls "$RUN"/*_ptx_probe.exe "$RUN"/*_ptx_probe 2>/dev/null | head -1)"
 [ -n "$RUNNER" ] || { echo "  no PTX probe in $RUN"; exit 1; }
 
 OBJECTS=()
-for source in "$INTERFACE/lstar_interface.c" "${PLATFORM_PROBE[@]}" "$INTERFACE/interface_names.c" "$TOP"/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/sass_machine/*.c "${FILE_DEFS_FORMATS[@]}" "${FILE_DEFS_LINEA[@]}" "${EXACT_TYPES_PLATFORM[@]}" "${EXACT_TYPES_CARCER[@]}" "$TOP"/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/sass_assemble/*.c \
-              "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/cubin_write.c" "$TOP"/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/cubin_safe/*.c "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/nvidia_read.c" "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/choices.c" "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/container_write.c" "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/container_pattern.c" "$TOP/deps/verto/src/cu/transpiler/vendor_bin_layouts/container_layout.c" "$HERE/interface_sass_probe_unprinted.c"; do
+for source in "$INTERFACE/lstar_interface.c" "${PLATFORM_PROBE[@]}" "$INTERFACE/interface_names.c" "$TOP"/src/cu/transpiler/vendor_bin_layouts/nvidia/sass_machine/*.c "${FILE_DEFS_FORMATS[@]}" "${FILE_DEFS_LINEA[@]}" "${EXACT_TYPES_PLATFORM[@]}" "${EXACT_TYPES_CARCER[@]}" "$TOP"/src/cu/transpiler/vendor_bin_layouts/nvidia/sass_assemble/*.c \
+              "$TOP/src/cu/transpiler/vendor_bin_layouts/nvidia/cubin_write.c" "$TOP"/src/cu/transpiler/vendor_bin_layouts/nvidia/cubin_safe/*.c "$TOP/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/nvidia_read.c" "$TOP/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/choices.c" "$TOP/src/cu/transpiler/vendor_bin_layouts/container_write.c" "$TOP/src/cu/transpiler/vendor_bin_layouts/container_pattern.c" "$TOP/src/cu/transpiler/vendor_bin_layouts/container_layout.c" "$HERE/interface_sass_probe_unprinted.c"; do
     object="$OUT/$(printf '%s' "${source#"$TOP"/}" | tr '/' '_')"
     object="${object%.c}.o"
     cc -std=c11 "${FILE_DEFS_LTO_CC[@]}" "${PLATFORM_LINUX_WORDS[@]+"${PLATFORM_LINUX_WORDS[@]}"}" -O1 -Wall -I "$TOP/deps/orior/src/cu/engine" -I "$TOP/deps/orior/src/cu/engine" -I "$CUBIN" -I "$INTERFACE" -I "$KRS_C_EXPORT" -I "$KRS_C" \

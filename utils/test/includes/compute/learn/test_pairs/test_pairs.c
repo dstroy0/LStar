@@ -485,7 +485,7 @@ void test_the_carriers_words_name_its_tools_and_the_parts_files(void)
     TEST_ASSERT_EQUAL_STRING("orior_cubin_run", s_words.word_text[0]);
     TEST_ASSERT_EQUAL_STRING("--dry", s_words.word_text[1]);
     TEST_ASSERT_TRUE(words_hold(in_tree(QUERY_TABLE "/sm_86.khw", machine)));
-    TEST_ASSERT_TRUE(words_hold(in_tree(QUERY_NVIDIA "/elf64_nvidia.tsv", layout)));
+    TEST_ASSERT_TRUE(words_hold(in_tree(QUERY_STICK "/elf64_nvidia.tsv", layout)));
     TEST_ASSERT_TRUE(words_hold("orior_measuring_stick_query"));
     TEST_ASSERT_TRUE(words_hold("nvdisasm"));
 }

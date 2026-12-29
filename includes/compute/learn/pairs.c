@@ -10,6 +10,7 @@
 // bridge. This file reads the words and gives the settings, and pairs_modes.c runs the modes
 #include "text/messages/messages.h"
 #include "text/text.h"
+#include "learn_internal.h"
 #include "cellularum_laboro/cellularum_laboro.h"
 #include "pairs_internal.h"
 
@@ -151,7 +152,7 @@ int query_pairs_tools_words(const QueryPairsPartContextDryCtx *args)
     EMBED_CALL(query_context_under_internal.at, QueryContextUnderCtx, .context_read = context, .under = name,
                .path_out = faulted);
     EMBED_CALL(query_context_under_internal.at, QueryContextUnderCtx, .context_read = context,
-               .under = QUERY_NVIDIA "/elf64_nvidia.tsv", .path_out = layout);
+               .under = QUERY_STICK "/elf64_nvidia.tsv", .path_out = layout);
     EMBED_CALL(query_pairs_part_dry_internal.words_add, QueryPairsPartDryCtx, .words = args->words,
                .transport = s_transport, .cross = s_cross, .nvdisasm = s_nvdisasm, .machine = machine, .layout = layout,
                .faulted = faulted, .part = args->part, .dry = args->dry);

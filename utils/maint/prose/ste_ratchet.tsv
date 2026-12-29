@@ -2,6 +2,10 @@ docs/condition_of_use.md	0
 docs/index.md	0
 docs/licensing.md	0
 src/cu/transpiler/vendor_bin_layouts/nvidia/measuring_stick.md	6
+src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/README.md	1
+src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/interface_sass_unprinted.md	0
+src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/interface_sass_unprinted_forms.md	9
+src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/monolith_differences.md	9
 src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/monolith_forms.md	10
 src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/monolith_scheduler.md	12
 theory/README.md	11

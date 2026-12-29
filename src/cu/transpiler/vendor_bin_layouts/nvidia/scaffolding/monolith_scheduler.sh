@@ -58,10 +58,10 @@ while IFS= read -r source; do
     fi
     built=$(( built + 1 ))
     CUBINS+=("$cubin")
-done < <(find "$TOP/src/cu" "$TOP/deps/verto/src/cu" "$TOP/deps/orior/src/cu" -name '*.cu' | sort)
+done < <(find "$TOP/src/cu" "$TOP/deps/orior/src/cu" -name '*.cu' | sort)
 
 cc -std=c11 "${FILE_DEFS_LTO_CC[@]}" "${PLATFORM_LINUX_WORDS[@]+"${PLATFORM_LINUX_WORDS[@]}"}" -O1 -Wall -I "$TOP/deps/orior/src/cu/engine/analysis" -I "$TOP/deps/orior/src/cu/engine/analysis" -I "$CUBIN_EXPORT" -I "$CUBIN" -I "$KRS_C_EXPORT" -I "$KRS_C" -I "$INT" \
-    -o "$OUT/monolith_scheduler" "$TOP/src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/monolith_scheduler.c" "$TOP"/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/sass_assemble/*.c "$TOP"/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/sass_machine/*.c "${FILE_DEFS_FORMATS[@]}" \
+    -o "$OUT/monolith_scheduler" "$TOP/src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/monolith_scheduler.c" "$TOP"/src/cu/transpiler/vendor_bin_layouts/nvidia/sass_assemble/*.c "$TOP"/src/cu/transpiler/vendor_bin_layouts/nvidia/sass_machine/*.c "${FILE_DEFS_FORMATS[@]}" \
     "$INT/lstar_interface.c" "${PLATFORM_PROBE[@]}" "$INT/interface_names.c" "${EXACT_TYPES_PLATFORM_PROGRAM[@]}" || exit 1
 
 echo "  sources built $built, passed over $passed"

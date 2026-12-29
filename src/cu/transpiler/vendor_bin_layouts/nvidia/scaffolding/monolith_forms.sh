@@ -89,7 +89,7 @@ for source in "${FILE_DEFS_LINEA[@]}" "${EXACT_TYPES_INTEGERS[@]}" "${EXACT_TYPE
     OBJECTS+=("$object")
 done
 for source in "$KEYMATH_CU/keymath.cu" "$KEY_SCHEDULE_CU/key_schedule.cu" "$CODEGEN_CU"/*.cu "$TOP/deps/base/includes/file_defs/krs/ruleset_flat"/*.cu \
-    "$TOP/deps/verto/src/cu/transpiler/scaffolding/c_target.cu"; do
+    "$TOP/src/cu/transpiler/scaffolding/c_target.cu"; do
     case "$(basename "$source")" in
         asm_printer_*.cu | codegen*.cu) continue ;;
         *) ;;
@@ -104,7 +104,7 @@ done
 # The machine file's reader and our assembler, which assemble each SASS form that the tool reads before it writes the
 # form. Then the system classification, which takes the folds that this pass finds (interface_sass_probe_class.c). Then
 # the interface, which runs nvcc and cuobjdump for the tool
-for source in "$TOP"/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/sass_machine/*.c "${FILE_DEFS_FORMATS[@]}" "$TOP"/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/sass_assemble/*.c \
+for source in "$TOP"/src/cu/transpiler/vendor_bin_layouts/nvidia/sass_machine/*.c "${FILE_DEFS_FORMATS[@]}" "$TOP"/src/cu/transpiler/vendor_bin_layouts/nvidia/sass_assemble/*.c \
     "$TOP/src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/interface_sass_probe_class.c" \
     "$TOP/src/cu/transpiler/lstar/interface/lstar_interface.c" "$TOP/src/cu/transpiler/lstar/interface/interface_names.c" \
     "${PLATFORM_PROBE[@]}"; do

@@ -39,7 +39,7 @@ def cross_folders():
     deps = os.path.join(ROOT, "deps")
     tops = ["includes"] + ["deps/%s/includes" % name for name in sorted(os.listdir(deps))]
     # the headers of the record machine and of the transpiler, which the sources name from there
-    tops += ["src/cu", "deps/orior/src/cu", "deps/verto/src/cu"]
+    tops += ["src/cu", "deps/orior/src/cu"]
     words = [word for top in tops if os.path.isdir(os.path.join(ROOT, top)) for word in ("-I", top)]
     owners = "ui/cli/src/cli_owners.h"
     return words + (["-include", owners] if os.path.isfile(os.path.join(ROOT, owners)) else [])

@@ -129,3 +129,7 @@ utils/test/includes/develop/runs/test_retention_part/test_retention_part.c	6
 utils/test/includes/develop/runs/test_run_folder/test_run_folder.c	8
 utils/test/window_cpu.ps1	1
 utils/tools/findroot.py	3
+src/cu/transpiler/vendor_bin_layouts/nvidia/elf64_nvidia.tsv	1
+src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/sass_widen_all.sh	1
+src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/sass_widen_ask.sh	1
+utils/test/src/cu/transpiler/vendor_bin_layouts/nvidia/tables_funnel_check.c	4

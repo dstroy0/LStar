@@ -225,7 +225,7 @@ void test_the_parts_files_are_adjacent_the_bridge(void)
     TEST_ASSERT_EQUAL_STRING("T/" QUERY_TABLE "/sm_86.khw", s_files.machine);
     TEST_ASSERT_EQUAL_STRING("T/" QUERY_TABLE "/sm_86.kqr", s_files.record);
     TEST_ASSERT_EQUAL_STRING("T/" QUERY_TABLE "/sm_86.faulted.txt", s_files.faulted);
-    TEST_ASSERT_EQUAL_STRING("T/deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/sass_nvidia.tsv",
+    TEST_ASSERT_EQUAL_STRING("T/src/cu/transpiler/vendor_bin_layouts/nvidia/sass_nvidia.tsv",
                              s_files.fields);
 }
 

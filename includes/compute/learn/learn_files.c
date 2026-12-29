@@ -7,6 +7,7 @@
 #include "file_defs/qry/writer/qry_member.h"
 #include "text/messages/messages.h"
 #include "text/text.h"
+#include "learn_internal.h"
 
 typedef struct
 {
@@ -43,11 +44,11 @@ void query_files_get(const QueryLoopsRootCfg *args)
                .extension = "kqr", .path = args->files->record);
     EMBED_CALL(query_join, LearnFilesCtx, .root = args->root, .folder = QUERY_TABLE, .stem = args->part,
                .extension = "faulted.txt", .path = args->files->faulted);
-    EMBED_CALL(query_join, LearnFilesCtx, .root = args->root, .folder = QUERY_NVIDIA, .stem = "elf64_nvidia.tsv",
+    EMBED_CALL(query_join, LearnFilesCtx, .root = args->root, .folder = QUERY_STICK, .stem = "elf64_nvidia.tsv",
                .extension = EMBED_NULL, .path = args->files->layout);
-    EMBED_CALL(query_join, LearnFilesCtx, .root = args->root, .folder = QUERY_NVIDIA, .stem = "mnemonic_nvidia.tsv",
+    EMBED_CALL(query_join, LearnFilesCtx, .root = args->root, .folder = QUERY_STICK, .stem = "mnemonic_nvidia.tsv",
                .extension = EMBED_NULL, .path = args->files->mnemonics);
-    EMBED_CALL(query_join, LearnFilesCtx, .root = args->root, .folder = QUERY_NVIDIA, .stem = "sass_nvidia.tsv",
+    EMBED_CALL(query_join, LearnFilesCtx, .root = args->root, .folder = QUERY_STICK, .stem = "sass_nvidia.tsv",
                .extension = EMBED_NULL, .path = args->files->fields);
 }
 

@@ -55,7 +55,7 @@ EMBED_INLINE int query_learn_clock(const LearnStepsCtx *args)
     {
         char script[QUERY_PATH_MAX_LEN];
         EMBED_CALL(query_context_under_internal.at, QueryContextUnderCtx, .context_read = context,
-                   .under = "deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/install_bar0.ps1",
+                   .under = "src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/install_bar0.ps1",
                    .path_out = script);
         command_line_message_put(&(MessageCfg){.id = "learn-steps.bar0-driver-s-service",
                                                .out = err_msg,

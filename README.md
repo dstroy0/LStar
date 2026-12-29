@@ -7,6 +7,10 @@ An implementation of Angluin's L\* algorithm learns how a target behaves when it
   [`theory/workbooks/Lstar_protocol/`](theory/workbooks/Lstar_protocol).
 - **The rulesets.** The protocol writes what it learns to the k-files of
   [base](https://github.com/dstroy0/base/tree/main/includes/file_defs).
+- **Targets.** The lane of a program goes out through its ruleset as SASS, the machine code of NVIDIA GPUs, for each
+  architecture. It also goes out as VHDL, which Yosys and GHDL check.
+- **A container for vendor code** ([`src/cu/transpiler/vendor_bin_layouts/`](src/cu/transpiler/vendor_bin_layouts)).
+  It holds machine code at run time.
 
 ## Build
 

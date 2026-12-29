@@ -65,3 +65,23 @@ jobs:
       - name: The suites
         shell: bash
         run: python utils/test/harness.py cli test --own
+
+  cuda:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      # The CUDA compiler and its headers come from NVIDIA's repository. utils/tools/toolchain_where.sh finds nvcc
+      # under CUDA_PATH.
+      - name: CUDA compiler
+        run: |
+          mkdir -p build
+          wget -q -O build/cuda-keyring.deb https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64/cuda-keyring_1.1-1_all.deb
+          sudo dpkg -i build/cuda-keyring.deb
+          sudo apt-get update
+          sudo apt-get install -y cuda-nvcc-13-3
+          echo "CUDA_PATH=/usr/local/cuda-13.3" >> "$GITHUB_ENV"
+      - name: Compile every CUDA source alone
+        run: bash utils/test/compile_cu_alone.sh

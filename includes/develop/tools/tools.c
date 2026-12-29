@@ -124,8 +124,8 @@ static const char *const s_tree_includes[] = {"includes",
 
 // the interface every program that starts a probe links
 static const char *const s_interface[] = {"src/cu/transpiler/lstar/interface/lstar_interface.c",
-                                          "deps/verto/includes/platform/windows/windows_probe.c",
-                                          "deps/verto/includes/platform/posix/posix_probe.c",
+                                          "includes/platform/windows/windows_probe.c",
+                                          "includes/platform/posix/posix_probe.c",
                                           "deps/export/includes/platform/windows/platform_windows_programs.c",
                                           "deps/export/includes/platform/posix/platform_posix_programs.c",
                                           "deps/export/includes/platform/posix/linux/platform_linux_programs.c",
@@ -160,7 +160,7 @@ static const char *const s_engine[] = {"deps/orior/src/cu/engine", EMBED_NULL};
 static const char *const s_static[] = {"-static", EMBED_NULL};
 
 static const char *const s_bus_clock[] = {"src/cu/transpiler/vendor_bin_layouts/nvidia/bus_clock.c",
-                                          "deps/verto/includes/platform/windows/windows_mmio_read.c",
+                                          "includes/platform/windows/windows_mmio_read.c",
                                           "src/cu/transpiler/lstar/protocol/query/query_put.c", EMBED_NULL};
 
 static const char *const s_bus_clock_headers[] = {"src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding",
@@ -206,33 +206,33 @@ static const char *const s_device_defaults[] = {"deps/base/includes/platform/pla
 
 static const char *const s_cubin_run[] = {"src/cu/transpiler/vendor_bin_layouts/nvidia/cubin_run.c",
                                           "src/cu/transpiler/vendor_bin_layouts/nvidia/cubin_run/*.c",
-                                          "deps/verto/includes/platform/windows/windows_mmio_read.c",
+                                          "includes/platform/windows/windows_mmio_read.c",
                                           "includes/platform/windows/windows_driver_events.c",
                                           "includes/platform/posix/posix_driver_events.c",
-                                          "deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/cubin_safe/*.c",
-                                          "deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/nvidia_read.c",
-                                          "deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/choices.c",
-                                          "deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/cubin_write.c",
-                                          "deps/verto/src/cu/transpiler/vendor_bin_layouts/container_write.c",
-                                          "deps/verto/src/cu/transpiler/vendor_bin_layouts/container_pattern.c",
-                                          "deps/verto/src/cu/transpiler/vendor_bin_layouts/container_layout.c",
-                                          "deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/sass_assemble/*.c",
-                                          "deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/sass_machine/*.c",
+                                          "src/cu/transpiler/vendor_bin_layouts/nvidia/cubin_safe/*.c",
+                                          "src/cu/transpiler/vendor_bin_layouts/nvidia/tables/nvidia_read.c",
+                                          "src/cu/transpiler/vendor_bin_layouts/nvidia/tables/choices.c",
+                                          "src/cu/transpiler/vendor_bin_layouts/nvidia/cubin_write.c",
+                                          "src/cu/transpiler/vendor_bin_layouts/container_write.c",
+                                          "src/cu/transpiler/vendor_bin_layouts/container_pattern.c",
+                                          "src/cu/transpiler/vendor_bin_layouts/container_layout.c",
+                                          "src/cu/transpiler/vendor_bin_layouts/nvidia/sass_assemble/*.c",
+                                          "src/cu/transpiler/vendor_bin_layouts/nvidia/sass_machine/*.c",
                                           EMBED_NULL};
 
 static const char *const s_cubin_listing[] = {"src/cu/transpiler/vendor_bin_layouts/nvidia/cubin_listing.c",
                                               "src/cu/transpiler/vendor_bin_layouts/nvidia/cubin_listing/*.c",
-                                              "deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/cubin_write.c",
-                                              "deps/verto/src/cu/transpiler/vendor_bin_layouts/container_write.c",
-                                              "deps/verto/src/cu/transpiler/vendor_bin_layouts/container_pattern.c",
-                                              "deps/verto/src/cu/transpiler/vendor_bin_layouts/container_layout.c",
+                                              "src/cu/transpiler/vendor_bin_layouts/nvidia/cubin_write.c",
+                                              "src/cu/transpiler/vendor_bin_layouts/container_write.c",
+                                              "src/cu/transpiler/vendor_bin_layouts/container_pattern.c",
+                                              "src/cu/transpiler/vendor_bin_layouts/container_layout.c",
                                               EMBED_NULL};
 
 static const char *const s_stick_query[] = {"src/cu/transpiler/vendor_bin_layouts/nvidia/measuring_stick_query.c",
                                             "src/cu/transpiler/vendor_bin_layouts/nvidia/measuring_stick_query/*.c",
-                                            "deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/nvidia_read.c",
-                                            "deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/choices.c",
-                                            "deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/nvidia_print.c",
+                                            "src/cu/transpiler/vendor_bin_layouts/nvidia/tables/nvidia_read.c",
+                                            "src/cu/transpiler/vendor_bin_layouts/nvidia/tables/choices.c",
+                                            "src/cu/transpiler/vendor_bin_layouts/nvidia/tables/nvidia_print.c",
                                             EMBED_NULL};
 
 static const char *const s_pthread_c[] = {"-std=c11", "-O2", "-Wall", "-Wextra", "-pthread", EMBED_NULL};
@@ -243,16 +243,16 @@ static const char *const s_khw_learn[] = {"src/cu/transpiler/lstar/protocol/khw_
                                           "includes/file_defs/khw/khw_write/*.c",
                                           "includes/file_defs/vendor_writer_run.c",
                                           "src/cu/transpiler/lstar/protocol/teacher/run_channel/*.c",
-                                          "deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/cubin_safe/constant.c",
-                                          "deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/nvidia_read.c",
-                                          "deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/choices.c",
-                                          "deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/nvidia_print.c",
-                                          "deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/sass_machine/schedule.c",
+                                          "src/cu/transpiler/vendor_bin_layouts/nvidia/cubin_safe/constant.c",
+                                          "src/cu/transpiler/vendor_bin_layouts/nvidia/tables/nvidia_read.c",
+                                          "src/cu/transpiler/vendor_bin_layouts/nvidia/tables/choices.c",
+                                          "src/cu/transpiler/vendor_bin_layouts/nvidia/tables/nvidia_print.c",
+                                          "src/cu/transpiler/vendor_bin_layouts/nvidia/sass_machine/schedule.c",
                                           "src/cu/transpiler/lstar/protocol/overseer/*.c",
                                           "src/cu/transpiler/lstar/protocol/query/answer_read.c",
                                           "src/cu/transpiler/lstar/protocol/gate/survivors.c",
                                           "src/cu/transpiler/lstar/protocol/order/scheduler.c",
-                                          "deps/verto/src/cu/transpiler/vendor_bin_layouts/container_layout.c",
+                                          "src/cu/transpiler/vendor_bin_layouts/container_layout.c",
                                           EMBED_NULL};
 
 static const char *const s_khw_learn_headers[] = {
@@ -261,21 +261,21 @@ static const char *const s_khw_learn_headers[] = {
 
 static const char *const s_khw_machine_write[] = {"includes/file_defs/khw/khw_machine_write.c",
                                                   "includes/file_defs/khw/khw_machine_write/*.c",
-                                                  "deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/cubin_write.c",
-                                                  "deps/verto/src/cu/transpiler/vendor_bin_layouts/container_write.c",
-                                                  "deps/verto/src/cu/transpiler/vendor_bin_layouts/container_pattern.c",
-                                                  "deps/verto/src/cu/transpiler/vendor_bin_layouts/container_layout.c",
-                                                  "deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/sass_assemble/*.c",
-                                                  "deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/sass_machine/*.c",
-                                                  "deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/nvidia_read.c",
-                                                  "deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/choices.c",
+                                                  "src/cu/transpiler/vendor_bin_layouts/nvidia/cubin_write.c",
+                                                  "src/cu/transpiler/vendor_bin_layouts/container_write.c",
+                                                  "src/cu/transpiler/vendor_bin_layouts/container_pattern.c",
+                                                  "src/cu/transpiler/vendor_bin_layouts/container_layout.c",
+                                                  "src/cu/transpiler/vendor_bin_layouts/nvidia/sass_assemble/*.c",
+                                                  "src/cu/transpiler/vendor_bin_layouts/nvidia/sass_machine/*.c",
+                                                  "src/cu/transpiler/vendor_bin_layouts/nvidia/tables/nvidia_read.c",
+                                                  "src/cu/transpiler/vendor_bin_layouts/nvidia/tables/choices.c",
                                                   EMBED_NULL};
 
-static const char *const s_sass_listing_seeds[] = {"deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/sass_listing_seeds.c",
-                                                   "deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/sass_listing_seeds/*.c",
-                                                   "deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/nvidia_read.c",
-                                                   "deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/choices.c",
-                                                   "deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/seed.c",
+static const char *const s_sass_listing_seeds[] = {"src/cu/transpiler/vendor_bin_layouts/nvidia/sass_listing_seeds.c",
+                                                   "src/cu/transpiler/vendor_bin_layouts/nvidia/sass_listing_seeds/*.c",
+                                                   "src/cu/transpiler/vendor_bin_layouts/nvidia/tables/nvidia_read.c",
+                                                   "src/cu/transpiler/vendor_bin_layouts/nvidia/tables/choices.c",
+                                                   "src/cu/transpiler/vendor_bin_layouts/nvidia/tables/seed.c",
                                                    "deps/export/includes/text/parsers/line_read.c",
                                                    EMBED_NULL};
 
@@ -321,11 +321,11 @@ static const char *const s_klq_write_headers[] = {"src/cu/transpiler/lstar/proto
 
 static const char *const s_klq_identity_c[] = {
     "src/cu/transpiler/lstar/protocol/teacher/run_channel/*.c",
-    "deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/cubin_safe/constant.c",
-    "deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/nvidia_read.c",
-    "deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/choices.c",
-    "deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/nvidia_print.c",
-    "deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/sass_machine/schedule.c",
+    "src/cu/transpiler/vendor_bin_layouts/nvidia/cubin_safe/constant.c",
+    "src/cu/transpiler/vendor_bin_layouts/nvidia/tables/nvidia_read.c",
+    "src/cu/transpiler/vendor_bin_layouts/nvidia/tables/choices.c",
+    "src/cu/transpiler/vendor_bin_layouts/nvidia/tables/nvidia_print.c",
+    "src/cu/transpiler/vendor_bin_layouts/nvidia/sass_machine/schedule.c",
     "src/cu/transpiler/lstar/protocol/overseer/*.c",
     "src/cu/transpiler/lstar/protocol/gate/chain_build.c",
     "src/cu/transpiler/lstar/protocol/gate/descent_placed.c",
@@ -370,20 +370,20 @@ static const char *const s_klq_decoder_includes[] = {
     "deps/base/includes/file_defs/table", "deps/export/includes/text/parsers", "deps/base/includes/text/parsers",
     "src/cu/transpiler/lstar/protocol", EMBED_NULL};
 
-static const char *const s_tables_funnel[] = {"deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/tables_funnel.c",
-                                              "deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/funnel.c",
+static const char *const s_tables_funnel[] = {"src/cu/transpiler/vendor_bin_layouts/nvidia/tables/tables_funnel.c",
+                                              "src/cu/transpiler/vendor_bin_layouts/nvidia/tables/funnel.c",
                                               "deps/export/includes/text/parsers/line_read.c", EMBED_NULL};
 
-static const char *const s_tables_read[] = {"deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/tables_read.c",
-                                            "deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/nvidia_read.c",
-                                            "deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/choices.c",
-                                            "deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/nvidia_print.c",
-                                            "deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/cubin_safe/constant.c",
+static const char *const s_tables_read[] = {"src/cu/transpiler/vendor_bin_layouts/nvidia/tables/tables_read.c",
+                                            "src/cu/transpiler/vendor_bin_layouts/nvidia/tables/nvidia_read.c",
+                                            "src/cu/transpiler/vendor_bin_layouts/nvidia/tables/choices.c",
+                                            "src/cu/transpiler/vendor_bin_layouts/nvidia/tables/nvidia_print.c",
+                                            "src/cu/transpiler/vendor_bin_layouts/nvidia/cubin_safe/constant.c",
                                             "deps/export/includes/text/parsers/line_read.c",
                                             EMBED_NULL};
 
-static const char *const s_tables_read_headers[] = {"deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables",
-                                                    "deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/cubin_safe",
+static const char *const s_tables_read_headers[] = {"src/cu/transpiler/vendor_bin_layouts/nvidia/tables",
+                                                    "src/cu/transpiler/vendor_bin_layouts/nvidia/cubin_safe",
                                                     EMBED_NULL};
 
 static const char *const s_kdecode[] = {"src/cu/transpiler/lstar/protocol/kdecode/kdecode.c", EMBED_NULL};
@@ -395,8 +395,8 @@ static const char *const s_stick_read[] = {"src/cu/transpiler/vendor_bin_layouts
                                            EMBED_NULL};
 
 static const char *const s_stick_engine_c[] = {
-    "deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/sass_machine/*.c",
-    "deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/sass_assemble/*.c",
+    "src/cu/transpiler/vendor_bin_layouts/nvidia/sass_machine/*.c",
+    "src/cu/transpiler/vendor_bin_layouts/nvidia/sass_assemble/*.c",
     "src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/interface_sass_probe_class.c",
     "deps/export/includes/base/exact_types/integers/exact_integer_add.c",
     "deps/export/includes/base/exact_types/integers/exact_integer_limbs.c",
@@ -411,8 +411,8 @@ static const char *const s_stick_engine_keys[] = {"deps/orior/src/cu/engine/anal
                                                   "deps/orior/src/cu/engine/analysis/key_schedule/key_schedule.cu", EMBED_NULL};
 
 static const char *const s_stick_engine_targets[] = {
-    "deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/cu_target.cu",
-    "deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/sass_target.cu", EMBED_NULL};
+    "src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/cu_target.cu",
+    "src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/sass_target.cu", EMBED_NULL};
 
 static const char *const s_stick_engine_tool[] = {
     "src/cu/transpiler/vendor_bin_layouts/nvidia/measuring_stick_engine.cpp", EMBED_NULL};

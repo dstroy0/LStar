@@ -78,7 +78,7 @@ CLI_OWNERS = "ui/cli/src/cli_owners.h"
 if os.path.isfile(os.path.join(ROOT, *CLI_OWNERS.split("/"))):
     MMGR_FLAGS += ["-include", os.path.join(ROOT, *CLI_OWNERS.split("/"))]
 # the includes of this repository and of each dep, from which an include names a header
-INCLUDE_FOLDERS = [top for top in ["includes", "src/cu", "deps/orior/src/cu", "deps/verto/src/cu", *("deps/%s/includes" % dep for dep in sorted(os.listdir(os.path.join(ROOT, "deps"))))]
+INCLUDE_FOLDERS = [top for top in ["includes", "src/cu", "deps/orior/src/cu", *("deps/%s/includes" % dep for dep in sorted(os.listdir(os.path.join(ROOT, "deps"))))]
                    if os.path.isdir(os.path.join(ROOT, *top.split("/")))]
 MMGR_FLAGS += [word for top in INCLUDE_FOLDERS for word in ("-I", os.path.join(ROOT, *top.split("/")))]
 FRAME_LARGEST = 65536

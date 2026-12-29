@@ -17,7 +17,7 @@ case "$(uname -s)" in
     *) ;;
 esac
 cd "$TOP" || exit 1
-WORDS=(-std=c++20 -rdc=true "-arch=${1:-sm_86}" "${HOST_WORDS[@]}" -I includes -I src/cu -I . -I deps/verto/src/cu -I deps/orior/src/cu)
+WORDS=(-std=c++20 -rdc=true "-arch=${1:-sm_86}" "${HOST_WORDS[@]}" -I includes -I src/cu -I . -I deps/orior/src/cu)
 for dep in deps/*/includes; do
     WORDS+=(-I "$dep")
 done

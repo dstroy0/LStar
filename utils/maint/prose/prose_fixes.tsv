@@ -203,3 +203,5 @@ utils/test/motion_report.py	A pair the reading held to each other	A pair the rea
 utils/test/motion_report.py	to 1.15 so an overshoot	to 1.15 to let an overshoot
 utils/test/harness_cu.py	no C caller could spell	no C caller could write
 utils/test/harness_cu.py	checks, so one include path serves them all	checks, and one include path serves them all
+src/cu/transpiler/vendor_bin_layouts/nvidia/tables/nvidia_read.c	and anything else unjudged	and anything else left undecided
+src/cu/transpiler/vendor_bin_layouts/nvidia/tables/nvidia_read.c	anything else is unjudged	anything else is left undecided

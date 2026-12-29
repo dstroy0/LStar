@@ -21,7 +21,7 @@ typedef struct QueryTablesFolderCtx QueryTablesFolderCtx;
 // the tables' folder: the key cubins, the vendor's disassembler for Linux, the captures and the tables
 #define QUERY_TABLES_OUT "build/vendor/nvidia"
 
-#define QUERY_TABLES_SOURCE "deps/verto/src/cu/transpiler/vendor_bin_layouts/nvidia/tables"
+#define QUERY_TABLES_SOURCE "src/cu/transpiler/vendor_bin_layouts/nvidia/tables"
 
 // the harness's Ubuntu image, which has the C compiler the hook builds with
 #define QUERY_TABLES_IMAGE "orior-test-system-ubuntu:latest"
