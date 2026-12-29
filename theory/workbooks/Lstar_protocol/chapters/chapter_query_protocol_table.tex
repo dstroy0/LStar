@@ -992,9 +992,9 @@ case & h = add & or & xor & and & take & mul \\
 
 A pair alike on each k in K stays gray, with |K| its reading. A case closes a pair once, and a closed pair gets no second ask (P5).
 
-\textbf{Step 8. The bound in place of a counterexample.} An L* learner asks whether a conjecture is the machine. When it is not, the learner gets a case apart. The part gives no such case. K stands in for it, as a test suite does (\href{https://github.com/dstroy0/orior/blob/main/theory/thought_experiments/engine/learning_a_ruleset.md}{learning\_\allowbreak{}a\_\allowbreak{}ruleset.md}).
+\textbf{Step 8. The bound in place of a counterexample.} An L* learner asks whether a conjecture is the machine. When it is not, the learner gets a case apart. The part gives no such case. K stands in for it, as a test suite does (\hyperref[chap:learning-a-ruleset]{learning\_\allowbreak{}a\_\allowbreak{}ruleset.md}).
 
-An operation on words holds no state, and so the bound is on cases, and not on states. A form is exact on K, and gray past it. A two-operand form of 32 bits has 2\textasciicircum{}64 cases. Only an added case finds a form apart on a case outside K. \textbf{Measured} at 16 bits: 55 forms on all 65,536 cases, against the integers of the host (\href{https://github.com/dstroy0/orior/blob/main/theory/thought_experiments/engine/learning_a_ruleset.md}{learning\_\allowbreak{}a\_\allowbreak{}ruleset.md}, Status).
+An operation on words holds no state, and so the bound is on cases, and not on states. A form is exact on K, and gray past it. A two-operand form of 32 bits has 2\textasciicircum{}64 cases. Only an added case finds a form apart on a case outside K. \textbf{Measured} at 16 bits: 55 forms on all 65,536 cases, against the integers of the host (\hyperref[chap:learning-a-ruleset]{learning\_\allowbreak{}a\_\allowbreak{}ruleset.md}, Status).
 
 \textbf{Where the questions have bounds.} Each step asks only what the step before it can hold. Each bound is a place where the ruleset is gray. Read off the stick's 1016 questions:
 
@@ -1628,7 +1628,7 @@ a model holding state & f(k\_\allowbreak{}1 … k\_\allowbreak{}n) over sequence
 \end{longtable}
 }
 
-The last row is the stick's memory, atomic, warp and sync questions, 72 of them. A per-lane relation does not reach them. They ask a sequence of an answerer that holds state. They are exact only up to a stated bound on its states (\href{https://github.com/dstroy0/orior/blob/main/theory/thought_experiments/engine/learning_a_ruleset.md}{learning\_\allowbreak{}a\_\allowbreak{}ruleset.md}).
+The last row is the stick's memory, atomic, warp and sync questions, 72 of them. A per-lane relation does not reach them. They ask a sequence of an answerer that holds state. They are exact only up to a stated bound on its states (\hyperref[chap:learning-a-ruleset]{learning\_\allowbreak{}a\_\allowbreak{}ruleset.md}).
 
 \textbf{Collapse 1. One relation for each exact answer.} The host gives an exact value, bracketed at the result's width w. Each ask of it is f(k) ∈ [down(k), up(k)].
 
@@ -1961,7 +1961,7 @@ An operator is a chain of primitives, and the chain can change its arrangement. 
 \begin{itemize}
 \item The cost bound is the open part of it. It can be static, written into the query as \texttt{\$10ms}. Or it can be dynamic, measured against a running average.
 \item The chain clock already reads a cost in the part's own time. A bound would come from that reading.
-\item That clock runs inside the SASS probe, through the toolkit, and is scaffolding (the method of the engine plan).
+\item That clock runs inside the SASS probe, through the toolkit, and is scaffolding (the method of \hyperref[chap:protocol-plan]{the plan}).
 \item The loop's clock reads by an ask put through \texttt{host\_\allowbreak{}entry.\allowbreak{}h}, as each other answer does.
 \end{itemize}
 
