@@ -228,6 +228,17 @@ def library_archive(folder):
     return os.path.join(ROOT, "build", "cli", folder, "lib" + harness_unity.program_name(ROOT, "cli") + ".a")
 
 
+def suite_library_built(target, env):
+    """The library of the suites of a repository with no command line, built through the support of export. Its path, or None
+    where the build failed."""
+    script = os.path.join(harness_unity.support_folder(ROOT), "suite_library.sh").replace("\\", "/")
+    code = streamed([bash(), script, "."], env=env)
+    if code != 0:
+        print("the build of the suites' library ended with %d" % code, flush=True)
+        return None
+    return os.path.join(ROOT, "build", "suites", target, "libsuites.a")
+
+
 def cmd_cli_test(a):
     if a.cases:
         return harness_unity.show_cases(ROOT, a.cases)
@@ -240,6 +251,8 @@ def cmd_cli_test(a):
     def library_built(target, window):
         """impero's library built for `target` through ui/cli/build.sh, and the window's archive where `window` is true:
         impero's archive, or None where a build failed."""
+        if not os.path.isfile(os.path.join(ROOT, CLI_BUILD)):
+            return suite_library_built(target, build_env)
         code = streamed([bash(), CLI_BUILD, "library", target], env=build_env)
         if code != 0:
             print("the library's build ended with %d" % code, flush=True)
@@ -255,7 +268,7 @@ def cmd_cli_test(a):
             return None
         return library_archive(target + (("-" + a.sanitize) if a.sanitize else ""))
 
-    return harness_unity.run_suites(ROOT, a.names, library_built, a.sanitize)
+    return harness_unity.run_suites(ROOT, a.names or (harness_unity.own_names(ROOT) if a.own else []), library_built, a.sanitize)
 
 
 def coverage_env():
@@ -335,6 +348,7 @@ def register(sub):
     p = cli.add_parser("test", help="the CLI's Unity suites generated, built and run, every one where none is named")
     p.add_argument("names", nargs="*", help="suite names, the module of utils/test/src/ui/cli/unit/<module>/test_<module>")
     p.add_argument("--cases", default="", help="print what the generator registers in this suite and what it would skip")
+    p.add_argument("--own", action="store_true", help="where no suite is named, the suites of this repository alone, without those of its deps")
     p.add_argument("--sanitize", choices=("address", "thread", "undefined", "memory", "leak", "hwaddress"), default="", help="the suites built and run under this sanitizer, a report failing its suite")
     p.add_argument("--owners", action="store_true", help="each suite's end prints MMgr's owner table, every owner's bytes now and its peak")
     p.set_defaults(fn=cmd_cli_test)

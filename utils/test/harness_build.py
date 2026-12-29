@@ -420,7 +420,7 @@ FORMAT_BATCH = 200
 def cmd_source_format(a):
     os.makedirs(OUT, exist_ok=True)
     # the lattice stays as it is until the window's own computing replaces it
-    files = sorted(os.path.join(folder, name) for top in ("ui/gui/src", "ui/cli/src", "ui/query/src", "includes/platform") for folder, _, names in os.walk(os.path.join(ROOT, *top.split("/"))) for name in names if name.endswith((".c", ".h")) and name not in ("lattice.c", "lattice.h"))
+    files = sorted(os.path.join(folder, name) for top in ("includes",) for folder, _, names in os.walk(os.path.join(ROOT, *top.split("/"))) for name in names if name.endswith((".c", ".h")) and name not in ("lattice.c", "lattice.h"))
     before = {path: digest(path) for path in files}
     # a few at a time, since every file on one command line passes the length Windows takes
     for at in range(0, len(files), FORMAT_BATCH):
@@ -880,8 +880,10 @@ def byte_loop_plain(text):
 
 # The catalogs of the messages. The first is that of the code of includes, which each program joins with its own. Each
 # other has the folders of its program. An empty text is a program with no catalog of its own
-MESSAGES_SHARED = "includes/text/messages/catalogs"
-MESSAGES_PROGRAMS = (("ui/cli/messages", ("ui/cli", "ui/gui", "ui/query")),)
+MESSAGES_SHARED = "deps/export/includes/text/messages/catalogs"
+# the file of the commands of LStar, which joins those of a program
+COMMANDS_FILES = ("commands.json", "protocol_menu.json")
+MESSAGES_PROGRAMS = (("includes/program/command_line/messages", ("includes",)),)
 # The ID of a command_line_message call, or the expression of the id of a MessageCfg. A choice between two IDs has each of
 # its literals read as an ID
 MESSAGE_NAMED = re.compile(r'command_line_message\(\s*"([^"]+)"|MessageCfg\)\{\s*\.id = ([^,]+),', re.S)
@@ -907,12 +909,12 @@ def messages_named(tops):
     for top in tops:
         for folder, _, names in os.walk(os.path.join(ROOT, *top.split("/"))):
             for name in names:
-                if not (name.endswith((".c", ".h")) or name == "commands.json"):
+                if not (name.endswith((".c", ".h")) or name in COMMANDS_FILES):
                     continue
                 path = os.path.join(folder, name)
                 with open(path, encoding="utf-8", errors="replace") as source:
                     text = source.read()
-                if name == "commands.json":
+                if name in COMMANDS_FILES:
                     # each text member is an ID that the read of the commands takes the text of
                     for found in COMMANDS_TEXT.finditer(text):
                         named.setdefault(found.group(1), findroot.rel(path))
@@ -952,7 +954,7 @@ def cmd_source_messages(a):
     The listing goes to build/harness/out/messages.txt. The answer is 1 for any fault but `unused`."""
     os.makedirs(OUT, exist_ok=True)
     shared = message_catalog(os.path.join(ROOT, *MESSAGES_SHARED.split("/"), "en.json"))
-    named, used = messages_named(["includes"])
+    named, used = messages_named(["deps/export/includes", "deps/base/includes", "deps/tessera/includes"])
     count = len(named)
     lines = ["absent\t%s\t%s" % (ident, named[ident]) for ident in sorted(named) if ident not in shared]
     used |= set(named)
@@ -1085,7 +1087,7 @@ def register(sub):
     p = source.add_parser("static-symbols", help="the zero-filled statics of CLI objects, largest first")
     p.add_argument("names", nargs="+", help="the source's name under ui/cli/src, without .c")
     p.set_defaults(fn=cmd_source_static_symbols)
-    p = source.add_parser("format", help="clang-format over ui/gui/src, ui/cli/src, ui/query/src and includes/platform, the files changed listed")
+    p = source.add_parser("format", help="clang-format over includes, the files changed listed")
     p.set_defaults(fn=cmd_source_format)
     p = source.add_parser("format-only", help="each changed C file as format, edited or new against clang-format of its committed text, to build/harness/out/format_only.tsv")
     p.add_argument("folders", nargs="*", default=["."], help="the folders or files read, from the top of the tree")
@@ -1112,7 +1114,7 @@ def register(sub):
     p.add_argument("--compile-only", action="store_true", help="the compiler's errors and warnings alone, with no analysis")
     p.set_defaults(fn=cmd_source_analyze)
     p = source.add_parser("tidy", help="clang-tidy with the static analyzer, and cppcheck, in the Linux image, their reports under build/sonarqube")
-    p.add_argument("--folders", nargs="+", default=["ui/cli/src", "ui/query/src", "includes/platform"], help="the folders read, from the top of the tree")
+    p.add_argument("--folders", nargs="+", default=["includes"], help="the folders read, from the top of the tree")
     p.set_defaults(fn=cmd_source_tidy)
     harness_rename.register(source)
     harness_move.register(source)

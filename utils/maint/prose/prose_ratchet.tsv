@@ -124,8 +124,8 @@ utils/test/src/cu/transpiler/vendor_bin_layouts/nvidia/cubin_listing_check.c	6
 utils/test/src/cu/types/file_defs/kdecode_check.sh	1
 utils/test/src/cu/types/file_defs/kdm/kdm_check.c	7
 utils/test/test_motion_read.py	2
-utils/test/ui/query/src/runs/test_retention/test_retention.c	6
-utils/test/ui/query/src/runs/test_retention_part/test_retention_part.c	6
-utils/test/ui/query/src/runs/test_run_folder/test_run_folder.c	8
+utils/test/includes/develop/runs/test_retention/test_retention.c	6
+utils/test/includes/develop/runs/test_retention_part/test_retention_part.c	6
+utils/test/includes/develop/runs/test_run_folder/test_run_folder.c	8
 utils/test/window_cpu.ps1	1
 utils/tools/findroot.py	3

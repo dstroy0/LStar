@@ -1821,7 +1821,7 @@ The Protocol menu of `deps/tabvla/ui/cli/commands.json` lists each.
 - A job stopped from the window ends as each job does: the whole process tree, with the writer in it. The `.qry` stays as the writer left it.
 - The overseer's panics and conferences stay on the C side of the channel.
 
-**The checks.** Each file of the query has a Unity suite that mirrors it, under `utils/test/ui/query/src`. That covers:
+**The checks.** Each file of the query has a Unity suite that mirrors it, under `utils/test/includes`. That covers:
 - a run's names and numbers, and what the keepers remove;
 - the tools table, the stamp and the stale rule;
 - the words of each command, and the dispatch;
@@ -1830,7 +1830,7 @@ The Protocol menu of `deps/tabvla/ui/cli/commands.json` lists each.
 
 No shell script drives a loop. Each place in a source's comment, and in this table, that names a loop names its command. `build_stamp.sh` stays with the engine's build, and with the examples that source it. `file_defs.sh` and `qry_run.sh` stay with the scaffolding and the checks.
 
-- **Built.** The query in C (`includes/develop`), compiled into `imp`, with its suites under `utils/test/ui/query/src`.
+- **Built.** The query in C (`includes/develop`), compiled into `imp`, with its suites under `utils/test/includes`.
 - **Measured**, `learn turns` on sm_86: a round of 8184 questions. The airlock took 6.0 s (pop 1.0 s, cross 4.6 s), and the carrier 2.2 s. The carrier read 7342 questions in 115 readings, with 5424 distinct position encodings.
 - **Deferred.** A run's name stamps universal time, where the old scripts stamped local time.
 
