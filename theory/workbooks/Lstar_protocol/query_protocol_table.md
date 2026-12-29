@@ -170,7 +170,7 @@ It is one job of the catalog. First it writes the bridge over the two rulesets (
 | `record_identity_check.c` | the identity of a question in R, one byte more where the probe is a late operation |
 | `../../../types/file_defs/qry/qry_named_check.c`, `../../../types/file_defs/qry/qry_settled_check.c` | the latest record of each name of a round in one walk of the run; the writer's pause after an append |
 
-**The record, checked.** `utils/test/src/cu/types/file_defs/kqr/kqr_check.c` of base, built and run by `chain_check.sh`: R read whole and written whole, an ask it holds not put again (Q9).
+**The record, checked.** `deps/base/utils/test/src/cu/types/file_defs/kqr/kqr_check.c` of base, built and run by `chain_check.sh`: R read whole and written whole, an ask it holds not put again (Q9).
 
 **The relations, checked.** `deps/orior/utils/test/src/cu/transpiler/rmc/ruleset_read_test.cu`, run by `ruleset_read_test.sh`: every target's files and the map between cu's and sass's (Q19).
 
@@ -754,7 +754,7 @@ Each bound of P11 is a row of this table. A category with no answerer, the float
 - A part's answer outside the bracket is apart: a wrong operation on each part.
 - Inside it, the part's own rule chooses the end. Read across the cases, the ends that it takes give its round: to the nearer with ties to even, or toward 0. Nobody writes a round by hand.
 - A v that the bracket holds exactly, down(k) = up(k), is a case with one answer. It gates as an integer case does.
-- The exact double is a mantissa and an exponent, m · 2^e, with each lane its own exponent. Its sum, difference and product are exact. Its cut to width w keeps both ends (`edouble_record`, `includes/base/exact_types/integerfloats/edouble`).
+- The exact double is a mantissa and an exponent, m · 2^e, with each lane its own exponent. Its sum, difference and product are exact. Its cut to width w keeps both ends (`edouble_record`, `deps/base/includes/base/exact_types/integerfloats/edouble`).
 - **Theory.** The float categories hold nothing until the stick's float questions go out this way.
 
 ### P13. The sets, open-ended, and what they collapse (P2, P5, P10, P11, P12)
