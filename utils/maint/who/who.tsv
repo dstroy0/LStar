@@ -6567,3 +6567,4 @@ number	source
 0x19a9	deps/export/utils/test/includes/formats/webm/test_webm/test_webm.c
 0x19aa	deps/export/utils/test/includes/formats/webm/test_webm/unity_runner.c
 0x19ab	deps/orior/examples/cell_tracking/src/score_sample/spiral_table.h
+0x19ac	deps/export/includes/formats/av1/av1_strength.c
