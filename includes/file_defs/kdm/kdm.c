@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Commercial OR LicenseRef-Educational
 // kdm.c: a part's .kdm read, its rows read, its section and its pipes written by a who, and written back whole (kdm.h)
 #include "kdm.h"
-#include "platform/platform.h"
 #include "cellularum_laboro/cellularum_laboro.h"
 #include "memoria_operor/memoria_operor.h"
+#include "platform/platform.h"
 
 #include "text/parsers/who.h"
 
@@ -147,12 +147,13 @@ int kdm_section_written_by(KdmFile *file, const char *part, const char *const *l
     // The lines put in place of the section, in one cell of pointers on the temporary tier. They are `kdm <part>` where
     // the file has no such first line. Then they are a who line of `who`, the lines, and the who that was in force at
     // the tail
-    const unsigned int put = (headed ? 0u : 1u) + ((count != 0u) ? (count + 1u) : 0u) + (restored ? 1u : 0u);
+    const unsigned long long put =
+        (headed ? 0ULL : 1ULL) + ((count != 0u) ? (count + 1ULL) : 0ULL) + (restored ? 1ULL : 0ULL);
     const char **const made =
-        (put == 0u) ? EMBED_NULL
-                    : (const char **)platform_cell_taken((unsigned long long)put * EMBED_SIZEOF(char *),
-                                                         platform_place_g_program_owner, PLATFORM_TIER_TEMPORARY);
-    if (!read || ((put != 0u) && (made == EMBED_NULL)))
+        (put == 0ULL) ? EMBED_NULL
+                      : (const char **)platform_cell_taken(put * EMBED_SIZEOF(char *), platform_place_g_program_owner,
+                                                           PLATFORM_TIER_TEMPORARY);
+    if (!read || ((put != 0ULL) && (made == EMBED_NULL)))
     {
         platform_cell_released(made, platform_place_g_program_owner);
         return 0;
