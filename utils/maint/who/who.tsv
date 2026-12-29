@@ -6652,3 +6652,11 @@ number	source
 0x19fe	deps/orior/utils/test/src/cu/unit/engine/nbody/max_tree/max_tree_device_slide_wrap.cu
 0x19ff	deps/verto/examples/hello_world/hello.c
 0x1a00	deps/verto/examples/hello_world/hello_back.c
+0x1a01	deps/base/utils/test/includes/codecs/deflate/deflate_libdeflate_check.c
+0x1a02	deps/export/includes/codecs/deflate/deflate_libdeflate.c
+0x1a03	deps/verto/examples/arrays/arrays.c
+0x1a04	deps/verto/examples/arrays/arrays_back.c
+0x1a05	deps/verto/examples/functions/functions.c
+0x1a06	deps/verto/examples/functions/functions_back.c
+0x1a07	deps/verto/examples/math/math.c
+0x1a08	deps/verto/examples/math/math_back.c
