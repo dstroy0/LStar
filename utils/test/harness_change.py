@@ -38,6 +38,8 @@ def cross_folders():
     """The include folders of the tree and of each dep, and the file of the owners where the tree has one"""
     deps = os.path.join(ROOT, "deps")
     tops = ["includes"] + ["deps/%s/includes" % name for name in sorted(os.listdir(deps))]
+    # the headers of the record machine and of the transpiler, which the sources name from there
+    tops += ["src/cu", "deps/orior/src/cu", "deps/verto/src/cu"]
     words = [word for top in tops if os.path.isdir(os.path.join(ROOT, top)) for word in ("-I", top)]
     owners = "ui/cli/src/cli_owners.h"
     return words + (["-include", owners] if os.path.isfile(os.path.join(ROOT, owners)) else [])

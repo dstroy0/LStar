@@ -83,8 +83,8 @@ EMBED_INLINE int query_on_path_find(const ProgramsCtx *args)
         const char *folder = run_path;
         while (*folder != '\0')
         {
-            const char *const end =
-                cellul.chr(&(CatenaFinitaCfg){.src = folder, .cap = POOL_BYTES, .byte = QUERY_PATH_SEPARATOR});
+            const char *const end = cellul.chr(
+                &(CatenaFinitaCfg){.src = folder, .cap = POOL_BYTES, .byte = (embed_u8)QUERY_PATH_SEPARATOR});
             const unsigned long long length = (end != EMBED_NULL)
                                                   ? (unsigned long long)(end - folder)
                                                   : cellul.len(&(CatenaFinitaCfg){.src = folder, .cap = POOL_BYTES});
@@ -202,8 +202,9 @@ static int query_on_path_program(const QueryEachRolePathCapacityErrMsgCfg *args)
     QueryRole role = args->role;
     char *path = args->path;
     embed_word capacity = args->capacity;
-    // Clang first, as deps/tabvla/ui/cli/build.sh compiles with it. The entry of a program of Linux with no C library is a naked
-    // function, and GCC makes none on AArch64. The calls of memory keep their loops through clang's no_builtin
+    // Clang first, as the build of tabvla compiles with it. The entry of a program of Linux with no C library
+    // is a naked function, and GCC makes none on AArch64. The calls of memory keep their loops through clang's
+    // no_builtin
     static const char *const s_c[3] = {"clang", "cc", "gcc"};
     static const char *const s_cxx[3] = {"clang++", "c++", "g++"};
     // Python 3's own name on this system first, then the other
