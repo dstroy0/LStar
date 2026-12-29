@@ -245,7 +245,9 @@ unsigned int khw_costs_queried(const KhwPassCfg *args)
     for (unsigned int at = 0u; at < args->names; at += 1u)
     {
         const KhwAnswered *const form = &args->named_read[at];
+        // a form with no anchor holds the count of the anchors, which is past the last entry of s_ladder_words
         const int counted = (form->frame == (unsigned int)FRAME_RELATION_COUNT) && !khw_form_is_wide(form) &&
+                            (form->anchor < (unsigned int)LADDER_ANCHOR_COUNT) &&
                             khw_places_whole(form->place, form->runs, s_ladder_words[form->anchor]);
         if ((form->phase == KHW_PHASE_CLASSIFIED) && counted &&
             khw_form_listed(machine, machine_size, form->low, form->high))
