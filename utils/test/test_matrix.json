@@ -1,6 +1,24 @@
 {
   "_note": "Single source of truth for LStar's test suites: one env per suite, run as a tessera job by utils/test/harness.py run. NEVER rewrite this file with json.dump: mutate it with harness.py env add/update/remove, or from a script through harness.splice_replace + harness.write_verified.",
   "envs": {
+    "krs_words": {
+      "desc": "The words of the k-files against the table of the transpiler and the table of the words of a ruleset.",
+      "script": "includes/file_defs/krs/krs_words_check.sh",
+      "src": [
+        "+<../includes/file_defs/krs/*>",
+        "+<../deps/verto/src/lng/*>"
+      ],
+      "tests": []
+    },
+    "krs_words_test": {
+      "desc": "The reader of the words of a ruleset on k-files and tables whose defects and findings it states by hand.",
+      "script": "utils/test/includes/file_defs/krs/krs_words_test.sh",
+      "src": [
+        "+<../includes/file_defs/krs/*>",
+        "+<../deps/verto/src/lng/*>"
+      ],
+      "tests": []
+    },
     "cubin_safe": {
       "desc": "The gate every cubin our assembler wrote passes before the part runs it, held to one case a rule against the machine file, on the host.",
       "script": "src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/cubin_safe_check.sh",

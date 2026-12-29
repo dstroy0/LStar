@@ -47,6 +47,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - suite: krs_words
+            script: includes/file_defs/krs/krs_words_check.sh
+          - suite: krs_words_test
+            script: utils/test/includes/file_defs/krs/krs_words_test.sh
           - suite: cubin_safe
             script: src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/cubin_safe_check.sh
           - suite: vendor

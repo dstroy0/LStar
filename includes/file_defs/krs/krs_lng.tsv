@@ -1,0 +1,55 @@
+word	type	names	target	anchor	selected_by_process	selected_by_step	selected_by_branch	selected_by_fulltrace	bits	signed	c_type	complement	+	-	*	/	%	&	|	^	<<	>>	<	<=	>	>=	==	!=	==0	!=0	<0	&&	||	-x	~x	!x	?:	=	(T)	*p	*p=	f()	.	if	return	goto	label:	switch	{}	T x	//	const	atomic()	+=	-=	*=	/=	%=	&=	|=	^=	<<=	>>=
+register	ksc	a fold of the register a form writes			orior_measuring_stick_engine	read	the form's to moves a word of the constant bank	stick_kernel > value > read > fold																																																							
+number	ksc	a fold of a number put in place			orior_measuring_stick_engine	choose	the number is written in place	stick_kernel > value > read > choose																																																							
+offset	ksc	a fold of an element's offset into its load			orior_measuring_stick_engine	stick_kernel	in[i + k] with k a number	stick_kernel > operand > folded																																																							
+pow2	ksc	a fold of a multiply by a power of two into a shift			orior_measuring_stick_engine	read	a multiply by a power of two	stick_kernel > value > read > choose																																																							
+word_used_once	ksc	a fold of a word moved once			orior_measuring_stick_engine	assign	a word moved into another and used nowhere else	stick_kernel > assign																																																							
+complement	ksc	a fold of a select's test into its complement			orior_measuring_stick_engine	read	a select over a test whose complement sass.ksc holds	stick_kernel > value > read > choose																																																							
+pipe	ksc	an operation written on the FMA pipe in place of the integer pipe			orior_measuring_stick_engine	balance	the lane's integer pipe holds the least and the over sass.ksc gives	stick_kernel > assign > fold_loads > balance																																																							
+equal	ksc	two writings the system answers alike																																																													
+krs	record	a record a ruleset or a ksc line opens with																																																													
+ksc	record	a record a ruleset or a ksc line opens with																																																													
+ruleset	record	a record a ruleset or a ksc line opens with																																																													
+toolchain	record	a record a ruleset or a ksc line opens with																																																													
+header	record	a record a ruleset or a ksc line opens with																																																													
+form	record	a record a ruleset or a ksc line opens with																																																													
+err	record	a record a ruleset or a ksc line opens with																																																													
+nop	record	a record a ruleset or a ksc line opens with																																																													
+construct	record	a record a ruleset or a ksc line opens with																																																													
+end	record	a record a ruleset or a ksc line opens with																																																													
+channel	record	a record a ruleset or a ksc line opens with																																																													
+class	record	a record a ruleset or a ksc line opens with																																																													
+count	record	a record a ruleset or a ksc line opens with																																																													
+compile	record	a record a ruleset or a ksc line opens with																																																													
+folds	record	a record a ruleset or a ksc line opens with																																																													
+bank	record	a record a ruleset line opens with																																																													
+fixed	record	a record a ruleset line opens with																																																													
+run	ksc	a channel a question is put through																																																													
+decode	ksc	a channel a question is put through																																																													
+clock	ksc	a channel a question is put through																																																													
+answers	ksc	the class of an answer																																																													
+nothing	ksc	the class of an answer																																																													
+illegal	ksc	the class of an answer																																																													
+nvrtc	thing	a tool or a header a ruleset is written for																																																													
+nvdisasm	thing	a tool or a header a ruleset is written for																																																													
+prelude	thing	a tool or a header a ruleset is written for																																																													
+pcie	thing	a tool or a header a ruleset is written for																																																													
+source	thing	a tool or a header a ruleset is written for																																																													
+top	thing	a tool or a header a ruleset is written for																																																													
+log	thing	a tool or a header a ruleset is written for																																																													
+bus	thing	a part of the bus a ruleset is written for																																																													
+device	thing	a part of the bus a ruleset is written for																																																													
+function	thing	a part of the bus a ruleset is written for																																																													
+endpoint	thing	a part of the bus a ruleset is written for																																																													
+bridge	thing	a part of the bus a ruleset is written for																																																													
+master	thing	a part of the bus a ruleset is written for																																																													
+primary	thing	a part of the bus a ruleset is written for																																																													
+secondary	thing	a part of the bus a ruleset is written for																																																													
+subordinate	thing	a part of the bus a ruleset is written for																																																													
+memory	thing	a part of the bus a ruleset is written for																																																													
+mask	thing	a part of the bus a ruleset is written for																																																													
+identity	thing	a part of the bus a ruleset is written for																																																													
+multifunction	thing	a part of the bus a ruleset is written for																																																													
+part	record	a record a ruleset or a ksc line opens with																																																													
+field	record	a record a ruleset or a ksc line opens with																																																													
+container	thing	the header of the sass ruleset	sass																																																												

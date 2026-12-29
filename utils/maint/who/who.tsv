@@ -6616,3 +6616,7 @@ number	source
 0x19da	utils/test/src/cu/unit/transpiler/scaffolding/c_target_wrap.cu
 0x19db	utils/test/src/cu/unit/transpiler/scaffolding/vhdl_target_wrap.cu
 0x19dc	utils/test/src/cu/unit/transpiler/scaffolding/yosys_script_wrap.cu
+0x19dd	includes/file_defs/krs/krs_words.c
+0x19de	includes/file_defs/krs/krs_words.h
+0x19df	includes/file_defs/krs/krs_words_check.c
+0x19e0	utils/test/includes/file_defs/krs/krs_words_test.c
