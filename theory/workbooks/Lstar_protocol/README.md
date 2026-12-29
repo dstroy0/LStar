@@ -1,7 +1,7 @@
 # The Lstar protocol
 
 **Purpose:** The query protocol step by step: what each step asks, the algebra it holds to, what it does, what it wants, what was tried and what it gave, its status, and the next move.
-**Scope:** `workbooks/Lstar_protocol/`. Statuses follow the engine workbook's [README.md](https://github.com/dstroy0/orior/blob/main/theory/workbooks/engine/README.md), and the engine the protocol asks for is `workbooks/engine/`.
+**Scope:** `theory/workbooks/Lstar_protocol/`. Statuses follow the engine workbook's [README.md](https://github.com/dstroy0/orior/blob/main/theory/workbooks/engine/README.md), and the engine the protocol asks for is `theory/workbooks/engine/` of orior.
 
 ## Entries
 
