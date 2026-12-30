@@ -17,3 +17,6 @@ cc "${FILE_DEFS_LTO_CC[@]}" "${PLATFORM_LINUX_WORDS[@]+"${PLATFORM_LINUX_WORDS[@
     "${EXACT_TYPES_PLATFORM_PROGRAM[@]}" || { echo "  build failed: krs_words_test did not compile"; exit 2; }
 # the test writes the lines of a .ksc into the file that it gets, and reads them back
 "$OUT/krs_words_test" "$OUT/krs_words_test.ksc"
+STATUS=$?
+echo "  krs_words_test exit $STATUS"
+exit $STATUS

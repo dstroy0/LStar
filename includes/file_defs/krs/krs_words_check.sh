@@ -29,3 +29,6 @@ if [ "$stale" -eq 1 ]; then
 fi
 cd "$TOP" || exit 2
 "$BINARY"
+STATUS=$?
+echo "  krs_words_check test exit $STATUS"
+exit $STATUS
