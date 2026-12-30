@@ -41,41 +41,45 @@ typedef struct
 static KrsFixedRegister s_register[KRS_FIXED_GIVEN_MAX];
 static unsigned int s_registers;
 
-int krs_given_line(const char *type, char *line, char *name, embed_word room)
+int krs_given_begun(KrsGivenWalk *walk, const char *krs_path, const char *type)
 {
-    char read[64];
-    const char *at = line;
-    if (!line_word(&at, read, EMBED_SIZEOF(read)) || !line_word(&at, name, room) ||
-        !EMBED_CALL(cellul.eq, CatenaFinitaCfg, .src = read, .cap = PLATFORM_TEXT_TO_TERMINATOR, .other = type,
-                    .ci = EMBED_FALSE))
+    walk->type = type;
+    walk->at = 0ULL;
+    return (krs_path != EMBED_NULL) && qry_member_file_blob(krs_path, &walk->bytes, &walk->size);
+}
+
+int krs_given_next(KrsGivenWalk *walk, char *line, embed_word line_room, char *name, embed_word name_room)
+{
+    while (line_read(walk->bytes, walk->size, &walk->at, line, line_room))
     {
-        return 0;
+        char type[64];
+        const char *at = line;
+        if (line_word(&at, type, EMBED_SIZEOF(type)) && line_word(&at, name, name_room) &&
+            EMBED_CALL(cellul.eq, CatenaFinitaCfg, .src = type, .cap = PLATFORM_TEXT_TO_TERMINATOR, .other = walk->type,
+                       .ci = EMBED_FALSE))
+        {
+            line[EMBED_CALL(cellul.span_not, CatenaFinitaCfg, .src = line, .cap = PLATFORM_TEXT_TO_TERMINATOR,
+                            .other = "\r\n")] = '\0';
+            return 1;
+        }
     }
-    line[EMBED_CALL(cellul.span_not, CatenaFinitaCfg, .src = line, .cap = PLATFORM_TEXT_TO_TERMINATOR,
-                    .other = "\r\n")] = '\0';
-    return 1;
+    return 0;
 }
 
 // Read every `fixed <name> = ...` line the ruleset at `krs_path` gave into `given`, at max KRS_FIXED_GIVEN_MAX.
 // Return the count. Return 0 if there is no path or no file.
 static unsigned int fixed_given_read(const char *krs_path, KrsFixedGiven *given)
 {
-    const unsigned char *file_bytes = EMBED_NULL;
-    unsigned long long file_size = 0ULL;
-    unsigned long long file_at = 0ULL;
-    unsigned int count = 0u;
-    if ((krs_path == EMBED_NULL) || !qry_member_file_blob(krs_path, &file_bytes, &file_size))
+    KrsGivenWalk walk;
+    if (!krs_given_begun(&walk, krs_path, "fixed"))
     {
         return 0u;
     }
+    unsigned int count = 0u;
     char line[KRS_FIXED_LINE];
-    while (line_read(file_bytes, file_size, &file_at, line, EMBED_SIZEOF(line)) && (count < KRS_FIXED_GIVEN_MAX))
+    char name[64];
+    while ((count < KRS_FIXED_GIVEN_MAX) && krs_given_next(&walk, line, EMBED_SIZEOF(line), name, EMBED_SIZEOF(name)))
     {
-        char name[64];
-        if (!krs_given_line("fixed", line, name, EMBED_SIZEOF(name)))
-        {
-            continue;
-        }
         {
             VerbaLinea buffer_line = mmgr_line_over(given[count].name, EMBED_SIZEOF(given[count].name));
             mmgr_line_put(&buffer_line, name);

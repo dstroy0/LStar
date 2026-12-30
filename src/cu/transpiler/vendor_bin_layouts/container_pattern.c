@@ -280,13 +280,13 @@ int container_part_code(const ContainerLayout *layout, const unsigned char *patt
     }
     const Places *const places = &named.places;
     unsigned long long at = 0ULL;
-    while (container_named_next(&named, &at))
+    if (!container_named_next(&named, &at))
     {
-        *offset = container_value_read(&pattern[at + places->section_offset], places->section_offset_width);
-        *size = container_value_read(&pattern[at + places->section_size], places->section_size_width);
-        return (*offset <= pattern_size) && (*size <= (pattern_size - *offset));
+        return 0;
     }
-    return 0;
+    *offset = container_value_read(&pattern[at + places->section_offset], places->section_offset_width);
+    *size = container_value_read(&pattern[at + places->section_size], places->section_size_width);
+    return (*offset <= pattern_size) && (*size <= (pattern_size - *offset));
 }
 
 unsigned int container_exits_read(const ContainerLayout *layout, const unsigned char *pattern,

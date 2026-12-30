@@ -35,8 +35,20 @@ unsigned int krs_fixed_read(const char *ksc_path, const char *krs_path);
 // fit, and then the text stays as it was.
 int krs_fixed_placed(char *text, embed_word room);
 
-// 1 where the first word of the ruleset's line `line` is `type`, with the second word in `name`, which has room for
-// `room`. The line then loses its line end
-int krs_given_line(const char *type, char *line, char *name, embed_word room);
+// the walk of the lines of one type that a ruleset gave: the bytes of the ruleset [BORROWS], and the place in them
+typedef struct
+{
+    const char *type;
+    const unsigned char *bytes;
+    unsigned long long size;
+    unsigned long long at;
+} KrsGivenWalk;
+
+// the walk of the lines of `type` in the ruleset at `krs_path`: 1, or 0 where it has no path or does not read
+int krs_given_begun(KrsGivenWalk *walk, const char *krs_path, const char *type);
+
+// The next line whose first word is the type of the walk, less its line end, into `line`, which has room for
+// `line_room`. Its second word goes in `name`, which has room for `name_room`. 1, or 0 where no more has the type
+int krs_given_next(KrsGivenWalk *walk, char *line, embed_word line_room, char *name, embed_word name_room);
 
 #endif

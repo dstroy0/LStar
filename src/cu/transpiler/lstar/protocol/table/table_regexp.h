@@ -279,14 +279,15 @@ static inline void table_replaced(const TablePattern *pattern, const char *text,
 {
     TableCharacters characters;
     table_characters_begun(&characters, text, length);
+    const unsigned long long end = characters.length;
     unsigned long long at = 0ULL;
     TableMatch match;
-    while ((at <= characters.length) && table_found(pattern, &characters, at, &match))
+    while ((at <= end) && table_found(pattern, &characters, at, &match))
     {
         // a match lies within the text, and its two ends are at most the text's end
         const RegexpSpan spanned = match.group[0];
-        const unsigned long long from = (spanned.from < characters.length) ? spanned.from : characters.length;
-        const unsigned long long to = (spanned.to < characters.length) ? spanned.to : characters.length;
+        const unsigned long long from = (spanned.from < end) ? spanned.from : end;
+        const unsigned long long to = (spanned.to < end) ? spanned.to : end;
         (void)mmgr_line_put_n(&out->line, &text[at], (embed_word)(from - at));
         // each run of the replacement up to a dollar sign as it is, then the dollar sign read with the byte after it
         const char *each = replacement;
@@ -319,7 +320,7 @@ static inline void table_replaced(const TablePattern *pattern, const char *text,
         if (to == from)
         {
             // a match of no characters: the character after it goes as it is, and the search goes on past it
-            if (to < characters.length)
+            if (to < end)
             {
                 mmgr_line_ch(&out->line, text[to]);
             }
@@ -334,9 +335,9 @@ static inline void table_replaced(const TablePattern *pattern, const char *text,
             break;
         }
     }
-    if (at < characters.length)
+    if (at < end)
     {
-        (void)mmgr_line_put_n(&out->line, &text[at], (embed_word)(characters.length - at));
+        (void)mmgr_line_put_n(&out->line, &text[at], (embed_word)(end - at));
     }
     table_characters_ended(&characters);
 }

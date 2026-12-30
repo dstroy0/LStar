@@ -374,22 +374,16 @@ int krs_frame_named(const KrsFrameForm *form, const char *named_ruleset, char *l
 // the count, 0 if there is no path or no file.
 static unsigned int frame_given_read(const char *krs_path, KrsFrameGiven *given)
 {
-    const unsigned char *file_bytes = EMBED_NULL;
-    unsigned long long file_size = 0ULL;
-    unsigned long long file_at = 0ULL;
-    unsigned int count = 0u;
-    if ((krs_path == EMBED_NULL) || !qry_member_file_blob(krs_path, &file_bytes, &file_size))
+    KrsGivenWalk walk;
+    if (!krs_given_begun(&walk, krs_path, "form"))
     {
         return 0u;
     }
+    unsigned int count = 0u;
     char line[KRS_FRAME_LINE];
-    while (line_read(file_bytes, file_size, &file_at, line, EMBED_SIZEOF(line)) && (count < KRS_FRAME_GIVEN_MAX))
+    char name[KRS_NAME];
+    while ((count < KRS_FRAME_GIVEN_MAX) && krs_given_next(&walk, line, EMBED_SIZEOF(line), name, EMBED_SIZEOF(name)))
     {
-        char name[KRS_NAME];
-        if (!krs_given_line("form", line, name, EMBED_SIZEOF(name)))
-        {
-            continue;
-        }
         {
             VerbaLinea buffer_line = mmgr_line_over(given[count].name, EMBED_SIZEOF(given[count].name));
             mmgr_line_put(&buffer_line, name);
