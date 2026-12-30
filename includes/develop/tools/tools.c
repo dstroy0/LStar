@@ -41,7 +41,7 @@ static const char *const s_threads_link[] = {"-static", "-lpthread", EMBED_NULL}
 #else
 // the threads and the loader, which the platform calls
 static const char *const s_mmgr_link[] = {"-lpthread", "-ldl", EMBED_NULL};
-static const char *const s_threads_link[] = {"-static", "-lpthread", EMBED_NULL};
+static const char *const s_threads_link[] = {"-lpthread", EMBED_NULL};
 #endif
 
 // Every C program that a loop runs, a row each. That is its sources, its includes, its language and
@@ -174,7 +174,12 @@ static const char *const s_none[] = {EMBED_NULL};
 
 static const char *const s_engine[] = {"deps/orior/src/cu/engine", EMBED_NULL};
 
+// macOS has no start of a static program, and a program there links the libraries of the system
+#if defined(__APPLE__)
+static const char *const s_static[] = {EMBED_NULL};
+#else
 static const char *const s_static[] = {"-static", EMBED_NULL};
+#endif
 
 static const char *const s_bus_clock[] = {"src/cu/transpiler/vendor_bin_layouts/nvidia/bus_clock.c",
                                           "includes/platform/windows/windows_mmio_read.c",
