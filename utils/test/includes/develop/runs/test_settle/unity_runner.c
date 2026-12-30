@@ -117,17 +117,17 @@ static void run_test(UnityTestFunction func, const char* name, UNITY_LINE_TYPE l
   }
 #endif
   UnityBegin("utils/test/includes/develop/runs/test_settle/test_settle.c");
-  run_test(test_a_refused_file_is_restored_as_the_tree_stores_it, "test_a_refused_file_is_restored_as_the_tree_stores_it", 187);
-  run_test(test_a_file_after_all_is_answered_is_left_as_the_run_leaves_it, "test_a_file_after_all_is_answered_is_left_as_the_run_leaves_it", 193);
-  run_test(test_each_changed_file_is_displayed, "test_each_changed_file_is_displayed", 199);
-  run_test(test_an_unchanged_file_is_skipped, "test_an_unchanged_file_is_skipped", 206);
-  run_test(test_a_filed_file_that_no_step_names_is_displayed, "test_a_filed_file_that_no_step_names_is_displayed", 212);
-  run_test(test_a_filed_file_that_no_step_names_takes_the_answer_in_force, "test_a_filed_file_that_no_step_names_takes_the_answer_in_force", 218);
-  run_test(test_a_filed_file_that_no_step_names_is_restored_where_none_is_left, "test_a_filed_file_that_no_step_names_is_restored_where_none_is_left", 224);
-  run_test(test_a_refused_file_goes_to_the_tree_as_the_tree_has_it, "test_a_refused_file_goes_to_the_tree_as_the_tree_has_it", 230);
-  run_test(test_a_refused_file_that_the_tree_lacks_is_no_file_of_the_run, "test_a_refused_file_that_the_tree_lacks_is_no_file_of_the_run", 236);
-  run_test(test_a_refused_file_that_the_tree_lacks_does_not_go_to_the_tree, "test_a_refused_file_that_the_tree_lacks_does_not_go_to_the_tree", 242);
-  run_test(test_an_empty_file_that_the_tree_lacks_is_refused_and_does_not_go_to_the_tree, "test_an_empty_file_that_the_tree_lacks_is_refused_and_does_not_go_to_the_tree", 248);
+  run_test(test_a_refused_file_is_restored_as_the_tree_stores_it, "test_a_refused_file_is_restored_as_the_tree_stores_it", 188);
+  run_test(test_a_file_after_all_is_answered_is_left_as_the_run_leaves_it, "test_a_file_after_all_is_answered_is_left_as_the_run_leaves_it", 194);
+  run_test(test_each_changed_file_is_displayed, "test_each_changed_file_is_displayed", 200);
+  run_test(test_an_unchanged_file_is_skipped, "test_an_unchanged_file_is_skipped", 207);
+  run_test(test_a_filed_file_that_no_step_names_is_displayed, "test_a_filed_file_that_no_step_names_is_displayed", 213);
+  run_test(test_a_filed_file_that_no_step_names_takes_the_answer_in_force, "test_a_filed_file_that_no_step_names_takes_the_answer_in_force", 219);
+  run_test(test_a_filed_file_that_no_step_names_is_restored_where_none_is_left, "test_a_filed_file_that_no_step_names_is_restored_where_none_is_left", 225);
+  run_test(test_a_refused_file_goes_to_the_tree_as_the_tree_has_it, "test_a_refused_file_goes_to_the_tree_as_the_tree_has_it", 231);
+  run_test(test_a_refused_file_that_the_tree_lacks_is_no_file_of_the_run, "test_a_refused_file_that_the_tree_lacks_is_no_file_of_the_run", 237);
+  run_test(test_a_refused_file_that_the_tree_lacks_does_not_go_to_the_tree, "test_a_refused_file_that_the_tree_lacks_does_not_go_to_the_tree", 243);
+  run_test(test_an_empty_file_that_the_tree_lacks_is_refused_and_does_not_go_to_the_tree, "test_an_empty_file_that_the_tree_lacks_is_refused_and_does_not_go_to_the_tree", 249);
 
   return UNITY_END();
 }

@@ -108,14 +108,14 @@ static void run_test(UnityTestFunction func, const char* name, UNITY_LINE_TYPE l
   }
 #endif
   UnityBegin("utils/test/includes/develop/runs/test_leaves/test_leaves.c");
-  run_test(test_a_diff_names_one_removed_and_one_added_line, "test_a_diff_names_one_removed_and_one_added_line", 69);
-  run_test(test_a_diff_shows_the_removed_and_added_text, "test_a_diff_shows_the_removed_and_added_text", 77);
-  run_test(test_an_unchanged_run_folds_to_three_lines_a_count_and_three_lines, "test_an_unchanged_run_folds_to_three_lines_a_count_and_three_lines", 84);
-  run_test(test_a_diff_of_the_same_lines_marks_nothing, "test_a_diff_of_the_same_lines_marks_nothing", 93);
-  run_test(test_a_line_added_to_an_empty_file, "test_a_line_added_to_an_empty_file", 101);
-  run_test(test_a_line_removed_to_an_empty_file, "test_a_line_removed_to_an_empty_file", 106);
-  run_test(test_a_record_file_that_grew_is_displayed_by_its_growth, "test_a_record_file_that_grew_is_displayed_by_its_growth", 111);
-  run_test(test_a_record_file_that_did_not_grow_is_displayed_by_its_sizes, "test_a_record_file_that_did_not_grow_is_displayed_by_its_sizes", 116);
+  run_test(test_a_diff_names_one_removed_and_one_added_line, "test_a_diff_names_one_removed_and_one_added_line", 70);
+  run_test(test_a_diff_shows_the_removed_and_added_text, "test_a_diff_shows_the_removed_and_added_text", 78);
+  run_test(test_an_unchanged_run_folds_to_three_lines_a_count_and_three_lines, "test_an_unchanged_run_folds_to_three_lines_a_count_and_three_lines", 85);
+  run_test(test_a_diff_of_the_same_lines_marks_nothing, "test_a_diff_of_the_same_lines_marks_nothing", 94);
+  run_test(test_a_line_added_to_an_empty_file, "test_a_line_added_to_an_empty_file", 102);
+  run_test(test_a_line_removed_to_an_empty_file, "test_a_line_removed_to_an_empty_file", 107);
+  run_test(test_a_record_file_that_grew_is_displayed_by_its_growth, "test_a_record_file_that_grew_is_displayed_by_its_growth", 112);
+  run_test(test_a_record_file_that_did_not_grow_is_displayed_by_its_sizes, "test_a_record_file_that_did_not_grow_is_displayed_by_its_sizes", 117);
 
   return UNITY_END();
 }

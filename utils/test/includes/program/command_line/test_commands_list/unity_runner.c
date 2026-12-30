@@ -91,8 +91,8 @@ static void run_test(UnityTestFunction func, const char* name, UNITY_LINE_TYPE l
   }
 #endif
   UnityBegin("utils/test/includes/program/command_line/test_commands_list/test_commands_list.c");
-  run_test(test_the_list_names_every_loop_once, "test_the_list_names_every_loop_once", 83);
-  run_test(test_the_tables_complete_names_are_those_with_every_type, "test_the_tables_complete_names_are_those_with_every_type", 97);
+  run_test(test_the_list_names_every_loop_once, "test_the_list_names_every_loop_once", 84);
+  run_test(test_the_tables_complete_names_are_those_with_every_type, "test_the_tables_complete_names_are_those_with_every_type", 98);
 
   return UNITY_END();
 }

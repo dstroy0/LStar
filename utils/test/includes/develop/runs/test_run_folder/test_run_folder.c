@@ -16,6 +16,7 @@
 #include "compute/learn/tables_internal.h"
 #include "file_defs/qry/writer/qry_member.h"
 #include "utils/test/support/suite.h"
+#include "develop/runs/run_folder.c"
 
 static char s_root[QUERY_PATH_MAX_LEN];
 

@@ -22,6 +22,8 @@ on:
       - "deps/**"
       - "utils/test/src/**"
       - "utils/test/includes/**"
+      - "utils/test/support/**"
+      - "utils/test/harness*.py"
       - "sonar-project.properties"
       - "utils/maint/engine/clangd_database.py"
       - ".github/workflows/sonarcloud.yml"
@@ -57,22 +59,23 @@ jobs:
       - name: Linux libraries
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential clang
+          sudo apt-get install -y build-essential clang lld llvm cmake ninja-build ruby
+          pip install gcovr
 
-      # Each suite includes the header of Unity, at the tag that harness_unity.py names.
-      - name: Unity
-        run: |
-          tag="$(sed -n 's/^UNITY_TAG = "\(.*\)"$/\1/p' utils/test/harness_unity.py)"
-          git clone --quiet --depth 1 --branch "$tag" https://github.com/ThrowTheSwitch/Unity.git build/unity
-
-      # Each .c, .cu and .cpp of the folders of sources and tests gets an entry as clang compiles it, and the analyzer
-      # reads it. The analyzer skips an entry of CUDA, and --host gives each .cu as C++. MMgr and embedded_types get no
-      # entry.
+      # Each .c, .cu and .cpp of the folders of sources gets an entry as clang compiles it, and the analyzer reads it.
+      # The analyzer skips an entry of CUDA, and --host gives each .cu as C++. MMgr and embedded_types get no entry. The
+      # analyzer reads no test of C, and thus no test has an entry.
       - name: The compile database
         run: >-
-          python -I utils/maint/engine/clangd_database.py --host --system deps/export --system build/unity/src
-          --under src --under includes --under utils/test/src --under utils/test/includes
+          python -I utils/maint/engine/clangd_database.py --host --under src --under includes
           --out build/sonarqube/compile_commands.json
+
+      # The suites with the counters of clang, and their counts in build/sonarqube/coverage.xml, which the scanner reads.
+      - name: The coverage of the suites
+        run: |
+          python utils/test/harness.py cli coverage build --own
+          python utils/test/harness.py cli coverage test --own
+          python utils/test/harness.py cli coverage report
 
       - name: SonarQube Scan
         uses: SonarSource/sonarqube-scan-action@4d1dc0c91ee400dcf8a6dddf2f705ac36542e304 # v8

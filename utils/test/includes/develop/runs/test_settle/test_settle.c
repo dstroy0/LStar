@@ -9,6 +9,7 @@
 #include "base/callback_cfg/callback_cfg.h"
 #include "develop/runs/query_runs.h"
 #include "utils/test/support/suite.h"
+#include "develop/runs/settle.c"
 
 static char s_root[QUERY_PATH_MAX_LEN];
 
