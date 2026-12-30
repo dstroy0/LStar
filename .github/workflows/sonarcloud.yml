@@ -24,6 +24,7 @@ on:
       - "utils/test/includes/**"
       - "utils/test/support/**"
       - "utils/test/harness*.py"
+      - "utils/test/coverage_suites.sh"
       - "sonar-project.properties"
       - "utils/maint/engine/clangd_database.py"
       - ".github/workflows/sonarcloud.yml"
@@ -59,8 +60,18 @@ jobs:
       - name: Linux libraries
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential clang lld llvm cmake ninja-build ruby
+          sudo apt-get install -y build-essential clang lld llvm cmake ninja-build ruby ghdl yosys
           pip install gcovr
+
+      # The CUDA compiler and its headers come from NVIDIA's repository. A suite of the tables builds with nvcc.
+      - name: CUDA compiler
+        run: |
+          mkdir -p build
+          wget -q -O build/cuda-keyring.deb https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64/cuda-keyring_1.1-1_all.deb
+          sudo dpkg -i build/cuda-keyring.deb
+          sudo apt-get update
+          sudo apt-get install -y cuda-nvcc-13-3
+          echo "CUDA_PATH=/usr/local/cuda-13.3" >> "$GITHUB_ENV"
 
       # Each .c, .cu and .cpp of the folders of sources gets an entry as clang compiles it, and the analyzer reads it.
       # The analyzer skips an entry of CUDA, and --host gives each .cu as C++. MMgr and embedded_types get no entry. The
@@ -70,11 +81,13 @@ jobs:
           python -I utils/maint/engine/clangd_database.py --host --under src --under includes
           --out build/sonarqube/compile_commands.json
 
-      # The suites with the counters of clang, and their counts in build/sonarqube/coverage.xml, which the scanner reads.
+      # The Unity suites with the counters of clang, and the host suites of the matrix with the counters of GCC. The
+      # report joins their counts in build/sonarqube/coverage.xml, which the scanner reads.
       - name: The coverage of the suites
         run: |
           python utils/test/harness.py cli coverage build --own
           python utils/test/harness.py cli coverage test --own
+          bash utils/test/coverage_suites.sh
           python utils/test/harness.py cli coverage report
 
       - name: SonarQube Scan
