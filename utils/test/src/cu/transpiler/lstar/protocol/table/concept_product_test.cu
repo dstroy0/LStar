@@ -4,7 +4,8 @@
 // The two tables of the pair modes that grow through a run (concept_product.h, identity_internal.h). The product of a
 // pair goes in put by put, over random cases. A plain table beside it takes each case by a linear search, and the two
 // must agree after each put. One product then serves pair after pair, as the decoder uses it. The record of the
-// queries gives back each key, from the rows of the .ksc and from the queries stored after them
+// queries gives back each key, from the rows of the .ksc and from the queries stored after them. Then the texts that
+// the tables read: a text that the pool could not give, and each sign of a replacement (carrier_flow.h, table_regexp.h)
 #include "platform/platform.h"
 #include "cellularum_laboro/cellularum_laboro.h"
 #include "concept_product.h"
@@ -315,12 +316,61 @@ static void record_checked(void)
     platform_cell_released(record.records, platform_place_g_program_owner);
 }
 
+// a text that the pool could not give is an empty piece, whatever size the text had
+static void pieces_checked(void)
+{
+    const CarrierPiece absent = carrier_piece_held(EMBED_NULL, 40u);
+    test_checked((absent.length == 0u) && (absent.text != EMBED_NULL) && (absent.text[0] == '\0'),
+                 "a text with no bytes is an empty piece");
+    test_checked(carrier_separators_counted(absent, '\n') == 0ULL, "an empty piece has no line end");
+    const CarrierPiece held = carrier_piece_held("a\nb\nc", 5u);
+    test_checked((held.length == 5u) && (carrier_separators_counted(held, '\n') == 2ULL),
+                 "a text with bytes keeps them and its size");
+    test_checked((carrier_piece_of("").length == 0u) && (carrier_piece_of("IADD3").length == 5u),
+                 "a terminated text is a piece of its own length");
+}
+
+// 1 where `text` with each match of `pattern` replaced by `replacement` is `wanted`
+static int replaced_as(const TablePattern *pattern, const char *text, const char *replacement, const char *wanted)
+{
+    PlatformText out;
+    identity_text_begun(&out);
+    const CarrierPiece whole = carrier_piece_of(text);
+    table_replaced(pattern, whole.text, whole.length, replacement, &out);
+    const int same = test_same(platform_text_bytes(&out), wanted);
+    platform_text_ended(&out);
+    return same;
+}
+
+static void replacements_checked(void)
+{
+    static TablePatternOnce s_number;
+    static TablePatternOnce s_register;
+    static TablePatternOnce s_letters;
+    static TablePatternOnce s_first;
+    const TablePattern *const number = table_once(&s_number, "[0-9]+", 0);
+    test_checked(replaced_as(number, "R12, R7", "n", "Rn, Rn"), "a replacement with no sign goes as it is");
+    test_checked(replaced_as(number, "R12", "<$&>", "R<12>"), "$& is the match");
+    test_checked(replaced_as(number, "R12", "$$", "R$"), "$$ is one sign");
+    test_checked(replaced_as(number, "R12", "$x", "R$x"), "a sign before another byte stays");
+    test_checked(replaced_as(number, "R12", "a$", "Ra$"), "a sign at the end stays");
+    test_checked(replaced_as(number, "R12", "", "R"), "an empty replacement takes the match out");
+    test_checked(replaced_as(number, "", "n", ""), "an empty text stays empty");
+    test_checked(replaced_as(table_once(&s_register, "(R)([0-9]+)", 0), "MOV R4", "$2$1", "MOV 4R"),
+                 "$1 and $2 are the groups");
+    test_checked(replaced_as(table_once(&s_letters, "x*", 0), "ab", "-", "-a-b-"),
+                 "an empty match goes between the characters and at the end");
+    test_checked(replaced_as(table_once(&s_first, "a", 1), "a", "b", "b"), "an anchored pattern matches one time");
+}
+
 int program_main(int argc, char **argv)
 {
     (void)argc;
     (void)argv;
     products_checked();
     record_checked();
+    pieces_checked();
+    replacements_checked();
     {
         VerbaLinea *const output_line = platform_line_out();
         mmgr_line_put(output_line, "concept product test: ");

@@ -22,8 +22,11 @@ BINARY="$OUT/concept_product_test"
 rm -f "$BINARY"
 OBJECTS=()
 # the formats and MMgr's line, as C: the ruleset reader reads a ruleset's .ksc as the run stores it (qry_member.h).
-# The test is a program of the platform. It links the process stage, the pool, the system calls and the carcer
-for source in "${FILE_DEFS_FORMATS[@]}" "${FILE_DEFS_LINEA[@]}" "${EXACT_TYPES_PLATFORM[@]}" "${EXACT_TYPES_CARCER[@]}"; do
+# The test is a program of the platform. It links the process stage, the pool, the system calls and the carcer, then the
+# patterns that the tables read their texts by
+for source in "${FILE_DEFS_FORMATS[@]}" "${FILE_DEFS_LINEA[@]}" "${EXACT_TYPES_PLATFORM[@]}" "${EXACT_TYPES_CARCER[@]}" \
+    "$TOP"/deps/export/includes/text/regexp/regexp_{atoms,characters,match,names,read,walk}.c \
+    "$TOP/src/cu/transpiler/lstar/protocol/table/table_regexp_cells.c"; do
     object="$OUT/$(basename "$source" .c)_cp.o"
     rm -f "$object"
     cc -std=c11 "${FILE_DEFS_LTO_CC[@]}" "${PLATFORM_LINUX_WORDS[@]+"${PLATFORM_LINUX_WORDS[@]}"}" -O2 "${INCLUDES[@]}" -c "$source" -o "$object"
