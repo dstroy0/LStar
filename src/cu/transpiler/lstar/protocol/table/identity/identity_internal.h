@@ -121,9 +121,13 @@ static inline int identity_order_text(const char *left, const char *right)
         EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = left, .cap = PLATFORM_TEXT_TO_TERMINATOR);
     const embed_word right_length =
         EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = right, .cap = PLATFORM_TEXT_TO_TERMINATOR);
-    const int bytes = EMBED_CALL(memor.cmp, MemoriaCfg, .src = left, .other = right,
-                                 .bytes = (left_length < right_length) ? left_length : right_length);
-    return (bytes != 0) ? bytes : ((left_length < right_length) ? -1 : ((left_length > right_length) ? 1 : 0));
+    const embed_iword bytes = EMBED_CALL(memor.cmp, MemoriaCfg, .src = left, .other = right,
+                                         .bytes = (left_length < right_length) ? left_length : right_length);
+    if (bytes != 0)
+    {
+        return (bytes < 0) ? -1 : 1;
+    }
+    return (left_length < right_length) ? -1 : ((left_length > right_length) ? 1 : 0);
 }
 
 // 1 where two terminated texts hold the same bytes
@@ -356,8 +360,13 @@ static inline int identity_piece_is(CarrierPiece piece, const char *text)
 static inline int identity_piece_order(CarrierPiece left, CarrierPiece right)
 {
     const embed_word shorter = (left.length < right.length) ? left.length : right.length;
-    const int bytes = EMBED_CALL(memor.cmp, MemoriaCfg, .src = left.text, .other = right.text, .bytes = shorter);
-    return (bytes != 0) ? bytes : ((left.length < right.length) ? -1 : ((left.length > right.length) ? 1 : 0));
+    const embed_iword bytes =
+        EMBED_CALL(memor.cmp, MemoriaCfg, .src = left.text, .other = right.text, .bytes = shorter);
+    if (bytes != 0)
+    {
+        return (bytes < 0) ? -1 : 1;
+    }
+    return (left.length < right.length) ? -1 : ((left.length > right.length) ? 1 : 0);
 }
 
 // 1 where two pieces hold the same bytes
@@ -741,7 +750,8 @@ static inline const HostCases *host_cases_of_bytes(const HostAnswers *host, cons
         const embed_word own =
             EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = one.number.text, .cap = EMBED_SIZEOF(one.number.text));
         const embed_word shorter = (own < length) ? own : length;
-        const int bytes = EMBED_CALL(memor.cmp, MemoriaCfg, .src = one.number.text, .other = number, .bytes = shorter);
+        const embed_iword bytes =
+            EMBED_CALL(memor.cmp, MemoriaCfg, .src = one.number.text, .other = number, .bytes = shorter);
         return (bytes < 0) || ((bytes == 0) && (own < length));
     });
     const int found =
@@ -809,7 +819,8 @@ static inline int query_recorded(const QueryRecords *record, const char *key, em
     const unsigned long long at = identity_lower(records, record->sorted, [key, length](const QueryRecorded &one) {
         const embed_word own = EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = one.key, .cap = EMBED_SIZEOF(one.key));
         const embed_word shorter = (own < length) ? own : length;
-        const int bytes = EMBED_CALL(memor.cmp, MemoriaCfg, .src = one.key, .other = key, .bytes = shorter);
+        const embed_iword bytes =
+            EMBED_CALL(memor.cmp, MemoriaCfg, .src = one.key, .other = key, .bytes = shorter);
         return (bytes < 0) || ((bytes == 0) && (own < length));
     });
     if ((at < record->sorted) &&

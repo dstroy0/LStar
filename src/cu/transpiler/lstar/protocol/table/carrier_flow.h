@@ -705,8 +705,10 @@ static inline void carrier_form_product(CarrierPiece form_text, int *wide, Carri
             (EMBED_CALL(memor.cmp, MemoriaCfg, .src = &operation.text[place], .other = ".64", .bytes = 3u) == 0) ? 1
                                                                                                                  : 0;
         sixty_four |=
-            ((place + 5u) <= operation.length) &&
-            (EMBED_CALL(memor.cmp, MemoriaCfg, .src = &operation.text[place], .other = ".WIDE", .bytes = 5u) == 0);
+            (((place + 5u) <= operation.length) &&
+             (EMBED_CALL(memor.cmp, MemoriaCfg, .src = &operation.text[place], .other = ".WIDE", .bytes = 5u) == 0))
+                ? 1
+                : 0;
     }
     *wide = sixty_four;
     int bracket = 0;

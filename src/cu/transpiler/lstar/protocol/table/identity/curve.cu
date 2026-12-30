@@ -211,7 +211,7 @@ int identity_curve(const char *engine, const char *answers, const char *ksc, con
             // answers yes. The registers code names are its own whatever its blocks contain. A count of threads the
             // part refuses at the fewest it refuses at every count, since more registers take more of it
             (void)platform_array_counted(&times, 0ULL);
-            const auto declaring_alike = [&](long long count) -> int {
+            const auto declaring_alike = [&point, &times](long long count) {
                 unsigned long long time = 0ULL;
                 // a count of registers is below 2^32
                 const int alike = curve_point(&point, (unsigned int)count, &time);
@@ -264,7 +264,7 @@ int identity_curve(const char *engine, const char *answers, const char *ksc, con
             // past the band bounces off the fewest. Where the fewest strays past the band too, the band widens and the
             // walk queries the point again against it. Where the fewest stays within it, a point past the band twice
             // running is falsy
-            const auto within_band = [&](long long count) -> int {
+            const auto within_band = [&point, &band, fewest](long long count) {
                 unsigned int past = 0u;
                 for (unsigned int step = 0u; step < CURVE_QUERIES_MAX; step += 1u)
                 {

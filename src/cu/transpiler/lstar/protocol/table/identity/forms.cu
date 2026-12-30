@@ -23,7 +23,7 @@ int vector_alike(const IdentityCode *code, const HostCases *host, const unsigned
     {
         return max_alike;
     }
-    const auto answers_declaring = [&](long long count) -> int {
+    const auto answers_declaring = [&code, &host, &places, question, &queries](long long count) {
         // a count of registers is below 2^32
         question->registers = (unsigned int)count;
         (void)question_alike(code, host, places, question, queries);

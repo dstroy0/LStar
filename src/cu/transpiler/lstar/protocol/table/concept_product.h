@@ -255,9 +255,13 @@ static inline int concept_key_order(const char *left, const char *right)
         EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = left, .cap = PLATFORM_TEXT_TO_TERMINATOR);
     const embed_word right_length =
         EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = right, .cap = PLATFORM_TEXT_TO_TERMINATOR);
-    const int bytes = EMBED_CALL(memor.cmp, MemoriaCfg, .src = left, .other = right,
-                                 .bytes = (left_length < right_length) ? left_length : right_length);
-    return (bytes != 0) ? bytes : ((left_length < right_length) ? -1 : ((left_length > right_length) ? 1 : 0));
+    const embed_iword bytes = EMBED_CALL(memor.cmp, MemoriaCfg, .src = left, .other = right,
+                                         .bytes = (left_length < right_length) ? left_length : right_length);
+    if (bytes != 0)
+    {
+        return (bytes < 0) ? -1 : 1;
+    }
+    return (left_length < right_length) ? -1 : ((left_length > right_length) ? 1 : 0);
 }
 
 // The `added` rows of a put at `work` joined to the rows of `product`, ordered by key, each key once with its marks

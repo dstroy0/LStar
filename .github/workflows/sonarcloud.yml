@@ -64,7 +64,7 @@ jobs:
 
       # Each .c, .cu and .cpp of the folders of sources gets an entry as clang compiles it, and the analyzer reads it.
       # The analyzer skips an entry of CUDA, and --host gives each .cu as C++. MMgr and embedded_types get no entry. The
-      # analyzer reads no test of C, and thus no test has an entry.
+      # analyzer reads no test of C, and thus no test has an entry. It reads a header through the sources that include it.
       - name: The compile database
         run: >-
           python -I utils/maint/engine/clangd_database.py --host --under src --under includes

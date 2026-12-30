@@ -283,15 +283,8 @@ static thread_local unsigned int *t_places = EMBED_NULL;
 // No query waits on another query of the same round, since a pair queries its next only once the part answers its last
 static embed_atomic_word s_turn = EMBED_ATOMIC_INIT(0u);
 
-// the turn: the pair that runs, or -1 for the thread that carries the queries
-static inline int identity_turn(void)
-{
-    const EmbedAtomicWordLoadCfg load = {&s_turn};
-    // the turn holds a pair's index plus one, far below 2^31
-    return (int)embed_atomic_word_load(&load) - 1;
-}
-
-// the turn given to `turn`, and every thread that waits woken
+// the turn given to `turn`, the index of the pair that runs or -1 for the thread that carries the queries, and every
+// thread that waits woken
 static inline void identity_turn_given(int turn)
 {
     // a pair's index, or -1, plus one is at 0 or above
@@ -3887,7 +3880,7 @@ int host_answers_read(const char *answers, int whole, HostAnswers *host)
     unsigned long long retained = 0ULL;
     for (unsigned long long at = 0ULL; at < host->count; at += 1ULL)
     {
-        HostCases *const later = &host->chain[at];
+        const HostCases *const later = &host->chain[at];
         HostCases *const earlier = (retained != 0ULL) ? &host->chain[retained - 1ULL] : EMBED_NULL;
         if ((earlier == EMBED_NULL) || !identity_same(earlier->number.text, later->number.text))
         {
@@ -5941,7 +5934,7 @@ struct PairProbed
 
 // the count of probes `probed`, a PlatformArray of PairProbed, holds of `pair`, and its record, EMBED_NULL where it
 // holds none
-static PairProbed *pair_probed(PlatformArray *probed, const StallPair *pair)
+static PairProbed *pair_probed(const PlatformArray *probed, const StallPair *pair)
 {
     for (unsigned long long at = 0ULL; at < probed->count; at += 1ULL)
     {
@@ -6180,7 +6173,7 @@ unsigned int PairWork::conferred(const char *from, const char *to, const char *s
                                  const char *carrier_name, unsigned int scratch, const RunQuestion *question,
                                  const char *closed_here, const char *link_address)
 {
-    QryShared *const run = qry_member_run();
+    const QryShared *const run = qry_member_run();
     char identity[96];
     question_identity(question, identity, EMBED_SIZEOF(identity));
     char joined[OVERSEER_STANDING_MAX_LEN];
@@ -6540,7 +6533,7 @@ static const KqrPath *recorded_path_of(const RecordedPath *recorded, unsigned lo
 
 // The pairs of the bridge, `pair <form> <form>`, into `pairs`, each with its question and the hash of what its put
 // reads. Then the record's verdict where the record settled it. The answer is the count the record settled
-static unsigned long long pairs_read(PairWork *work, unsigned long long engine_read, PairPut *pairs,
+static unsigned long long pairs_read(const PairWork *work, unsigned long long engine_read, PairPut *pairs,
                                      RunQuestion *questions)
 {
     unsigned long long recorded_count = 0ULL;
@@ -7176,7 +7169,7 @@ static void product_put(const ProductRound *round, ConceptReads *put_reads, Prod
 {
     const PutLink *const link = round->link;
     PairWork *const work = round->work;
-    RunQuestion *const question = link->question;
+    const RunQuestion *const question = link->question;
     IdentityCode cut_codes[PRODUCT_CUTS_MAX];
     int cut_dangerous[PRODUCT_CUTS_MAX];
     // the stand-in's cut stores it at the form's link, its probe place; every other cut is the carrier's own and

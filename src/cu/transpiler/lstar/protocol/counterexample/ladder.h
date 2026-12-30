@@ -20,8 +20,6 @@
 // complement, PRODUCT is UP and ADD stacked, and the gates reach one another through rewrites. The compiler cannot
 // address a system that supports neither.
 
-#undef LADDER_NAMED
-
 // the words of a sweep, from a generator in this file. The same words come back on every run, and two runs of the
 // builder give the same chains
 static inline unsigned int ladder_swept(unsigned int *state)

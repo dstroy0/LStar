@@ -191,7 +191,7 @@ static void set_written(Decoding *decoding, CarrierPiece set, unsigned int at, i
 
 void Decoding::pair_closed()
 {
-    DecoderPair *const pair = pair_beneath;
+    const DecoderPair *const pair = pair_beneath;
     if (pair != EMBED_NULL)
     {
         // a pair the log read the texts or the answers of hangs from the metas read of it now. Any other hangs from

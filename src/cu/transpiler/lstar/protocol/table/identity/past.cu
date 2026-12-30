@@ -187,7 +187,7 @@ int identity_past(const char *engine, const char *answers, const char *ksc, cons
     unsigned long long queries = 0ULL;
     // the chain `chain` from the set that names R`named`. It declares `count` registers, has no timer, and runs in the
     // carrier's own block. The result is 1 where it answers alike with the host
-    const auto declaring_alike = [&](unsigned int chain, unsigned int named, unsigned int count) -> int {
+    const auto declaring_alike = [&](unsigned int chain, unsigned int named, unsigned int count) {
         unsigned int read_named = 0u;
         const unsigned int first = s_first_of[chain][named];
         if (!past_code_read(engine, chains[chain]->number.text, first, stall, longest, registers, highest, &code,

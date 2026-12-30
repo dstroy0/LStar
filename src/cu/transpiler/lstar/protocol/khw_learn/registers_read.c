@@ -94,7 +94,7 @@ void khw_ladder_registers_read(KhwAnswered *ladder_form, const RunQuestion *ques
     ladder_form->runs = 0u;
     for (unsigned int field = 0u; field < fields; field += 1u)
     {
-        const RunQuestion *const first_question = &questions[(2u * field)];
+        const RunQuestion *const first_question = &questions[2u * field];
         const RunQuestion *const second_question = &questions[(2u * field) + 1u];
         const int first_answered = (first_question->outcome == RUN_ANSWERED);
         const int second_answered = (second_question->outcome == RUN_ANSWERED);
@@ -168,7 +168,7 @@ void khw_wide_registers_read(KhwAnswered *wide_form, const RunQuestion *question
     wide_form->runs = 0u;
     for (unsigned int field = 0u; (probes == 3u) && (field < fields); field += 1u)
     {
-        const RunQuestion *const low_question = &questions[(probes * field)];
+        const RunQuestion *const low_question = &questions[probes * field];
         const RunQuestion *const high_question = &questions[(probes * field) + 1u];
         const RunQuestion *const zero_question = &questions[(probes * field) + 2u];
         const int by_low_read = (low_question->outcome == RUN_ANSWERED);
@@ -220,7 +220,7 @@ void khw_frame_addresses_read(KhwAnswered *form, const RunQuestion *questions, c
     const unsigned long long expected = stage->expected;
     for (unsigned int field = 0u; field < fields; field += 1u)
     {
-        const RunQuestion *const by_index = &questions[(2u * field)];
+        const RunQuestion *const by_index = &questions[2u * field];
         const RunQuestion *const by_record = &questions[(2u * field) + 1u];
         const int answered = (by_index->outcome == RUN_ANSWERED) && (by_record->outcome == RUN_ANSWERED);
         const unsigned long long from_index = by_index->answered[stage->read_at];

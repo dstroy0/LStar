@@ -9,7 +9,7 @@
 static const TablePattern *special_pattern(void)
 {
     static TablePatternOnce s_special;
-    return table_once(&s_special, "[.^$|()\\[\\]*+?\\\\]", 0);
+    return table_once(&s_special, R"([.^$|()\[\]*+?\\])", 0);
 }
 
 // `form` put after the last of the forms at `gathered`. 1, or 0 where the pool cannot meet the room, and the call then
@@ -77,8 +77,8 @@ static int form_links(const char *text, IdentityForm *form)
                        EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = type, .cap = PLATFORM_TEXT_TO_TERMINATOR), "\\$&",
                        &pattern);
         // the form writes no offset added to an address where it is 0: the parameter after a + is there or not
-        identity_replaced(&pattern, table_once(&s_offset, "\\\\\\+\\{[a-z_]+\\}", 0), "(\\+[^,\\]]+)?");
-        identity_replaced(&pattern, table_once(&s_parameter, "\\{[a-z_]+\\}(\\\\\\.hi)?", 0), "[^,]+");
+        identity_replaced(&pattern, table_once(&s_offset, R"(\\\+\{[a-z_]+\})", 0), "(\\+[^,\\]]+)?");
+        identity_replaced(&pattern, table_once(&s_parameter, R"(\{[a-z_]+\}(\\\.hi)?)", 0), "[^,]+");
         PlatformText source;
         identity_text_begun(&source);
         mmgr_line_ch(&source.line, '^');
@@ -159,7 +159,7 @@ static int forms_gathered(int count, char **files, PlatformArray *gathered)
     {
         LanguageSet set;
         EMBED_CALL(memor.set, MemoriaCfg, .dst = &set, .bytes = EMBED_SIZEOF(set), .val = 0);
-        CodeGenerator *const generator = code_generator(files[given]);
+        const CodeGenerator *const generator = code_generator(files[given]);
         if (generator == EMBED_NULL)
         {
             return 0;
@@ -563,7 +563,7 @@ static Addressed *identities_addressed(SliceRow *rows, unsigned long long count,
             return carrier_before(one.carrier, other.carrier);
         });
         // the max basal member writes an identity's first link
-        Carrier *const first = &rows[at].carrier;
+        const Carrier *const first = &rows[at].carrier;
         if (member_before(&first->second, &first->first))
         {
             for (unsigned long long carrier_at = at; carrier_at < end; carrier_at += 1ULL)

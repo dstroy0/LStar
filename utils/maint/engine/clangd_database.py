@@ -194,7 +194,7 @@ def arguments():
     parser.add_argument("--system", action="append", default=[],
                         help="a folder of system headers that each entry gets, such as the headers of Unity")
     parser.add_argument("--host", action="store_true",
-                        help="give each CUDA source as host C++, for a scanner that skips an entry of CUDA")
+                        help="the entries for a scanner: each CUDA source as host C++, and no entry for a header")
     return parser.parse_args()
 
 
@@ -265,6 +265,10 @@ def main():
     counts = {"cuda": 0, "c": 0, "c++": 0}
     for path in files:
         if bounds and (in_library(path) or not any(path.startswith(bound) for bound in bounds)):
+            continue
+        # A scanner reads a header through the sources that include it. An entry of its own makes the header a whole
+        # program, and each function that the header gives then has no caller
+        if options.host and path.endswith(".h"):
             continue
         if path.endswith(".cpp"):
             type = "c++"

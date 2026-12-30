@@ -56,7 +56,7 @@ char *run_file_read(const char *path, embed_word *size)
 
 int run_closed(RunWritten *written)
 {
-    QryShared *const run = qry_member_run();
+    const QryShared *const run = qry_member_run();
     const char *const path = written->path.text;
     if (run == EMBED_NULL)
     {
@@ -188,7 +188,7 @@ static void registers_named(CarrierPiece text, IdentityLine *registers)
         mmgr_line_ch(&named.line, ' ');
     }
     table_walk_ended(&walk);
-    t_link_full |= !IDENTITY_TEXT_COPY_OUT(&named, *registers);
+    t_link_full |= (IDENTITY_TEXT_COPY_OUT(&named, *registers)) ? 0 : 1;
 }
 
 // each register `text` names, put down in the link's placeholders under the terminated `placeholder`
@@ -206,9 +206,9 @@ static void placeholders_named(CarrierPiece text, const char *placeholder, Link 
             continue;
         }
         LinkPlaceholder *const named = &link->placeholders[link->placeholder_count];
-        t_link_full |= !identity_name_set(named->placeholder, EMBED_SIZEOF(named->placeholder), placeholder,
-                                          PLATFORM_TEXT_TO_TERMINATOR);
-        t_link_full |= !identity_name_set(named->name, EMBED_SIZEOF(named->name), each, length);
+        t_link_full |= (identity_name_set(named->placeholder, EMBED_SIZEOF(named->placeholder), placeholder,
+                                          PLATFORM_TEXT_TO_TERMINATOR)) ? 0 : 1;
+        t_link_full |= (identity_name_set(named->name, EMBED_SIZEOF(named->name), each, length)) ? 0 : 1;
         link->placeholder_count += 1u;
     }
     table_walk_ended(&walk);
@@ -302,10 +302,10 @@ int link_read(CarrierPiece line, Link *link)
     }
     // the written text kept in the link, which the pieces below read through `written`
     EMBED_CALL(memor.set, MemoriaCfg, .dst = link, .bytes = EMBED_SIZEOF(*link), .val = 0);
-    t_link_full |= !IDENTITY_SET(link->exact, bare.text, bare.length);
+    t_link_full |= (IDENTITY_SET(link->exact, bare.text, bare.length)) ? 0 : 1;
     if (addressed)
     {
-        t_link_full |= !IDENTITY_SET(link->position, address_text, address_length);
+        t_link_full |= (IDENTITY_SET(link->position, address_text, address_length)) ? 0 : 1;
     }
     const unsigned long long address_value = addressed ? piece_hex(address_piece) : 0ULL;
     platform_text_ended(&uncommented);
@@ -406,14 +406,14 @@ int link_read(CarrierPiece line, Link *link)
             {
                 const long long distance = ((long long)piece_hex(each) - (long long)address_value) / 16;
                 t_link_full |=
-                    !link_word_put(link->targets, &link->target_count, LINK_LITERALS_MAX, each.text, each.length);
+                    (link_word_put(link->targets, &link->target_count, LINK_LITERALS_MAX, each.text, each.length)) ? 0 : 1;
                 char distance_text[32];
                 VerbaLinea distance_line = mmgr_line_over(distance_text, EMBED_SIZEOF(distance_text));
                 mmgr_line_put(&distance_line, (distance < 0) ? "." : ".+");
                 mmgr_line_decimal_signed(&distance_line, distance);
                 const embed_word distance_length = mmgr_line_finish(&distance_line);
-                t_link_full |= !link_word_put(link->distances, &link->distance_count, LINK_LITERALS_MAX, distance_text,
-                                              distance_length);
+                t_link_full |= (link_word_put(link->distances, &link->distance_count, LINK_LITERALS_MAX, distance_text,
+                                              distance_length)) ? 0 : 1;
                 mmgr_line_ch(&shaped.line, '\x03');
             }
             else if (table_matched(table_once(&s_literal,
@@ -426,7 +426,7 @@ int link_read(CarrierPiece line, Link *link)
                 numbers_decimal(each.text, each.length, &literal);
                 if (link->literal_count < LINK_LITERALS_MAX)
                 {
-                    t_link_full |= !IDENTITY_TEXT_COPY_OUT(&literal, link->literals[link->literal_count]);
+                    t_link_full |= (IDENTITY_TEXT_COPY_OUT(&literal, link->literals[link->literal_count])) ? 0 : 1;
                     link->literal_count += 1u;
                 }
                 else
@@ -460,7 +460,7 @@ int link_read(CarrierPiece line, Link *link)
         const char *const each = table_walk_group(&walk, 0u, &length);
         if (link->named_count < LINK_PARTS_MAX)
         {
-            t_link_full |= !IDENTITY_SET(link->named[link->named_count], each, length);
+            t_link_full |= (IDENTITY_SET(link->named[link->named_count], each, length)) ? 0 : 1;
             link->named_count += 1u;
         }
         else
@@ -477,9 +477,9 @@ int link_read(CarrierPiece line, Link *link)
     numbers_decimal(platform_text_bytes(&marked), (embed_word)marked_size, &marked_decimal);
     platform_text_ended(&marked);
     platform_text_ended(&shaped);
-    t_link_full |= !IDENTITY_TEXT_COPY_OUT(&marked_decimal, link->marked);
+    t_link_full |= (IDENTITY_TEXT_COPY_OUT(&marked_decimal, link->marked)) ? 0 : 1;
     registers_named(written, &link->registers);
-    t_link_full |= !IDENTITY_TEXT_COPY_OUT(&type, link->type);
+    t_link_full |= (IDENTITY_TEXT_COPY_OUT(&type, link->type)) ? 0 : 1;
     if (t_link_full)
     {
         // a link with more parts or longer texts than its record holds reads as no link, and the read says so

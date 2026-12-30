@@ -1587,7 +1587,7 @@ static int khw_composed_run(const char *pass_name, unsigned int (*queried)(const
     int agreed = 0;
     KhwPassCfg pass = khw_pass_read(ksc_path, krs_path, schema_path);
     pass.agreed = &agreed;
-    if (queried == khw_reach_queried)
+    if (queried == &khw_reach_queried)
     {
         // The least count that the part answered, as the channel read the .ksc. The pass asks each count below it.
         // Where the part answered no count, pairs past asks them first

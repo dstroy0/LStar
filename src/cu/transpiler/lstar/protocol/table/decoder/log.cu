@@ -268,7 +268,7 @@ static void choice_read(Decoding *decoding, CarrierPiece line, LogState *state)
 }
 
 // a `facts <first> <second> <category>...` line read: the pair named, and each word a category or a meta of it
-static void facts_read(Decoding *decoding, CarrierPiece line, LogState *state)
+static void facts_read(const Decoding *decoding, CarrierPiece line, LogState *state)
 {
     DecoderPair *const pair = decoding->pair_of(facts_key(line));
     state->choosing = pair;
@@ -336,7 +336,7 @@ static void log_line_read(Decoding *decoding, CarrierPiece line, LogState *state
     }
     else if (log_put_line(line, &to, &from, &address))
     {
-        DecoderPair *const pair = decoding->pair_of(decoder_key(from, to));
+        const DecoderPair *const pair = decoding->pair_of(decoder_key(from, to));
         if (last != EMBED_NULL)
         {
             // the lines beneath the put above end where this line begins

@@ -48,13 +48,12 @@ CUBINS=()
 while IFS= read -r source; do
     name="$(printf '%s' "${source#"$TOP"/}" | tr '/' '_')"
     cubin="$OUT/cubins/${name%.cu}.cubin"
-    if [ ! -f "$cubin" ] || [ "$source" -nt "$cubin" ]; then
-        if ! nvcc "${PLATFORM_LINUX_NVCC_WORDS[@]+"${PLATFORM_LINUX_NVCC_WORDS[@]}"}" "${HOST_FLAGS[@]}" -cubin -arch="$ARCH" -O3 -I "$TOP/deps/orior/src/cu/engine/analysis" -I "$TOP/deps/orior/src/cu/engine/analysis" \
+    if { [ ! -f "$cubin" ] || [ "$source" -nt "$cubin" ]; } &&
+        ! nvcc "${PLATFORM_LINUX_NVCC_WORDS[@]+"${PLATFORM_LINUX_NVCC_WORDS[@]}"}" "${HOST_FLAGS[@]}" -cubin -arch="$ARCH" -O3 -I "$TOP/deps/orior/src/cu/engine/analysis" -I "$TOP/deps/orior/src/cu/engine/analysis" \
             -I "$(dirname "$source")" -o "$cubin" "$source" > /dev/null 2>&1; then
-            rm -f "$cubin"
-            passed=$(( passed + 1 ))
-            continue
-        fi
+        rm -f "$cubin"
+        passed=$(( passed + 1 ))
+        continue
     fi
     built=$(( built + 1 ))
     CUBINS+=("$cubin")

@@ -454,7 +454,7 @@ int program_main(int argc, char **argv)
     unsigned long long form_total = 0ULL;
     for (unsigned int language = 0u; language < languages; language += 1u)
     {
-        CodeGenerator *const generator = code_generator(argv[2u + language]);
+        const CodeGenerator *const generator = code_generator(argv[2u + language]);
         if (generator == EMBED_NULL)
         {
             return 1;

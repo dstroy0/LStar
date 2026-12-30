@@ -61,11 +61,11 @@ static void vendor_assembled_on(const char *machine, const char *const *texts, u
     // the writer's words: its program and part, the machine file, the layout and mnemonics, the blob and the mode
     const char *command[] = {s_writer.program,
                              s_writer.part,
-                             const_cast<char *>(machine),
+                             machine,
                              s_writer.layout,
                              s_writer.mnemonics,
-                             const_cast<char *>(ASSEMBLED_BLOB_TEXTS_NAME),
-                             const_cast<char *>("assemble"),
+                             ASSEMBLED_BLOB_TEXTS_NAME,
+                             "assemble",
                              EMBED_NULL};
     const InterfaceProbe probe = {command, EMBED_NULL, 0ULL};
     InterfaceAnswer answer = {};
