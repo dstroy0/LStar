@@ -1,5 +1,12 @@
 # LStar
 
+[![build](https://github.com/dstroy0/LStar/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/dstroy0/LStar/actions/workflows/build.yml)
+[![suites](https://github.com/dstroy0/LStar/actions/workflows/suites.yml/badge.svg?branch=main)](https://github.com/dstroy0/LStar/actions/workflows/suites.yml)
+[![bounds](https://github.com/dstroy0/LStar/actions/workflows/bounds.yml/badge.svg?branch=main)](https://github.com/dstroy0/LStar/actions/workflows/bounds.yml)
+[![codeql](https://github.com/dstroy0/LStar/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/dstroy0/LStar/actions/workflows/codeql.yml)
+[![sonarcloud](https://github.com/dstroy0/LStar/actions/workflows/sonarcloud.yml/badge.svg?branch=main)](https://github.com/dstroy0/LStar/actions/workflows/sonarcloud.yml)
+[![docs](https://github.com/dstroy0/LStar/actions/workflows/docs.yml/badge.svg?branch=main)](https://github.com/dstroy0/LStar/actions/workflows/docs.yml)
+
 An implementation of Angluin's L\* algorithm learns how a target behaves when it has no documentation.
 
 - **The protocol** ([`src/cu/transpiler/lstar/`](src/cu/transpiler/lstar)). It asks the questions that
