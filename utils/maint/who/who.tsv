@@ -6660,3 +6660,6 @@ number	source
 0x1a06	deps/verto/examples/functions/functions_back.c
 0x1a07	deps/verto/examples/math/math.c
 0x1a08	deps/verto/examples/math/math_back.c
+0x1a09	deps/base/utils/test/includes/formats/tiff/tiff_values_check.c
+0x1a0a	deps/export/utils/test/includes/platform/windows/test_platform_windows/test_platform_windows.c
+0x1a0b	deps/export/utils/test/includes/platform/windows/test_platform_windows/unity_runner.c
