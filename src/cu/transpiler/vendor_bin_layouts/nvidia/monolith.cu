@@ -295,7 +295,8 @@ static __device__ __forceinline__ void monolith_count(const MonolithRun &run, un
 }
 #endif
 
-// costed place `place_` run alone: one chain, `turns` turns of MONOLITH_BLOCK steps
+// Costed place `place_` runs alone: one chain, `turns` turns of MONOLITH_BLOCK steps
+#if defined(__CUDACC__)
 template <unsigned int place_> static __device__ __forceinline__ void monolith_single(const MonolithRun &run)
 {
     const unsigned int right = run.right;
@@ -313,6 +314,7 @@ template <unsigned int place_> static __device__ __forceinline__ void monolith_s
     const unsigned long long spent = monolith_clock() - began;
     monolith_count(run, place_, spent, word);
 }
+#endif
 
 // costed places `first_` and `second_` interleaved: two chains apart from each other, a step of each in turn. The
 // first chain begins at the left word and takes the right word, the second the other way about
@@ -341,6 +343,7 @@ static __device__ __forceinline__ void monolith_pair(const MonolithRun &run)
 }
 #endif
 
+#if defined(__CUDACC__)
 // every single from costed place `place_` on
 template <unsigned int place_> struct MonolithSingles
 {
@@ -375,6 +378,7 @@ template <unsigned int second_> struct MonolithPairs<MONOLITH_COSTED_COUNT, seco
     {
     }
 };
+#endif
 
 PLATFORM_DEVICE_KERNEL(monolith_cost, unsigned int left, unsigned int right, unsigned int turns, unsigned int flag,
                        unsigned long long *cycles, unsigned int *sink)

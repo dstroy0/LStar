@@ -70,14 +70,15 @@ def in_library(path):
     return any(slashed(path).startswith(slashed(library) + "/") for library in LIBRARIES)
 
 
-# The include folders that a program gives file_defs.sh: its own includes, then those of each dep
+# The include folders that a program gives file_defs.sh: its own includes and src/cu, then those of each dep
 def own_folders():
     deps = os.path.join(ROOT, "deps")
     tops = [ROOT] + [os.path.join(deps, name) for name in (sorted(os.listdir(deps)) if os.path.isdir(deps) else [])]
-    return [os.path.join(top, "includes") for top in tops if os.path.isdir(os.path.join(top, "includes"))]
+    folders = [os.path.join(top, name) for top in tops for name in ("includes", os.path.join("src", "cu"))]
+    return [folder for folder in folders if os.path.isdir(folder)]
 
 
-# the folders of MMgr and of the embedded types, the settings of MMgr, and the includes of this repository and of each dep
+# The folders of MMgr and of the embedded types, the settings of MMgr, and the folders of own_folders
 def library_flags():
     mmgr, types = LIBRARIES
     folders = [os.path.join(mmgr, "include"), os.path.join(mmgr, "src"), os.path.join(types, "include"), os.path.join(types, "test", "support")]
@@ -190,6 +191,10 @@ def arguments():
                         help="a database of a build; its entries stay, and a translation unit it does not have gets one")
     parser.add_argument("--no-toolchain", action="store_true",
                         help="ask imp for no CUDA and no MSVC; a CUDA entry gets no toolkit, for a reader of C alone")
+    parser.add_argument("--system", action="append", default=[],
+                        help="a folder of system headers that each entry gets, such as the headers of Unity")
+    parser.add_argument("--host", action="store_true",
+                        help="give each CUDA source as host C++, for a scanner that skips an entry of CUDA")
     return parser.parse_args()
 
 
@@ -237,10 +242,11 @@ def main():
     reached = c_headers(files, by_name)
     # imp finds the toolkits, and the tree builds imp to ask it. A reader of the C alone, such as bounds_check.py,
     # needs neither the toolkits nor that build
-    cuda, architecture, host = ("", "sm_86", []) if options.no_toolchain else toolchain()
+    cuda, architecture, host = ("", "sm_86", []) if (options.no_toolchain or options.host) else toolchain()
     folders = {scope: ["-I" + directory for directory in sorted(found)] for scope, found in header_folders.items()}
     owners = ["-include", slashed(OWNERS)] if os.path.isfile(OWNERS) else []
     includes = library_flags() + owners + folders[""] + ["-I" + slashed(ROOT)]
+    includes += [flag for folder in options.system for flag in ("-isystem", slashed(folder))]
     cuda_flags = ["clang++", "-xcuda", "--cuda-gpu-arch=" + architecture, "-Wno-unknown-cuda-version", "-std=c++17"]
     if cuda:
         cuda_flags.insert(2, "--cuda-path=" + cuda)
@@ -250,6 +256,9 @@ def main():
     c_flags = ["clang", "-xc", "-std=c11"]
     # A .cpp source is host C++ and can use the CUDA driver's headers.
     cxx_flags = ["clang++", "-xc++", "-std=c++17"] + (["-isystem", cuda + "/include"] if cuda else [])
+    # The host pass of nvcc reads a .cu as C++20. The code for the device is under __CUDACC__, which clang does not define
+    if options.host:
+        cuda_flags = ["clang++", "-xc++", "-std=c++20"]
     flags_of = {"c": c_flags, "cuda": cuda_flags, "c++": cxx_flags}
     bounds = [slashed(os.path.join(ROOT, folder)) + "/" for folder in options.under]
     entries = []
@@ -268,8 +277,8 @@ def main():
         scoped = [flag for each in scopes_of(scope_of(path))[:-1] for flag in folders.get(each, [])]
         entries.append({"directory": slashed(ROOT), "file": path,
                         "arguments": flags_of[type] + host + scoped + includes + ["-c", path]})
-    print("  %d entries (%d as CUDA for %s, %d as C11, %d as C++17), %d include directories, CUDA at %s"
-          % (len(entries), counts["cuda"], architecture, counts["c"], counts["c++"],
+    print("  %d entries (%d as %s, %d as C11, %d as C++17), %d include directories, CUDA at %s"
+          % (len(entries), counts["cuda"], "host C++20" if options.host else "CUDA for " + architecture, counts["c"], counts["c++"],
              sum(len(each) for each in folders.values()), cuda or "none found"))
     if options.merge:
         entries = merged(options.merge, entries)
