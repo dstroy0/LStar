@@ -64,6 +64,4 @@ int krs_text_named(const KrsForm *form, const unsigned int *order, char paramete
 // text after " = " is the named text of `form` and then "\n". Both have the fixed registers placed.
 int krs_given_written(const char *given, const KrsForm *form, const unsigned int *order, char parameter[][KRS_NAME],
                       unsigned int parameters);
-void krs_folder_of(const char *path, char *folder, embed_word room);
-
 #endif

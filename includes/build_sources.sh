@@ -17,6 +17,12 @@ if [ -z "${LSTAR_BUILD_TOP:-}" ]; then
         -I "$LSTAR_BUILD_TOP/deps/orior/includes" -I "$LSTAR_BUILD_TOP/deps/orior/src/cu" -I "$LSTAR_BUILD_TOP"
         -I "$LSTAR_BUILD_TOP/deps/arto/includes" -I "$LSTAR_BUILD_TOP/deps/tessera/includes")
     source "$LSTAR_BUILD_TOP/deps/base/includes/base/exact_types/exact_types.sh"
+    # A plain link drops each function that no other function calls, and the counters of a coverage build keep it. The
+    # sources that such a function calls are not in the list of the link. Thus the link of a coverage build leaves each
+    # of those names at address 0. The plain link of the same program finds each name
+    if [ -n "${ORIOR_COVERAGE:-}" ] && [ "$(uname -s)" = Linux ]; then
+        EXACT_TYPES_LIBRARIES+=(-Wl,--unresolved-symbols=ignore-all)
+    fi
     source "$LSTAR_BUILD_TOP/deps/tessera/includes/compute/tessera/tessera_sources.sh"
     # the probe of the lstar interface: its fault rule, over the programs of the platform
     PLATFORM_PROBE=("$LSTAR_BUILD_TOP"/includes/platform/{windows/windows_probe,posix/posix_probe}.c "${PLATFORM_PROGRAMS[@]}")

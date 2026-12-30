@@ -2,22 +2,22 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Commercial OR LicenseRef-Educational
 // run_channel_lines.c: the calls of run_channel_lines.h, with the steps that only they take
 #include "run_channel_lines.h"
-#include "file_defs/kqr/kqr_record.h"
-#include "file_defs/ksc/ksc.h"
-#include "file_defs/qry/writer/qry_member.h"
-#include "platform/platform.h"
-#include "text/parsers/line_read.h"
-#include "transpiler/vendor_bin_layouts/nvidia/cubin_safe.h"
-#include "transpiler/vendor_bin_layouts/nvidia/sass_machine.h"
 #include "../../../interface/interface.h"
 #include "../../overseer/overseer.h"
 #include "../run_channel.h"
 #include "cellularum_laboro/cellularum_laboro.h"
+#include "file_defs/kqr/kqr_record.h"
+#include "file_defs/ksc/ksc.h"
+#include "file_defs/qry/writer/qry_member.h"
 #include "memoria_operor/memoria_operor.h"
+#include "platform/platform.h"
 #include "run_channel_internal.h"
+#include "text/parsers/line_read.h"
+#include "text/text_order.h"
+#include "transpiler/vendor_bin_layouts/nvidia/cubin_safe.h"
+#include "transpiler/vendor_bin_layouts/nvidia/sass_machine.h"
 #include "verba_scribo/verba_linea.h"
 
-static inline int line_text_order(const char *left, const char *right, embed_word cap);
 static int run_channel_probe_late(const RunQuestion *question);
 
 unsigned long long run_channel_now(void)
@@ -34,27 +34,9 @@ int run_channel_record_named(const QryRecord *record, const char *name)
            (EMBED_CALL(memor.cmp, MemoriaCfg, .src = QRY_RECORD_NAME(record), .other = name, .bytes = length) == 0);
 }
 
-// the order of the texts `left` and `right`, each read to its terminator or to `cap`: below 0 where `left`
-// comes first, 0 where they are the same, above 0 where `right` does
-static inline int line_text_order(const char *left, const char *right, embed_word cap)
-{
-    const embed_word left_length = EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = left, .cap = cap);
-    const embed_word right_length = EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = right, .cap = cap);
-    const embed_word shorter = (left_length < right_length) ? left_length : right_length;
-    const embed_word reach = (shorter < cap) ? (shorter + 1u) : cap;
-    const embed_word differs =
-        EMBED_CALL(cellul.diff, CatenaFinitaCfg, .src = left, .cap = reach, .other = right, .ci = EMBED_FALSE);
-    if (differs >= reach)
-    {
-        return 0;
-    }
-    // a byte of a text read as unsigned, and its order as a signed count
-    return (int)(unsigned char)left[differs] - (int)(unsigned char)right[differs];
-}
-
 int run_channel_key_gated(const char *refused)
 {
-    return line_text_order(refused, RUN_GATE_KEY_RULE, (embed_word)(EMBED_SIZEOF(RUN_GATE_KEY_RULE) - 1u)) == 0;
+    return text_capped_order(refused, RUN_GATE_KEY_RULE, (embed_word)(EMBED_SIZEOF(RUN_GATE_KEY_RULE) - 1u)) == 0;
 }
 
 // `message`, passed to the trace of the run. Where there is no run, the call reports it to none

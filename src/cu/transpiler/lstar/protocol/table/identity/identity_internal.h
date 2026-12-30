@@ -117,17 +117,7 @@ static inline int identity_name_set(char *to, embed_word room, const char *from,
 // above 0 where `right` does. A text that the other begins with comes first
 static inline int identity_order_text(const char *left, const char *right)
 {
-    const embed_word left_length =
-        EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = left, .cap = PLATFORM_TEXT_TO_TERMINATOR);
-    const embed_word right_length =
-        EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = right, .cap = PLATFORM_TEXT_TO_TERMINATOR);
-    const embed_iword bytes = EMBED_CALL(memor.cmp, MemoriaCfg, .src = left, .other = right,
-                                         .bytes = (left_length < right_length) ? left_length : right_length);
-    if (bytes != 0)
-    {
-        return (bytes < 0) ? -1 : 1;
-    }
-    return (left_length < right_length) ? -1 : ((left_length > right_length) ? 1 : 0);
+    return concept_key_order(left, right);
 }
 
 // 1 where two terminated texts hold the same bytes

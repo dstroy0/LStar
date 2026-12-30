@@ -10,24 +10,7 @@
 #include "read.h"
 
 #include "text/parsers/line_read.h"
-
-// the order of the texts `left` and `right`, each read to its terminator or to `cap`: below 0 where `left`
-// comes first, 0 where they are the same, above 0 where `right` does
-static inline int read_text_order(const char *left, const char *right, embed_word cap)
-{
-    const embed_word left_length = EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = left, .cap = cap);
-    const embed_word right_length = EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = right, .cap = cap);
-    const embed_word shorter = (left_length < right_length) ? left_length : right_length;
-    const embed_word reach = (shorter < cap) ? (shorter + 1u) : cap;
-    const embed_word differs =
-        EMBED_CALL(cellul.diff, CatenaFinitaCfg, .src = left, .cap = reach, .other = right, .ci = EMBED_FALSE);
-    if (differs >= reach)
-    {
-        return 0;
-    }
-    // a byte of a text read as unsigned, and its order as a signed count
-    return (int)(unsigned char)left[differs] - (int)(unsigned char)right[differs];
-}
+#include "text/text_order.h"
 
 static const char *tables_past_spaces(const char *at)
 {
@@ -55,8 +38,8 @@ typedef enum
 // and ENCODING
 static TablesLineRead tables_class_head(const char *line, char *name, embed_word room)
 {
-    const char *const head = (read_text_order(line, "ALTERNATE ", (embed_word)(10u)) == 0) ? (line + 10) : line;
-    if (read_text_order(head, "CLASS \"", (embed_word)(7u)) != 0)
+    const char *const head = (text_capped_order(line, "ALTERNATE ", (embed_word)(10u)) == 0) ? (line + 10) : line;
+    if (text_capped_order(head, "CLASS \"", (embed_word)(7u)) != 0)
     {
         return TABLES_LINE_NONE;
     }
@@ -773,8 +756,8 @@ static TablesLineRead tables_property_read(const char *line, TablesClass *class_
     {
         return TABLES_LINE_PAST;
     }
-    EMBED_CALL(memor.cpy, MemoriaCfg, .dst = class_->mask, .src = expression, .bytes = length);
-    class_->mask[length] = '\0';
+    EMBED_CALL(memor.cpy, MemoriaCfg, .dst = class_->mask_text, .src = expression, .bytes = length);
+    class_->mask_text[length] = '\0';
     return TABLES_LINE_READ;
 }
 
@@ -812,7 +795,7 @@ static unsigned int tables_argument_place(const char *open, const char *operand)
     {
         const embed_word argument =
             EMBED_CALL(cellul.span_not, CatenaFinitaCfg, .src = at, .cap = PLATFORM_TEXT_TO_TERMINATOR, .other = ",)");
-        if ((argument == operand_length) && (argument != 0u) && (read_text_order(at, operand, argument) == 0))
+        if ((argument == operand_length) && (argument != 0u) && (text_capped_order(at, operand, argument) == 0))
         {
             return place;
         }
@@ -880,7 +863,7 @@ static unsigned int tables_names_given(const TablesSet *set, TablesNamed *named)
 
 static int tables_named_order(const void *left, const void *right)
 {
-    return read_text_order(((const TablesNamed *)left)->name, ((const TablesNamed *)right)->name, TABLES_LIST_NAME);
+    return text_capped_order(((const TablesNamed *)left)->name, ((const TablesNamed *)right)->name, TABLES_LIST_NAME);
 }
 
 // 1 where the sorted names `named`, `count` of them, hold the `length` bytes at `name`
@@ -1059,7 +1042,7 @@ static int tables_choice_order(const void *left, const void *right)
 {
     const TablesChoice *const one = (const TablesChoice *)left;
     const TablesChoice *const other = (const TablesChoice *)right;
-    const int list = read_text_order(one->list, other->list, TABLES_LIST_NAME);
+    const int list = text_capped_order(one->list, other->list, TABLES_LIST_NAME);
     return (list != 0) ? list : ((one->value < other->value) ? -1 : ((one->value > other->value) ? 1 : 0));
 }
 
@@ -1067,7 +1050,7 @@ static int tables_row_order(const void *left, const void *right)
 {
     const TablesRow *const one = (const TablesRow *)left;
     const TablesRow *const other = (const TablesRow *)right;
-    const int table = read_text_order(one->table, other->table, TABLES_NAME);
+    const int table = text_capped_order(one->table, other->table, TABLES_NAME);
     return (table != 0) ? table : ((one->result < other->result) ? -1 : ((one->result > other->result) ? 1 : 0));
 }
 
@@ -1142,8 +1125,8 @@ typedef struct
 
 static int tables_unused_order(const void *left, const void *right)
 {
-    return read_text_order(((const TablesUnusedNamed *)left)->name, ((const TablesUnusedNamed *)right)->name,
-                           TABLES_NAME + 24u);
+    return text_capped_order(((const TablesUnusedNamed *)left)->name, ((const TablesUnusedNamed *)right)->name,
+                             TABLES_NAME + 24u);
 }
 
 // The mask of the unused bits of each class of `set` that names one, read off the lines of `lines` before the first
@@ -1390,7 +1373,7 @@ static int tables_set_lines_read(TablesSet *set, const TablesLines *lines)
             set->count += 1u;
             EMBED_CALL(memor.set, MemoriaCfg, .dst = class_, .bytes = EMBED_SIZEOF(*class_), .val = 0);
             EMBED_CALL(memor.cpy, MemoriaCfg, .dst = class_->name, .src = name, .bytes = EMBED_SIZEOF(name));
-            class_->alternate = (read_text_order(line, "ALTERNATE ", (embed_word)(10u)) == 0);
+            class_->alternate = (text_capped_order(line, "ALTERNATE ", (embed_word)(10u)) == 0);
             class_->condition_first = set->conditions;
             class_->field = &set->field[set->fields];
             part = ELSEWHERE;
@@ -1762,19 +1745,19 @@ static int tables_qualifier_value(const TablesSet *set, const TablesClass *class
             past = middle;
         }
     }
-    if ((first >= set->choices) || (read_text_order(set->choice[first].list, key.list, TABLES_LIST_NAME) != 0))
+    if ((first >= set->choices) || (text_capped_order(set->choice[first].list, key.list, TABLES_LIST_NAME) != 0))
     {
         return 0;
     }
     // the list holds one value where each of its choices names it, `ONLY64 "_64"=1, "64"=1`
     unsigned int past_value = first + 1u;
     while ((past_value < set->choices) && (set->choice[past_value].value == set->choice[first].value) &&
-           (read_text_order(set->choice[past_value].list, key.list, TABLES_LIST_NAME) == 0))
+           (text_capped_order(set->choice[past_value].list, key.list, TABLES_LIST_NAME) == 0))
     {
         past_value += 1u;
     }
     const int one = (past_value == set->choices) ||
-                    (read_text_order(set->choice[past_value].list, key.list, TABLES_LIST_NAME) != 0);
+                    (text_capped_order(set->choice[past_value].list, key.list, TABLES_LIST_NAME) != 0);
     if (one)
     {
         *value = set->choice[first].value;
@@ -2057,7 +2040,7 @@ static const TablesField *tables_field_calling(const TablesClass *class_, const 
     for (unsigned int each = 0u; each < class_->fields; each += 1u)
     {
         const TablesField *const field = &class_->field[each];
-        if ((tables_call_length(field) == length) && (read_text_order(field->operand, table, length) == 0))
+        if ((tables_call_length(field) == length) && (text_capped_order(field->operand, table, length) == 0))
         {
             return field;
         }
@@ -2085,7 +2068,7 @@ static int tables_condition_word(TablesCondition *condition, const char *word)
 {
     tables_condition_spaces(condition);
     const embed_word length = EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = word, .cap = PLATFORM_TEXT_TO_TERMINATOR);
-    if (read_text_order(condition->at, word, (embed_word)(length)) != 0)
+    if (text_capped_order(condition->at, word, (embed_word)(length)) != 0)
     {
         return 0;
     }
@@ -2599,10 +2582,11 @@ static int tables_steps_kept(TablesSet *set)
             }
             class_->mask_step_first = steps;
             class_->mask_steps = 0u;
-            if ((class_->mask[0] != '\0') && !tables_expression_compiled(set, class_, class_->mask, step, &steps,
-                                                                         &class_->mask_step_first, &class_->mask_steps))
+            if ((class_->mask_text[0] != '\0') &&
+                !tables_expression_compiled(set, class_, class_->mask_text, step, &steps, &class_->mask_step_first,
+                                            &class_->mask_steps))
             {
-                return tables_refused(set, class_->mask);
+                return tables_refused(set, class_->mask_text);
             }
         }
         counted = steps;
@@ -2633,9 +2617,7 @@ int tables_class_legal(const TablesSet *set, const TablesClass *class_, unsigned
     return 1;
 }
 
-// the list that the FORMAT of `class_` names for the operand `operand`, `Register:Rd` or `/FMT("S32"):fmt`, or
-// EMBED_NULL
-static const char *tables_operand_list(const TablesClass *class_, const char *operand)
+const char *tables_operand_list(const TablesClass *class_, const char *operand)
 {
     for (unsigned int each = 0u; each < class_->format_operands; each += 1u)
     {
@@ -2682,12 +2664,12 @@ static unsigned int tables_choice_from(const TablesSet *set, const char *list, u
 static int tables_list_holds(const TablesSet *set, const char *list, unsigned long long value)
 {
     const unsigned int first = tables_choice_from(set, list, 0ULL);
-    if ((first >= set->choices) || (read_text_order(set->choice[first].list, list, TABLES_LIST_NAME) != 0))
+    if ((first >= set->choices) || (text_capped_order(set->choice[first].list, list, TABLES_LIST_NAME) != 0))
     {
         return 1;
     }
     const unsigned int at = tables_choice_from(set, list, value);
-    return (at < set->choices) && (read_text_order(set->choice[at].list, list, TABLES_LIST_NAME) == 0) &&
+    return (at < set->choices) && (text_capped_order(set->choice[at].list, list, TABLES_LIST_NAME) == 0) &&
            (set->choice[at].value == value);
 }
 
@@ -2695,7 +2677,7 @@ unsigned int tables_choices_of(const TablesSet *set, const char *list, const Tab
 {
     const unsigned int start = tables_choice_from(set, list, 0ULL);
     unsigned int end = start;
-    while ((end < set->choices) && (read_text_order(set->choice[end].list, list, TABLES_LIST_NAME) == 0))
+    while ((end < set->choices) && (text_capped_order(set->choice[end].list, list, TABLES_LIST_NAME) == 0))
     {
         end += 1u;
     }
@@ -2707,7 +2689,7 @@ const char *tables_choice_name(const TablesSet *set, const char *list, unsigned 
 {
     const char *name = EMBED_NULL;
     for (unsigned int at = tables_choice_from(set, list, value);
-         (at < set->choices) && (read_text_order(set->choice[at].list, list, TABLES_LIST_NAME) == 0) &&
+         (at < set->choices) && (text_capped_order(set->choice[at].list, list, TABLES_LIST_NAME) == 0) &&
          (set->choice[at].value == value);
          at += 1u)
     {
@@ -2737,7 +2719,7 @@ unsigned int tables_rows_of(const TablesSet *set, const char *table, embed_word 
     while (start < above)
     {
         const unsigned int middle = start + ((above - start) / 2u);
-        if (read_text_order(set->row[middle].table, key.table, TABLES_NAME) < 0)
+        if (text_capped_order(set->row[middle].table, key.table, TABLES_NAME) < 0)
         {
             start = middle + 1u;
         }
@@ -2747,7 +2729,7 @@ unsigned int tables_rows_of(const TablesSet *set, const char *table, embed_word 
         }
     }
     unsigned int end = start;
-    while ((end < set->rows) && (read_text_order(set->row[end].table, key.table, TABLES_NAME) == 0))
+    while ((end < set->rows) && (text_capped_order(set->row[end].table, key.table, TABLES_NAME) == 0))
     {
         end += 1u;
     }
@@ -2912,6 +2894,31 @@ int tables_class_judged(const TablesSet *set, const TablesClass *class_, unsigne
     return 0;
 }
 
+// The place of the first opcode of the layout that begins at `layout` whose value is at or past that of the encoding
+// `low` and `high`. The value of the encoding goes in `value`
+static unsigned int tables_opcode_from(const TablesSet *set, unsigned int layout, unsigned long long low,
+                                       unsigned long long high, unsigned long long *value)
+{
+    const TablesOpcode *const head = &set->opcode[layout];
+    const TablesOpcode key = {head->field, tables_field_read(head->field, low, high), 0u, 0u};
+    unsigned int below = layout;
+    unsigned int above = head->layout_end;
+    while (below < above)
+    {
+        const unsigned int middle = below + ((above - below) / 2u);
+        if (tables_opcode_order(&set->opcode[middle], &key) < 0)
+        {
+            below = middle + 1u;
+        }
+        else
+        {
+            above = middle;
+        }
+    }
+    *value = key.value;
+    return below;
+}
+
 void tables_encoding_judged(const TablesSet *set, unsigned long long low, unsigned long long high, unsigned int rules,
                             TablesJudgment *judgment)
 {
@@ -2926,25 +2933,12 @@ void tables_encoding_judged(const TablesSet *set, unsigned long long low, unsign
     while (layout < set->opcodes)
     {
         const TablesOpcode *const head = &set->opcode[layout];
-        const TablesOpcode key = {head->field, tables_field_read(head->field, low, high), 0u, 0u};
-        unsigned int below = layout;
-        unsigned int above = head->layout_end;
-        while (below < above)
-        {
-            const unsigned int middle = below + ((above - below) / 2u);
-            if (tables_opcode_order(&set->opcode[middle], &key) < 0)
-            {
-                below = middle + 1u;
-            }
-            else
-            {
-                above = middle;
-            }
-        }
+        unsigned long long value = 0ULL;
+        const unsigned int below = tables_opcode_from(set, layout, low, high, &value);
         // Every class of the layout with this opcode, in the order of their places. The walk ends at a place after the
         // kept class
         for (unsigned int at = below;
-             (at < head->layout_end) && (set->opcode[at].value == key.value) && (set->opcode[at].place < kept_place);
+             (at < head->layout_end) && (set->opcode[at].value == value) && (set->opcode[at].place < kept_place);
              at += 1u)
         {
             const unsigned int place = set->opcode[at].place;
@@ -3066,24 +3060,11 @@ unsigned long long tables_values_legal(const TablesSet *set, unsigned long long 
     while ((layout < set->opcodes) && (legal != every))
     {
         const TablesOpcode *const head = &set->opcode[layout];
-        const TablesOpcode key = {head->field, tables_field_read(head->field, low, high), 0u, 0u};
-        unsigned int below = layout;
-        unsigned int above = head->layout_end;
-        while (below < above)
-        {
-            const unsigned int middle = below + ((above - below) / 2u);
-            if (tables_opcode_order(&set->opcode[middle], &key) < 0)
-            {
-                below = middle + 1u;
-            }
-            else
-            {
-                above = middle;
-            }
-        }
+        unsigned long long value = 0ULL;
+        const unsigned int below = tables_opcode_from(set, layout, low, high, &value);
         // every class of the layout with this opcode. The vendor's disassembler reads no encoding by an alternate class
-        for (unsigned int at = below;
-             (at < head->layout_end) && (set->opcode[at].value == key.value) && (legal != every); at += 1u)
+        for (unsigned int at = below; (at < head->layout_end) && (set->opcode[at].value == value) && (legal != every);
+             at += 1u)
         {
             const TablesClass *const class_ = &set->class_[set->opcode[at].place];
             if (!class_->alternate)
@@ -3105,22 +3086,9 @@ const TablesClass *tables_class_of(const TablesSet *set, unsigned long long low,
     while (layout < set->opcodes)
     {
         const TablesOpcode *const head = &set->opcode[layout];
-        const TablesOpcode key = {head->field, tables_field_read(head->field, low, high), 0u, 0u};
-        unsigned int below = layout;
-        unsigned int above = head->layout_end;
-        while (below < above)
-        {
-            const unsigned int middle = below + ((above - below) / 2u);
-            if (tables_opcode_order(&set->opcode[middle], &key) < 0)
-            {
-                below = middle + 1u;
-            }
-            else
-            {
-                above = middle;
-            }
-        }
-        if ((below < head->layout_end) && (set->opcode[below].value == key.value) && (set->opcode[below].place < first))
+        unsigned long long value = 0ULL;
+        const unsigned int below = tables_opcode_from(set, layout, low, high, &value);
+        if ((below < head->layout_end) && (set->opcode[below].value == value) && (set->opcode[below].place < first))
         {
             first = set->opcode[below].place;
         }
@@ -3146,7 +3114,7 @@ const TablesClass *tables_class_named(const TablesSet *set, const char *name)
 static int tables_name_is(const char *name, const char *text, embed_word length)
 {
     return (EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = name, .cap = PLATFORM_TEXT_TO_TERMINATOR) == length) &&
-           (read_text_order(name, text, length) == 0);
+           (text_capped_order(name, text, length) == 0);
 }
 
 // the value of the choice of the list `list` named by the `length` bytes at `name`, through `value`: 1, or 0 where the
@@ -3154,25 +3122,8 @@ static int tables_name_is(const char *name, const char *text, embed_word length)
 static int tables_choice_value(const TablesSet *set, const char *list, const char *name, embed_word length,
                                unsigned long long *value)
 {
-    TablesChoice key = {{0}, {0}, 0ULL};
-    EMBED_CALL(memor.cpy, MemoriaCfg, .dst = key.list, .src = list, .bytes = EMBED_SIZEOF(key.list));
-    unsigned int low = 0u;
-    unsigned int high = set->choices;
-    while (low < high)
-    {
-        const unsigned int middle = low + ((high - low) / 2u);
-        if (tables_choice_order(&set->choice[middle], &key) < 0)
-        {
-            low = middle + 1u;
-        }
-        else
-        {
-            high = middle;
-        }
-    }
-    for (unsigned int each = low;
-         (each < set->choices) && (read_text_order(set->choice[each].list, key.list, TABLES_LIST_NAME) == 0);
-         each += 1u)
+    for (unsigned int each = tables_choice_from(set, list, 0ULL);
+         (each < set->choices) && (text_capped_order(set->choice[each].list, list, TABLES_LIST_NAME) == 0); each += 1u)
     {
         if (tables_name_is(set->choice[each].name, name, length))
         {
@@ -3210,7 +3161,7 @@ static int tables_row_given(const TablesSet *set, const char *table, embed_word 
         }
     }
     for (unsigned int each = low;
-         (each < set->rows) && (read_text_order(set->row[each].table, key.table, TABLES_NAME) == 0); each += 1u)
+         (each < set->rows) && (text_capped_order(set->row[each].table, key.table, TABLES_NAME) == 0); each += 1u)
     {
         const TablesRow *const row = &set->row[each];
         if ((row->values == values) && (EMBED_CALL(memor.cmp, MemoriaCfg, .src = row->value, .other = value,

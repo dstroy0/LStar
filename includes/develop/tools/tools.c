@@ -1523,6 +1523,31 @@ EMBED_INLINE void query_build_fail(const ToolsBuildCtx *args)
     g_platform_guard->buf_release(args->output->out, g_query_owner);
 }
 
+// the link whose words are `link` started and awaited, its output `name`: 1, or 0 with why
+static int query_linked(const char *const *link, const char *name, VerbaLinea *err_msg)
+{
+    PlatformProgram linked;
+    if (!EMBED_CALL(query_started_internal.process_start, QueryStartedCtx, .started = &linked, .words = link,
+                    .folder = EMBED_NULL, .output = QUERY_OUTPUT_PIPED))
+    {
+        command_line_message_put(&(MessageCfg){.id = "tools-build.could-not-started",
+                                               .out = err_msg,
+                                               .names = (const char *const[]){"link"},
+                                               .values = (const char *const[]){link[0]},
+                                               .count = 1u});
+        return 0;
+    }
+    VerbaLinea output;
+    if (EMBED_CALL(query_build_read, ToolsBuildCtx, .process = &linked, .output = &output) != 0LL)
+    {
+        EMBED_CALL(query_build_fail, ToolsBuildCtx, .name = name, .what = "tools-build.link-failed", .output = &output,
+                   .err_msg = err_msg);
+        return 0;
+    }
+    g_platform_guard->buf_release(output.out, g_query_owner);
+    return 1;
+}
+
 // Every compile of `compiles`, `count` of them, started at once and then read in their order: 1, or 0 with the first
 // that fails reported. A start that fails starts no more, and the call still reads each compile that started
 EMBED_INLINE int query_compiled_at_once(const ToolsBuildCtx *args)
@@ -1878,28 +1903,7 @@ EMBED_INLINE int query_device_built(const ToolsBuildCtx *args)
         link[word_text++] = s_device_objects.path[at];
     }
     link[word_text] = EMBED_NULL;
-    PlatformProgram linked;
-    int built = EMBED_CALL(query_started_internal.process_start, QueryStartedCtx, .started = &linked, .words = link,
-                           .folder = EMBED_NULL, .output = QUERY_OUTPUT_PIPED);
-    if (!built)
-    {
-        command_line_message_put(&(MessageCfg){.id = "tools-build.could-not-started",
-                                               .out = args->err_msg,
-                                               .names = (const char *const[]){"link"},
-                                               .values = (const char *const[]){link[0]},
-                                               .count = 1u});
-    }
-    VerbaLinea output;
-    if (built && (EMBED_CALL(query_build_read, ToolsBuildCtx, .process = &linked, .output = &output) != 0LL))
-    {
-        EMBED_CALL(query_build_fail, ToolsBuildCtx, .name = s_cubin, .what = "tools-build.link-failed",
-                   .output = &output, .err_msg = args->err_msg);
-        built = 0;
-    }
-    else if (built)
-    {
-        g_platform_guard->buf_release(output.out, g_query_owner);
-    }
+    const int built = query_linked(link, s_cubin, args->err_msg);
     g_platform_guard->buf_release(cell, g_query_owner);
     return built;
 }
@@ -2182,32 +2186,11 @@ EMBED_INLINE int query_tool_compile(const ToolsBuildCtx *args)
         link[word_text++] = s_mmgr_link[at];
     }
     link[word_text] = EMBED_NULL;
-    PlatformProgram linked;
-    int built = EMBED_CALL(query_started_internal.process_start, QueryStartedCtx, .started = &linked, .words = link,
-                           .folder = EMBED_NULL, .output = QUERY_OUTPUT_PIPED);
-    if (!built)
+    const int built = query_linked(link, name, args->err_msg);
+    // the stamp of this build, written once its link took: a build that stops before writes none
+    if (built && (args->stamp != EMBED_NULL))
     {
-        command_line_message_put(&(MessageCfg){.id = "tools-build.could-not-started",
-                                               .out = args->err_msg,
-                                               .names = (const char *const[]){"link"},
-                                               .values = (const char *const[]){link[0]},
-                                               .count = 1u});
-    }
-    VerbaLinea output;
-    if (built && (EMBED_CALL(query_build_read, ToolsBuildCtx, .process = &linked, .output = &output) != 0LL))
-    {
-        EMBED_CALL(query_build_fail, ToolsBuildCtx, .name = name, .what = "tools-build.link-failed", .output = &output,
-                   .err_msg = args->err_msg);
-        built = 0;
-    }
-    else if (built)
-    {
-        g_platform_guard->buf_release(output.out, g_query_owner);
-        // the stamp of this build, written once its link took: a build that stops before writes none
-        if (args->stamp != EMBED_NULL)
-        {
-            (void)platform_file_written(args->stamp, s_stamp_now, args->stamp_bytes);
-        }
+        (void)platform_file_written(args->stamp, s_stamp_now, args->stamp_bytes);
     }
     query_device_released();
     g_platform_guard->buf_release(cell, g_query_owner);

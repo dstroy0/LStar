@@ -52,6 +52,22 @@ void query_files_get(const QueryLoopsRootCfg *args)
                .extension = EMBED_NULL, .path = args->files->fields);
 }
 
+// the words that a carrier takes last: the lessons where the run has them, the machine file and the layout
+static void query_carrier_words(const QueryLoopsWordsWordsTransportCfg *args)
+{
+    if (args->lessons)
+    {
+        EMBED_CALL(query_loops_words_words.words_add, QueryLoopsWordsWordsCfg,
+                   .words_words_pointer = args->words_words_pointer, .word_text = "--lessons");
+        EMBED_CALL(query_loops_words_words.words_add, QueryLoopsWordsWordsCfg,
+                   .words_words_pointer = args->words_words_pointer, .word_text = "overseer.txt");
+    }
+    EMBED_CALL(query_loops_words_words.words_add, QueryLoopsWordsWordsCfg,
+               .words_words_pointer = args->words_words_pointer, .word_text = args->machine);
+    EMBED_CALL(query_loops_words_words.words_add, QueryLoopsWordsWordsCfg,
+               .words_words_pointer = args->words_words_pointer, .word_text = args->layout);
+}
+
 void query_transport_words(const QueryLoopsWordsWordsTransportCfg *args)
 {
     EMBED_CALL(query_loops_words_words.words_add, QueryLoopsWordsWordsCfg,
@@ -64,17 +80,7 @@ void query_transport_words(const QueryLoopsWordsWordsTransportCfg *args)
                .words_words_pointer = args->words_words_pointer, .word_text = "--gated");
     EMBED_CALL(query_loops_words_words.words_add, QueryLoopsWordsWordsCfg,
                .words_words_pointer = args->words_words_pointer, .word_text = "gated.txt");
-    if (args->lessons)
-    {
-        EMBED_CALL(query_loops_words_words.words_add, QueryLoopsWordsWordsCfg,
-                   .words_words_pointer = args->words_words_pointer, .word_text = "--lessons");
-        EMBED_CALL(query_loops_words_words.words_add, QueryLoopsWordsWordsCfg,
-                   .words_words_pointer = args->words_words_pointer, .word_text = "overseer.txt");
-    }
-    EMBED_CALL(query_loops_words_words.words_add, QueryLoopsWordsWordsCfg,
-               .words_words_pointer = args->words_words_pointer, .word_text = args->machine);
-    EMBED_CALL(query_loops_words_words.words_add, QueryLoopsWordsWordsCfg,
-               .words_words_pointer = args->words_words_pointer, .word_text = args->layout);
+    query_carrier_words(args);
     EMBED_CALL(query_loops_words_words.words_add, QueryLoopsWordsWordsCfg,
                .words_words_pointer = args->words_words_pointer, .word_text = "--pop");
     EMBED_CALL(query_loops_words_words.words_add, QueryLoopsWordsWordsCfg,
@@ -87,17 +93,7 @@ void query_transport_words(const QueryLoopsWordsWordsTransportCfg *args)
                .words_words_pointer = args->words_words_pointer, .word_text = "--faulted");
     EMBED_CALL(query_loops_words_words.words_add, QueryLoopsWordsWordsCfg,
                .words_words_pointer = args->words_words_pointer, .word_text = args->faulted);
-    if (args->lessons)
-    {
-        EMBED_CALL(query_loops_words_words.words_add, QueryLoopsWordsWordsCfg,
-                   .words_words_pointer = args->words_words_pointer, .word_text = "--lessons");
-        EMBED_CALL(query_loops_words_words.words_add, QueryLoopsWordsWordsCfg,
-                   .words_words_pointer = args->words_words_pointer, .word_text = "overseer.txt");
-    }
-    EMBED_CALL(query_loops_words_words.words_add, QueryLoopsWordsWordsCfg,
-               .words_words_pointer = args->words_words_pointer, .word_text = args->machine);
-    EMBED_CALL(query_loops_words_words.words_add, QueryLoopsWordsWordsCfg,
-               .words_words_pointer = args->words_words_pointer, .word_text = args->layout);
+    query_carrier_words(args);
     EMBED_CALL(query_loops_words_words.words_add, QueryLoopsWordsWordsCfg,
                .words_words_pointer = args->words_words_pointer, .word_text = "--cross");
     EMBED_CALL(query_loops_words_words.words_add, QueryLoopsWordsWordsCfg,

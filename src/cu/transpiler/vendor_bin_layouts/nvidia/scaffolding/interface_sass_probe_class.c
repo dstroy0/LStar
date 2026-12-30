@@ -18,24 +18,7 @@
 #include "file_defs/qry/writer/qry_member.h"
 #include "text/parsers/line_read.h"
 #include "text/parsers/who.h"
-
-// the order of the texts `left` and `right`, each read to its terminator or to `cap`: below 0 where `left`
-// comes first, 0 where they are the same, above 0 where `right` does
-static inline int interface_sass_probe_class_text_order(const char *left, const char *right, embed_word cap)
-{
-    const embed_word left_length = EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = left, .cap = cap);
-    const embed_word right_length = EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = right, .cap = cap);
-    const embed_word shorter = (left_length < right_length) ? left_length : right_length;
-    const embed_word reach = (shorter < cap) ? (shorter + 1u) : cap;
-    const embed_word differs =
-        EMBED_CALL(cellul.diff, CatenaFinitaCfg, .src = left, .cap = reach, .other = right, .ci = EMBED_FALSE);
-    if (differs >= reach)
-    {
-        return 0;
-    }
-    // a byte of a text read as unsigned, and its order as a signed count
-    return (int)(unsigned char)left[differs] - (int)(unsigned char)right[differs];
-}
+#include "text/text_order.h"
 
 // the max questions stored whole. The decode channel puts one for every bit of every form, far past this. The program
 // counts those, and does not store them
@@ -217,7 +200,7 @@ void sass_class_drop(unsigned int channel, unsigned int answered, const char *op
     {
         const SassClassed *const one = &s_classed[number];
         const int dropped = (one->channel == channel) && (one->answered == answered) &&
-                            (interface_sass_probe_class_text_order(one->question, opening, (embed_word)(length)) == 0);
+                            (text_capped_order(one->question, opening, (embed_word)(length)) == 0);
         if (dropped != 0)
         {
             s_tally[channel][answered] -= (s_tally[channel][answered] != 0u) ? 1u : 0u;

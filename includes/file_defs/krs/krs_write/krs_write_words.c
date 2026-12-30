@@ -221,30 +221,6 @@ int krs_given_written(const char *given, const KrsForm *form, const unsigned int
                : 0;
 }
 
-// the folder `path` lies in, into `folder`, which has room for `room`: "." where it names none
-void krs_folder_of(const char *path, char *folder, embed_word room)
-{
-    const char *const slash =
-        EMBED_CALL(cellul.chr_last, CatenaFinitaCfg, .src = path, .cap = PLATFORM_TEXT_TO_TERMINATOR, .byte = '/');
-    const char *const back =
-        EMBED_CALL(cellul.chr_last, CatenaFinitaCfg, .src = path, .cap = PLATFORM_TEXT_TO_TERMINATOR, .byte = '\\');
-    const char *const last = ((slash != EMBED_NULL) && ((back == EMBED_NULL) || (slash > back))) ? slash : back;
-    if (last == EMBED_NULL)
-    {
-        {
-            VerbaLinea buffer_line = mmgr_line_over(folder, room);
-            mmgr_line_put(&buffer_line, ".");
-            (void)mmgr_line_finish(&buffer_line);
-        }
-        return;
-    }
-    {
-        VerbaLinea buffer_line = mmgr_line_over(folder, room);
-        mmgr_line_put_max(&buffer_line, path, (embed_word)((int)(last - path)));
-        (void)mmgr_line_finish(&buffer_line);
-    }
-}
-
 int krs_place_read(const char *walk, unsigned int *place, int *length)
 {
     unsigned long long read = 0ULL;

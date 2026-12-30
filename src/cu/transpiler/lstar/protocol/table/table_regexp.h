@@ -283,8 +283,11 @@ static inline void table_replaced(const TablePattern *pattern, const char *text,
     TableMatch match;
     while ((at <= characters.length) && table_found(pattern, &characters, at, &match))
     {
-        const RegexpSpan whole = match.group[0];
-        (void)mmgr_line_put_n(&out->line, &text[at], (embed_word)(whole.from - at));
+        // a match lies within the text, and its two ends are at most the text's end
+        const RegexpSpan spanned = match.group[0];
+        const unsigned long long from = (spanned.from < characters.length) ? spanned.from : characters.length;
+        const unsigned long long to = (spanned.to < characters.length) ? spanned.to : characters.length;
+        (void)mmgr_line_put_n(&out->line, &text[at], (embed_word)(from - at));
         // each run of the replacement up to a dollar sign as it is, then the dollar sign read with the byte after it
         const char *each = replacement;
         const char *sign = table_sign_next(each);
@@ -295,7 +298,7 @@ static inline void table_replaced(const TablePattern *pattern, const char *text,
             const char named = sign[1];
             if (named == '&')
             {
-                (void)mmgr_line_put_n(&out->line, &text[whole.from], (embed_word)(whole.to - whole.from));
+                (void)mmgr_line_put_n(&out->line, &text[from], (embed_word)(to - from));
             }
             else if ((named >= '1') && (named <= '9'))
             {
@@ -313,18 +316,18 @@ static inline void table_replaced(const TablePattern *pattern, const char *text,
             sign = table_sign_next(each);
         }
         mmgr_line_put(&out->line, each);
-        if (whole.to == whole.from)
+        if (to == from)
         {
             // a match of no characters: the character after it goes as it is, and the search goes on past it
-            if (whole.to < characters.length)
+            if (to < characters.length)
             {
-                mmgr_line_ch(&out->line, text[whole.to]);
+                mmgr_line_ch(&out->line, text[to]);
             }
-            at = whole.to + 1ULL;
+            at = to + 1ULL;
         }
         else
         {
-            at = whole.to;
+            at = to;
         }
         if (pattern->regexp.anchored)
         {

@@ -4,34 +4,17 @@
 // gave before, or absent. The module also puts a fixed register's placeholder into a form's text where the text holds
 // the register's numeric name.
 #include "fixed.h"
-#include "file_defs/krf/krf.h"
-#include "file_defs/ksc/ksc.h"
 #include "ascii_persona_bitorum/ascii_persona_bitorum.h"
 #include "cellularum_laboro/cellularum_laboro.h"
 #include "embed_types.h"
+#include "file_defs/krf/krf.h"
+#include "file_defs/ksc/ksc.h"
 #include "file_defs/qry/writer/qry_member.h"
 #include "memoria_operor/memoria_operor.h"
 #include "platform/platform.h"
 #include "text/parsers/line_read.h"
+#include "text/text_order.h"
 #include "verba_scribo/verba_scribo.h"
-
-// the order of the texts `left` and `right`, each read to its terminator or to `cap`: below 0 where `left`
-// comes first, 0 where they are the same, above 0 where `right` does
-static inline int fixed_text_order(const char *left, const char *right, embed_word cap)
-{
-    const embed_word left_length = EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = left, .cap = cap);
-    const embed_word right_length = EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = right, .cap = cap);
-    const embed_word shorter = (left_length < right_length) ? left_length : right_length;
-    const embed_word reach = (shorter < cap) ? (shorter + 1u) : cap;
-    const embed_word differs =
-        EMBED_CALL(cellul.diff, CatenaFinitaCfg, .src = left, .cap = reach, .other = right, .ci = EMBED_FALSE);
-    if (differs >= reach)
-    {
-        return 0;
-    }
-    // a byte of a text read as unsigned, and its order as a signed count
-    return (int)(unsigned char)left[differs] - (int)(unsigned char)right[differs];
-}
 
 // The four fixed registers the kernel the system accepted leaves at its probe place. The lines come in this order.
 static const char *const s_fixed_names[] = {"zero", "lane_number", "record", "index"};
@@ -58,6 +41,21 @@ typedef struct
 static KrsFixedRegister s_register[KRS_FIXED_GIVEN_MAX];
 static unsigned int s_registers;
 
+int krs_given_line(const char *type, char *line, char *name, embed_word room)
+{
+    char read[64];
+    const char *at = line;
+    if (!line_word(&at, read, EMBED_SIZEOF(read)) || !line_word(&at, name, room) ||
+        !EMBED_CALL(cellul.eq, CatenaFinitaCfg, .src = read, .cap = PLATFORM_TEXT_TO_TERMINATOR, .other = type,
+                    .ci = EMBED_FALSE))
+    {
+        return 0;
+    }
+    line[EMBED_CALL(cellul.span_not, CatenaFinitaCfg, .src = line, .cap = PLATFORM_TEXT_TO_TERMINATOR,
+                    .other = "\r\n")] = '\0';
+    return 1;
+}
+
 // Read every `fixed <name> = ...` line the ruleset at `krs_path` gave into `given`, at max KRS_FIXED_GIVEN_MAX.
 // Return the count. Return 0 if there is no path or no file.
 static unsigned int fixed_given_read(const char *krs_path, KrsFixedGiven *given)
@@ -73,17 +71,11 @@ static unsigned int fixed_given_read(const char *krs_path, KrsFixedGiven *given)
     char line[KRS_FIXED_LINE];
     while (line_read(file_bytes, file_size, &file_at, line, EMBED_SIZEOF(line)) && (count < KRS_FIXED_GIVEN_MAX))
     {
-        char type[64];
         char name[64];
-        const char *at = line;
-        if (!line_word(&at, type, EMBED_SIZEOF(type)) || !line_word(&at, name, EMBED_SIZEOF(name)) ||
-            (!EMBED_CALL(cellul.eq, CatenaFinitaCfg, .src = type, .cap = PLATFORM_TEXT_TO_TERMINATOR, .other = "fixed",
-                         .ci = EMBED_FALSE)))
+        if (!krs_given_line("fixed", line, name, EMBED_SIZEOF(name)))
         {
             continue;
         }
-        line[EMBED_CALL(cellul.span_not, CatenaFinitaCfg, .src = line, .cap = PLATFORM_TEXT_TO_TERMINATOR,
-                        .other = "\r\n")] = '\0';
         {
             VerbaLinea buffer_line = mmgr_line_over(given[count].name, EMBED_SIZEOF(given[count].name));
             mmgr_line_put(&buffer_line, name);
@@ -292,7 +284,7 @@ int krs_fixed_placed(char *text, embed_word room)
             const embed_word length = EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = s_register[each].text,
                                                  .cap = PLATFORM_TEXT_TO_TERMINATOR);
             const int whole = !fixed_word_character(before) && (before != '{') &&
-                              (fixed_text_order(walk, s_register[each].text, (embed_word)(length)) == 0) &&
+                              (text_capped_order(walk, s_register[each].text, (embed_word)(length)) == 0) &&
                               !fixed_word_character(walk[length]);
             found = (whole && fixed_numeric(s_register[each].text)) ? &s_register[each] : EMBED_NULL;
         }

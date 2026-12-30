@@ -76,6 +76,7 @@
 #include "cellularum_laboro/cellularum_laboro.h"
 #include "endian/endian.h"
 #include "memoria_operor/memoria_operor.h"
+#include "text/text_order.h"
 
 static unsigned int khw_kernel_forms_store(void);
 static unsigned int khw_answers_read(const char *answers, KhwForm *form, unsigned int room);
@@ -756,24 +757,6 @@ unsigned int khw_machine_left(SassMachine *machine, const unsigned char *left, u
 
 // The kernel: its code read, its forms stored, the runs and the answers read, and the listing given
 
-// the order of the texts `left` and `right`, each read to its terminator or to `cap`: below 0 where `left`
-// comes first, 0 where they are the same, above 0 where `right` does
-static inline int kernel_text_order(const char *left, const char *right, embed_word cap)
-{
-    const embed_word left_length = EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = left, .cap = cap);
-    const embed_word right_length = EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = right, .cap = cap);
-    const embed_word shorter = (left_length < right_length) ? left_length : right_length;
-    const embed_word reach = (shorter < cap) ? (shorter + 1u) : cap;
-    const embed_word differs =
-        EMBED_CALL(cellul.diff, CatenaFinitaCfg, .src = left, .cap = reach, .other = right, .ci = EMBED_FALSE);
-    if (differs >= reach)
-    {
-        return 0;
-    }
-    // a byte of a text read as unsigned, and its order as a signed count
-    return (int)(unsigned char)left[differs] - (int)(unsigned char)right[differs];
-}
-
 // the kernel, read out of the container in the layout at `path`. That is the bytes of the container, the part where it
 // enters, the registers that a thread of it uses, and its code. The result is 1, or 0 with the reason printed
 int khw_kernel_read(const char *path)
@@ -1033,7 +1016,7 @@ static int khw_runs_read(KhwForm *answered_form, const char *text)
             // character after it. The character's place among the four is its type, and no character is a register's
             const char *end = EMBED_NULL;
             const int none =
-                (kernel_text_order(place, SASS_RUN_NO_PLACE_TEXT,
+                (text_capped_order(place, SASS_RUN_NO_PLACE_TEXT,
                                    (embed_word)(EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = SASS_RUN_NO_PLACE_TEXT,
                                                            .cap = PLATFORM_TEXT_TO_TERMINATOR))) == 0);
             answered_form->place[run] = none ? SASS_RUN_NO_PLACE
@@ -1088,17 +1071,8 @@ static unsigned int khw_answers_read(const char *answers, KhwForm *form, unsigne
     char line[2048];
     unsigned int read = 0u;
     unsigned long long next = 0ULL;
-    while ((next < size) && (read < room))
+    while ((read < room) && line_read(bytes, size, &next, line, EMBED_SIZEOF(line)))
     {
-        const unsigned char *const end = (const unsigned char *)EMBED_CALL(
-            memor.chr, MemoriaCfg, .src = bytes + next, .bytes = (embed_word)(size - next), .val = '\n');
-        const embed_word length = (end != EMBED_NULL) ? (embed_word)(end - (bytes + next)) : (embed_word)(size - next);
-        {
-            VerbaLinea buffer_line = mmgr_line_over(line, EMBED_SIZEOF(line));
-            mmgr_line_put_max(&buffer_line, (const char *)(bytes + next), (embed_word)((int)length));
-            (void)mmgr_line_finish(&buffer_line);
-        }
-        next += (unsigned long long)length + 1ULL;
         if ((line[0] == '#') || (line[0] == '\0') || (line[0] == '\r'))
         {
             continue;

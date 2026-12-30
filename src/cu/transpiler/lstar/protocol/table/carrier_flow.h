@@ -710,19 +710,11 @@ static inline void carrier_form_product(CarrierPiece form_text, int *wide, Carri
     const int has_operand = carrier_piece_next(operands, ',', &at, &first_operand);
     CarrierName first[CARRIER_READS_MAX];
     const unsigned int count = has_operand ? carrier_registers(first_operand, 1, first, CARRIER_READS_MAX) : 0u;
-    int sixty_four = 0;
-    for (embed_word place = 0u; (place + 3u) <= operation.length; place += 1u)
-    {
-        sixty_four |=
-            (EMBED_CALL(memor.cmp, MemoriaCfg, .src = &operation.text[place], .other = ".64", .bytes = 3u) == 0) ? 1
-                                                                                                                 : 0;
-        sixty_four |=
-            (((place + 5u) <= operation.length) &&
-             (EMBED_CALL(memor.cmp, MemoriaCfg, .src = &operation.text[place], .other = ".WIDE", .bytes = 5u) == 0))
-                ? 1
-                : 0;
-    }
-    *wide = sixty_four;
+    const int sixty_four = EMBED_CALL(cellul.find, CatenaFinitaCfg, .src = operation.text, .cap = operation.length,
+                                      .other = ".64", .other_cap = 3u, .ci = EMBED_FALSE) != EMBED_NULL;
+    const int widened = EMBED_CALL(cellul.find, CatenaFinitaCfg, .src = operation.text, .cap = operation.length,
+                                   .other = ".WIDE", .other_cap = 5u, .ci = EMBED_FALSE) != EMBED_NULL;
+    *wide = (sixty_four || widened) ? 1 : 0;
     int bracket = 0;
     for (embed_word place = 0u; place < first_operand.length; place += 1u)
     {

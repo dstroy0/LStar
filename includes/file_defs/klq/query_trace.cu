@@ -1,30 +1,13 @@
 // LStar - Copyright (C) 2026 Douglas Quigg (dstroy0) <dquigg123@gmail.com>
 // SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Commercial OR LicenseRef-Educational
 // query_trace.cu: the trace's flags read from their table, and a word of them written back by name
-#include "platform/platform.h"
-#include "text/parsers/tree_folder.h"
 #include "cellularum_laboro/cellularum_laboro.h"
 #include "embed_types.h"
 #include "memoria_operor/memoria_operor.h"
+#include "platform/platform.h"
 #include "query_trace.h"
-
-// the order of the texts `left` and `right`, each read to its terminator or to `cap`: below 0 where `left`
-// comes first, 0 where they are the same, above 0 where `right` does
-static inline int query_trace_text_order(const char *left, const char *right, embed_word cap)
-{
-    const embed_word left_length = EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = left, .cap = cap);
-    const embed_word right_length = EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = right, .cap = cap);
-    const embed_word shorter = (left_length < right_length) ? left_length : right_length;
-    const embed_word reach = (shorter < cap) ? (shorter + 1u) : cap;
-    const embed_word differs =
-        EMBED_CALL(cellul.diff, CatenaFinitaCfg, .src = left, .cap = reach, .other = right, .ci = EMBED_FALSE);
-    if (differs >= reach)
-    {
-        return 0;
-    }
-    // a byte of a text read as unsigned, and its order as a signed count
-    return (int)(unsigned char)left[differs] - (int)(unsigned char)right[differs];
-}
+#include "text/parsers/tree_folder.h"
+#include "text/text_order.h"
 
 int query_trace_path(char *path, embed_word bytes)
 {
@@ -126,7 +109,7 @@ unsigned long long query_trace_flag(const QueryTrace *trace, const char *name)
 {
     for (unsigned int at = 0u; at < trace->count; at += 1u)
     {
-        if (query_trace_text_order(trace->flags[at].name, name, PLATFORM_TEXT_TO_TERMINATOR) == 0)
+        if (text_capped_order(trace->flags[at].name, name, PLATFORM_TEXT_TO_TERMINATOR) == 0)
         {
             return trace->flags[at].word;
         }

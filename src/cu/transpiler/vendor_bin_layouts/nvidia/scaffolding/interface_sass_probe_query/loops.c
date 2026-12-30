@@ -1,29 +1,12 @@
 // LStar - Copyright (C) 2026 Douglas Quigg (dstroy0) <dquigg123@gmail.com>
 // SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Commercial OR LicenseRef-Educational
 // loops.c: the loops: an operand renamed, a candidate and its answer, the loop written, and the loops queried
-#include "platform/platform.h"
 #include "ascii_persona_bitorum/ascii_persona_bitorum.h"
 #include "cellularum_laboro/cellularum_laboro.h"
 #include "memoria_operor/memoria_operor.h"
+#include "platform/platform.h"
 #include "probe_query_internal.h"
-
-// the order of the texts `left` and `right`, each read to its terminator or to `cap`: below 0 where `left`
-// comes first, 0 where they are the same, above 0 where `right` does
-static inline int loops_text_order(const char *left, const char *right, embed_word cap)
-{
-    const embed_word left_length = EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = left, .cap = cap);
-    const embed_word right_length = EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = right, .cap = cap);
-    const embed_word shorter = (left_length < right_length) ? left_length : right_length;
-    const embed_word reach = (shorter < cap) ? (shorter + 1u) : cap;
-    const embed_word differs =
-        EMBED_CALL(cellul.diff, CatenaFinitaCfg, .src = left, .cap = reach, .other = right, .ci = EMBED_FALSE);
-    if (differs >= reach)
-    {
-        return 0;
-    }
-    // a byte of a text read as unsigned, and its order as a signed count
-    return (int)(unsigned char)left[differs] - (int)(unsigned char)right[differs];
-}
+#include "text/text_order.h"
 
 // `from` into `into`, with every register named `stem` ("R" or "UR") and a number made the one numbered 8, which the
 // loop does not keep. A stem after a character is part of another name, and the call copies it as it is
@@ -37,7 +20,7 @@ static void sass_loop_rename(const char *from, const char *stem, char *into, emb
     {
         const int alone = (walk == 0u) || !EMBED_CALL(ascii.in, AsciiCfg, .type = MMGR_ASCII_ALPHA,
                                                       .byte = (unsigned char)from[walk - 1u]);
-        if (alone && (loops_text_order(&from[walk], stem, (embed_word)(stem_length)) == 0) &&
+        if (alone && (text_capped_order(&from[walk], stem, (embed_word)(stem_length)) == 0) &&
             EMBED_CALL(ascii.in, AsciiCfg, .type = MMGR_ASCII_NUM, .byte = (unsigned char)from[walk + stem_length]))
         {
             EMBED_CALL(memor.cpy, MemoriaCfg, .dst = &into[at], .src = stem, .bytes = stem_length);

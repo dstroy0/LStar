@@ -151,6 +151,45 @@ static void judgment_put(unsigned long long low, unsigned long long high, const 
     platform_line_out_ended();
 }
 
+// a text of encodings, one line `<low> <high>` in hexadecimal each, and the cell of the line that the walk reads
+typedef struct
+{
+    const unsigned char *bytes;
+    unsigned long long size;
+    unsigned long long at;
+    char *line;
+    embed_word room;
+} PairsText;
+
+// the walk of the text `bytes`, `size` bytes, begun: 1, or 0 where there was no memory for its longest line
+static int pairs_begun(PairsText *pairs, const unsigned char *bytes, unsigned long long size)
+{
+    // the room of a line is below the size of the text, which an embed_word counts
+    pairs->room = (embed_word)(line_longest(bytes, size) + 1ULL);
+    pairs->bytes = bytes;
+    pairs->size = size;
+    pairs->at = 0ULL;
+    pairs->line =
+        (char *)platform_cell_cleared(pairs->room, 1ULL, platform_place_g_program_owner, PLATFORM_TIER_TEMPORARY);
+    return pairs->line != EMBED_NULL;
+}
+
+// the next encoding of the walk, into `low` and `high`: 1, or 0 at the end. The walk passes over a line with no number
+static int pairs_next(PairsText *pairs, unsigned long long *low, unsigned long long *high)
+{
+    while (line_read(pairs->bytes, pairs->size, &pairs->at, pairs->line, pairs->room))
+    {
+        const char *end = EMBED_NULL;
+        *low = EMBED_CALL(cellul.to_ulong_in, TransfiguroCfg, .src = pairs->line, .end = &end, .base = 16);
+        if (end != pairs->line)
+        {
+            *high = EMBED_CALL(cellul.to_ulong_in, TransfiguroCfg, .src = end, .end = EMBED_NULL, .base = 16);
+            return 1;
+        }
+    }
+    return 0;
+}
+
 // The judgment of each encoding of the text `pairs`, `size` bytes, one line `<low> <high>` in hexadecimal each, under
 // the rules `rules`, printed by judgment_put. Where `every` is 0, the line is the judgment of
 // tables_encoding_judged. Where it is 1, each class whose opcode reads the encoding prints its own line, in the order
@@ -158,26 +197,15 @@ static void judgment_put(unsigned long long low, unsigned long long high, const 
 static int judged_printed(const TablesSet *set, const unsigned char *pairs, unsigned long long size, unsigned int rules,
                           int every)
 {
-    const unsigned long long room = line_longest(pairs, size) + 1ULL;
-    char *const line =
-        (char *)platform_cell_cleared(room, 1ULL, platform_place_g_program_owner, PLATFORM_TIER_TEMPORARY);
-    if (line == EMBED_NULL)
+    PairsText text_pairs;
+    if (!pairs_begun(&text_pairs, pairs, size))
     {
         return 1;
     }
-    unsigned long long at = 0ULL;
-    // the room of a line is below the size of the text, which an embed_word counts
-    while (line_read(pairs, size, &at, line, (embed_word)room))
+    unsigned long long low = 0ULL;
+    unsigned long long high = 0ULL;
+    while (pairs_next(&text_pairs, &low, &high))
     {
-        const char *end = EMBED_NULL;
-        const unsigned long long low =
-            EMBED_CALL(cellul.to_ulong_in, TransfiguroCfg, .src = line, .end = &end, .base = 16);
-        if (end == line)
-        {
-            continue;
-        }
-        const unsigned long long high =
-            EMBED_CALL(cellul.to_ulong_in, TransfiguroCfg, .src = end, .end = EMBED_NULL, .base = 16);
         if (every)
         {
             // each class whose opcode reads the encoding, in the order of the text
@@ -195,7 +223,7 @@ static int judged_printed(const TablesSet *set, const unsigned char *pairs, unsi
         tables_encoding_judged(set, low, high, rules, &judgment);
         judgment_put(low, high, &judgment, rules);
     }
-    platform_cell_released(line, platform_place_g_program_owner);
+    platform_cell_released(text_pairs.line, platform_place_g_program_owner);
     return 0;
 }
 
@@ -204,26 +232,15 @@ static int judged_printed(const TablesSet *set, const unsigned char *pairs, unsi
 // 0, or 1 where there was no memory
 static int encodings_printed(const TablesSet *set, const unsigned char *pairs, unsigned long long size)
 {
-    const unsigned long long room = line_longest(pairs, size) + 1ULL;
-    char *const line =
-        (char *)platform_cell_cleared(room, 1ULL, platform_place_g_program_owner, PLATFORM_TIER_TEMPORARY);
-    if (line == EMBED_NULL)
+    PairsText text_pairs;
+    if (!pairs_begun(&text_pairs, pairs, size))
     {
         return 1;
     }
-    unsigned long long at = 0ULL;
-    // the room of a line is below the size of the text, which an embed_word counts
-    while (line_read(pairs, size, &at, line, (embed_word)room))
+    unsigned long long low = 0ULL;
+    unsigned long long high = 0ULL;
+    while (pairs_next(&text_pairs, &low, &high))
     {
-        const char *end = EMBED_NULL;
-        const unsigned long long low =
-            EMBED_CALL(cellul.to_ulong_in, TransfiguroCfg, .src = line, .end = &end, .base = 16);
-        if (end == line)
-        {
-            continue;
-        }
-        const unsigned long long high =
-            EMBED_CALL(cellul.to_ulong_in, TransfiguroCfg, .src = end, .end = EMBED_NULL, .base = 16);
         char text[512];
         const TablesPrinted printed = tables_encoding_printed(set, low, high, text, EMBED_SIZEOF(text));
         VerbaLinea *const output_line = platform_line_out();
@@ -238,7 +255,7 @@ static int encodings_printed(const TablesSet *set, const unsigned char *pairs, u
         mmgr_line_ch(output_line, '\n');
         platform_line_out_ended();
     }
-    platform_cell_released(line, platform_place_g_program_owner);
+    platform_cell_released(text_pairs.line, platform_place_g_program_owner);
     return 0;
 }
 

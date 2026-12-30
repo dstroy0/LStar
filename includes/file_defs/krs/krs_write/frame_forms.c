@@ -12,25 +12,8 @@
 #include "fixed.h"
 #include "krs_write_internal.h"
 #include "text/parsers/line_read.h"
+#include "text/text_order.h"
 #include "verba_scribo/verba_scribo.h"
-
-// the order of the texts `left` and `right`, each read to its terminator or to `cap`: below 0 where `left`
-// comes first, 0 where they are the same, above 0 where `right` does
-static inline int frame_forms_text_order(const char *left, const char *right, embed_word cap)
-{
-    const embed_word left_length = EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = left, .cap = cap);
-    const embed_word right_length = EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = right, .cap = cap);
-    const embed_word shorter = (left_length < right_length) ? left_length : right_length;
-    const embed_word reach = (shorter < cap) ? (shorter + 1u) : cap;
-    const embed_word differs =
-        EMBED_CALL(cellul.diff, CatenaFinitaCfg, .src = left, .cap = reach, .other = right, .ci = EMBED_FALSE);
-    if (differs >= reach)
-    {
-        return 0;
-    }
-    // a byte of a text read as unsigned, and its order as a signed count
-    return (int)(unsigned char)left[differs] - (int)(unsigned char)right[differs];
-}
 
 // 1 where `relation` starts with the frame's name or the wide relations' name, as khw_write writes them
 int krs_frame_relation(const char *relation)
@@ -85,22 +68,7 @@ typedef struct
 // The table's path if the caller passes none: frame_forms.tsv in this source's folder in the tree of the build.
 static void frame_table_beside(char *path, embed_word room)
 {
-    const char *const file = __FILE__;
-    const char *const forward =
-        EMBED_CALL(cellul.chr_last, CatenaFinitaCfg, .src = file, .cap = PLATFORM_TEXT_TO_TERMINATOR, .byte = '/');
-    const char *const back =
-        EMBED_CALL(cellul.chr_last, CatenaFinitaCfg, .src = file, .cap = PLATFORM_TEXT_TO_TERMINATOR, .byte = '\\');
-    const char *const slash = (back == EMBED_NULL)                            ? forward
-                              : ((forward == EMBED_NULL) || (back > forward)) ? back
-                                                                              : forward;
-    // The folder is __FILE__ up to and with its last slash. A file name with no folder is in this folder.
-    const int folder = (slash != EMBED_NULL) ? (int)((slash - file) + 1) : 0;
-    {
-        VerbaLinea buffer_line = mmgr_line_over(path, room);
-        mmgr_line_put_max(&buffer_line, file, (embed_word)(folder));
-        mmgr_line_put(&buffer_line, "frame_forms.tsv");
-        (void)mmgr_line_finish(&buffer_line);
-    }
+    text_beside_source(__FILE__, "frame_forms.tsv", path, room);
 }
 
 unsigned int krs_frame_read(const char *path)
@@ -417,17 +385,11 @@ static unsigned int frame_given_read(const char *krs_path, KrsFrameGiven *given)
     char line[KRS_FRAME_LINE];
     while (line_read(file_bytes, file_size, &file_at, line, EMBED_SIZEOF(line)) && (count < KRS_FRAME_GIVEN_MAX))
     {
-        char type[KRS_NAME];
         char name[KRS_NAME];
-        const char *at = line;
-        if (!line_word(&at, type, EMBED_SIZEOF(type)) || !line_word(&at, name, EMBED_SIZEOF(name)) ||
-            (!EMBED_CALL(cellul.eq, CatenaFinitaCfg, .src = type, .cap = PLATFORM_TEXT_TO_TERMINATOR, .other = "form",
-                         .ci = EMBED_FALSE)))
+        if (!krs_given_line("form", line, name, EMBED_SIZEOF(name)))
         {
             continue;
         }
-        line[EMBED_CALL(cellul.span_not, CatenaFinitaCfg, .src = line, .cap = PLATFORM_TEXT_TO_TERMINATOR,
-                        .other = "\r\n")] = '\0';
         {
             VerbaLinea buffer_line = mmgr_line_over(given[count].name, EMBED_SIZEOF(given[count].name));
             mmgr_line_put(&buffer_line, name);
@@ -464,7 +426,7 @@ static int frame_same_line(const char *before, const char *line)
     const embed_word length =
         EMBED_CALL(cellul.span_not, CatenaFinitaCfg, .src = line, .cap = PLATFORM_TEXT_TO_TERMINATOR, .other = "\n");
     return (EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = before, .cap = PLATFORM_TEXT_TO_TERMINATOR) == length) &&
-           (frame_forms_text_order(before, line, (embed_word)(length)) == 0);
+           (text_capped_order(before, line, (embed_word)(length)) == 0);
 }
 
 // Write `row` into `line` from the first of the `count` forms in `form` it fits. Return 1, or 0 if it names none.

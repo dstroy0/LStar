@@ -21,24 +21,7 @@
 #include "yosys_script.h"
 
 #include "embed_types.h"
-
-// the order of the texts `left` and `right`, each read to its terminator or to `cap`: below 0 where `left`
-// comes first, 0 where they are the same, above 0 where `right` does
-static inline int vhdl_construction_set_text_order(const char *left, const char *right, embed_word cap)
-{
-    const embed_word left_length = EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = left, .cap = cap);
-    const embed_word right_length = EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = right, .cap = cap);
-    const embed_word shorter = (left_length < right_length) ? left_length : right_length;
-    const embed_word reach = (shorter < cap) ? (shorter + 1u) : cap;
-    const embed_word differs =
-        EMBED_CALL(cellul.diff, CatenaFinitaCfg, .src = left, .cap = reach, .other = right, .ci = EMBED_FALSE);
-    if (differs >= reach)
-    {
-        return 0;
-    }
-    // a byte of a text read as unsigned, and its order as a signed count
-    return (int)(unsigned char)left[differs] - (int)(unsigned char)right[differs];
-}
+#include "text/text_order.h"
 
 // the most parameters of a form, and the bytes of a form's or a parameter's name, the terminator among them
 #define CONSTRUCTION_PARAMETERS 32u
@@ -176,14 +159,14 @@ static ConstructionType construction_type(const char *parameter)
     const char *const named = (parameter[0] == '_') ? (parameter + 1) : parameter;
     for (const char *const name : predicates)
     {
-        if (vhdl_construction_set_text_order(named, name, PLATFORM_TEXT_TO_TERMINATOR) == 0)
+        if (text_capped_order(named, name, PLATFORM_TEXT_TO_TERMINATOR) == 0)
         {
             return CONSTRUCTION_BOOLEAN;
         }
     }
     for (const char *const name : integers)
     {
-        if (vhdl_construction_set_text_order(named, name, PLATFORM_TEXT_TO_TERMINATOR) == 0)
+        if (text_capped_order(named, name, PLATFORM_TEXT_TO_TERMINATOR) == 0)
         {
             return CONSTRUCTION_INTEGER;
         }

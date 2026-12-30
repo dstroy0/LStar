@@ -46,9 +46,10 @@ extern "C"
 }
 
 #include "platform/platform.h"
-#include "transpiler/scaffolding/c_target.h"
+#include "text/text_order.h"
 #include "transpiler/rmc/machine_ir_types.h"
 #include "transpiler/rmc/target.h"
+#include "transpiler/scaffolding/c_target.h"
 
 // ENGINE_IMAGE_BASE reads the ELF header that the linker marks with __ehdr_start (engine_config_platform.h). This tool
 // links as a PE, where there is none. Nothing here requests the image base: this file names it only so that the link
@@ -278,35 +279,12 @@ static int forms_identifier(char character)
            (character == '_');
 }
 
-// The end of the last run of bytes outside `set` in the `length` bytes at `text`, or 0 where every byte is in `set`.
-// The walk jumps from run to run
-static embed_word forms_end_outside(const char *text, embed_word length, const char *set)
-{
-    embed_word end = 0u;
-    embed_word at = 0u;
-    while (at < length)
-    {
-        const embed_word run =
-            EMBED_CALL(cellul.span_not, CatenaFinitaCfg, .src = &text[at], .cap = length - at, .other = set);
-        at += run;
-        end = (run != 0u) ? at : end;
-        const embed_word inside =
-            EMBED_CALL(cellul.span, CatenaFinitaCfg, .src = &text[at], .cap = length - at, .other = set);
-        at += inside;
-        if ((run == 0u) && (inside == 0u))
-        {
-            break;
-        }
-    }
-    return end;
-}
-
 // the `length` bytes at `text` with the bytes of `set` at either end cut, as a piece: its first byte into `first`, and
 // its bytes the answer
 static embed_word forms_trimmed(const char *text, embed_word length, const char *set, embed_word *first)
 {
     *first = EMBED_CALL(cellul.span, CatenaFinitaCfg, .src = text, .cap = length, .other = set);
-    return forms_end_outside(&text[*first], length - *first, set);
+    return text_end_outside(&text[*first], length - *first, set);
 }
 
 // the `length` bytes at `text` with the spaces and tabs at either end cut, put into `trimmed`
@@ -2830,7 +2808,7 @@ static const void *questions_read(const char *path, unsigned int *count)
     for (embed_word at = 0u; at < size;)
     {
         const embed_word end = forms_chr_n(file, size, '\n', at);
-        const embed_word length = forms_end_outside(&file[at], end - at, "\r\n");
+        const embed_word length = text_end_outside(&file[at], end - at, "\r\n");
         *count += question_read(&file[at], length, &built[*count]) ? 1u : 0u;
         at = end + 1u;
     }
@@ -3039,7 +3017,7 @@ static Blocks ptx_blocks(const char *path)
         embed_word first = 0u;
         embed_word length = forms_trimmed(&file[at], end - at, " \t", &first);
         const char *line = &file[at + first];
-        length = forms_end_outside(line, length, "\r\n");
+        length = text_end_outside(line, length, "\r\n");
         embed_word again = 0u;
         length = forms_trimmed(line, length, " \t", &again);
         line = &line[again];
@@ -4483,7 +4461,7 @@ static void text_flat(const char *text, PlatformText *flat)
     }
     embed_word flat_size = 0u;
     const char *const bytes = forms_text_bytes(flat, &flat_size);
-    platform_text_cut(flat, forms_end_outside(bytes, flat_size, "| "));
+    platform_text_cut(flat, text_end_outside(bytes, flat_size, "| "));
 }
 
 // `text` with every `|` written `\|`, onto `line`. The walk jumps from one `|` to the next

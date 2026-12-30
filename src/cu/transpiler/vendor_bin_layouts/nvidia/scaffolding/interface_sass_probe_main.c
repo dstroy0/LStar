@@ -17,6 +17,7 @@
 
 #include "cellularum_laboro/cellularum_laboro.h"
 #include "memoria_operor/memoria_operor.h"
+#include "text/text_order.h"
 
 // the longest category and example that the reading of a bit gets
 #define SASS_CATEGORY 32u
@@ -331,24 +332,6 @@ int program_main(int count, char **arguments)
 // The forms: the listing, the operations taken and counted, a form printed, a bit
 // read, and the fields
 
-// the order of the texts `left` and `right`, each read to its terminator or to `cap`: below 0 where `left`
-// comes first, 0 where they are the same, above 0 where `right` does
-static inline int forms_text_order(const char *left, const char *right, embed_word cap)
-{
-    const embed_word left_length = EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = left, .cap = cap);
-    const embed_word right_length = EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = right, .cap = cap);
-    const embed_word shorter = (left_length < right_length) ? left_length : right_length;
-    const embed_word reach = (shorter < cap) ? (shorter + 1u) : cap;
-    const embed_word differs =
-        EMBED_CALL(cellul.diff, CatenaFinitaCfg, .src = left, .cap = reach, .other = right, .ci = EMBED_FALSE);
-    if (differs >= reach)
-    {
-        return 0;
-    }
-    // a byte of a text read as unsigned, and its order as a signed count
-    return (int)(unsigned char)left[differs] - (int)(unsigned char)right[differs];
-}
-
 static char s_sass_texts[SASS_ENCODINGS][SASS_TEXT];
 
 // `name`.cubin in the folder, listed with its encodings into `listing`, with the listing written to `name`.sass. Then
@@ -571,7 +554,7 @@ static void sass_bit_read(const SassParts *base, const char *base_text, const ch
                                            .cap = PLATFORM_TEXT_TO_TERMINATOR, .other = ".");
         const int same_stem = (EMBED_CALL(cellul.span_not, CatenaFinitaCfg, .src = parts.operation,
                                           .cap = PLATFORM_TEXT_TO_TERMINATOR, .other = ".") == stem) &&
-                              (forms_text_order(parts.operation, base->operation, (embed_word)(stem)) == 0);
+                              (text_capped_order(parts.operation, base->operation, (embed_word)(stem)) == 0);
         {
             VerbaLinea buffer_line = mmgr_line_over(category, SASS_CATEGORY);
             mmgr_line_put(&buffer_line, same_stem ? "modifier" : "operation");

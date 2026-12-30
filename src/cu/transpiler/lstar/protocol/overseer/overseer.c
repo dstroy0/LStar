@@ -155,6 +155,29 @@ static void overseer_text_added(OverseerRuling *ruling, const char *text)
             .out = ruling->text + length, .cap = EMBED_SIZEOF(ruling->text) - length, .at = 0u, .text = text})});
 }
 
+// What the overseer ruled of the question `question`, accounted for in the run under `identity` and put as a row of the
+// table of conferences. The row holds the `ruling`, its accounts received, the lesson where the overseer taught one,
+// and its words
+static void overseer_ruled(const QryShared *run, const char *identity, unsigned long long question,
+                           const OverseerRuling *ruling)
+{
+    overseer_account(run, identity, "overseer", ruling->text);
+    unsigned long long ruled[2u + 8] = {
+        0ULL,
+        0ULL,
+        question,
+        ruling->agreed ? 1ULL : 0ULL,
+        ruling->cause,
+        ruling->side,
+        ruling->guidance,
+        ruling->accounts,
+        ruling->taught ? 1ULL : 0ULL,
+        table_text(ruling->text,
+                   EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = ruling->text, .cap = PLATFORM_TEXT_TO_TERMINATOR))};
+    who_words(WHO_HERE, ruled);
+    qry_member_append(OVERSEER_CONFERENCES_TABLE, ruled, EMBED_SIZEOF(ruled), QRY_ORDINARY);
+}
+
 static unsigned char s_call[OVERSEER_CONFERENCE_BYTES];
 
 int overseer_convened(const QryShared *run, const char *identity, int other_way_put, OverseerRuling *ruling)
@@ -337,23 +360,7 @@ int overseer_convened(const QryShared *run, const char *identity, int other_way_
             overseer_text_added(ruling, tally->carrier);
         }
     }
-    overseer_account(run, identity, "overseer", ruling->text);
-    // the conference as a row of the table of conferences of the run. The row holds the `ruling`, its accounts
-    // received, the lesson where the overseer taught one, and its words
-    unsigned long long ruled[2u + 8] = {
-        0ULL,
-        0ULL,
-        question,
-        ruling->agreed ? 1ULL : 0ULL,
-        ruling->cause,
-        ruling->side,
-        ruling->guidance,
-        ruling->accounts,
-        ruling->taught ? 1ULL : 0ULL,
-        table_text(ruling->text,
-                   EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = ruling->text, .cap = PLATFORM_TEXT_TO_TERMINATOR))};
-    who_words(WHO_HERE, ruled);
-    qry_member_append(OVERSEER_CONFERENCES_TABLE, ruled, EMBED_SIZEOF(ruled), QRY_ORDINARY);
+    overseer_ruled(run, identity, question, ruling);
     return 1;
 }
 
@@ -435,21 +442,7 @@ static int overseer_admitted(const QryShared *run, const char *identity, const c
         overseer_text_added(ruling, (tally->admits == 0u) ? "; passes off: no party admits it"
                                                           : "; passes off: a party blocks it");
     }
-    overseer_account(run, identity, "overseer", ruling->text);
-    unsigned long long ruled[2u + 8] = {
-        0ULL,
-        0ULL,
-        question,
-        ruling->agreed ? 1ULL : 0ULL,
-        ruling->cause,
-        ruling->side,
-        ruling->guidance,
-        ruling->accounts,
-        ruling->taught ? 1ULL : 0ULL,
-        table_text(ruling->text,
-                   EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = ruling->text, .cap = PLATFORM_TEXT_TO_TERMINATOR))};
-    who_words(WHO_HERE, ruled);
-    qry_member_append(OVERSEER_CONFERENCES_TABLE, ruled, EMBED_SIZEOF(ruled), QRY_ORDINARY);
+    overseer_ruled(run, identity, question, ruling);
     return admitted;
 }
 

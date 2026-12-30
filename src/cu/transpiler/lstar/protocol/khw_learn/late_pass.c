@@ -187,21 +187,9 @@ static int khw_late_composed(const KhwPassCfg *args, const char *ruleset, embed_
 
 unsigned int khw_late_queried(const KhwPassCfg *args)
 {
-    const unsigned char *ruleset = EMBED_NULL;
-    unsigned long long ruleset_size = 0ULL;
-    const unsigned char *schema = EMBED_NULL;
-    unsigned long long schema_size = 0ULL;
-    if (!qry_member_file_blob(args->krs_path, &ruleset, &ruleset_size) ||
-        !qry_member_file_blob(args->schema_path, &schema, &schema_size))
+    KhwRules rules = {0};
+    if (!khw_rules_read(args, "late", &rules))
     {
-        VerbaLinea *const output_line = platform_line_out();
-        mmgr_line_put(output_line, "  late: ");
-        mmgr_line_put(output_line, args->krs_path);
-        mmgr_line_put(output_line, " or ");
-        mmgr_line_put(output_line, args->schema_path);
-        mmgr_line_put(output_line, " did not read, and nothing is asked");
-        mmgr_line_ch(output_line, '\n');
-        platform_line_out_ended();
         return 0u;
     }
     khw_plan_passed("late", (unsigned long long)KHW_LATE_LOADS);
@@ -211,8 +199,9 @@ unsigned int khw_late_queried(const KhwPassCfg *args)
         char operation[SASS_MACHINE_TOKEN];
         unsigned int late = 0u;
         unsigned int reads = 0u;
-        if (!khw_late_composed(args, (const char *)ruleset, (embed_word)ruleset_size, (const char *)schema,
-                               (embed_word)schema_size, load, operation, EMBED_SIZEOF(operation)))
+        if (!khw_late_composed(args, (const char *)rules.ruleset, (embed_word)rules.ruleset_size,
+                               (const char *)rules.schema, (embed_word)rules.schema_size, load, operation,
+                               EMBED_SIZEOF(operation)))
         {
             continue;
         }

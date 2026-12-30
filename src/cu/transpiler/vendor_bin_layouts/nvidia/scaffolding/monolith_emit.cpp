@@ -33,9 +33,10 @@ extern "C"
 
 #include "file_defs/qry/writer/qry_member.h"
 #include "platform/platform.h"
-#include "transpiler/rmc/word_web.h"
 #include "sass_target.h"
 #include "target.h"
+#include "text/text_order.h"
+#include "transpiler/rmc/word_web.h"
 
 // ENGINE_IMAGE_BASE reads the ELF header that the linker marks with __ehdr_start (engine_config_platform.h). The link
 // makes this program a PE, which has no such header. Nothing here asks for the image base, and the name only lets the
@@ -154,29 +155,6 @@ static int emit_same(const char *left, const char *right)
 // the whitespace that emit_plain runs together
 static const char s_emit_white[] = " \t\n\r";
 
-// The end of the last run of bytes outside `set` in the `length` bytes at `text`, or 0 where every byte is in `set`.
-// The walk jumps from run to run
-static embed_word emit_end_outside(const char *text, embed_word length, const char *set)
-{
-    embed_word end = 0u;
-    embed_word at = 0u;
-    while (at < length)
-    {
-        const embed_word run =
-            EMBED_CALL(cellul.span_not, CatenaFinitaCfg, .src = &text[at], .cap = length - at, .other = set);
-        at += run;
-        end = (run != 0u) ? at : end;
-        const embed_word inside =
-            EMBED_CALL(cellul.span, CatenaFinitaCfg, .src = &text[at], .cap = length - at, .other = set);
-        at += inside;
-        if ((run == 0u) && (inside == 0u))
-        {
-            break;
-        }
-    }
-    return end;
-}
-
 // The `length` bytes of `text` into `plain` with their whitespace run together, and their closing semicolon and the
 // spaces around it gone. The text ends at a byte 0, and the walk jumps from run to run
 static void emit_plain(const char *text, embed_word length, char *plain, embed_word room)
@@ -200,7 +178,7 @@ static void emit_plain(const char *text, embed_word length, char *plain, embed_w
         at += run;
     }
     const embed_word end = mmgr_line_finish(&line);
-    plain[emit_end_outside(plain, end, "; ")] = '\0';
+    plain[text_end_outside(plain, end, "; ")] = '\0';
 }
 
 // the place of `needle` in the `length` bytes of `text` from `from`, or `length` where it is not there
@@ -759,7 +737,7 @@ static void emit_unread_forms_read(const char *path, const SassMachine *machine)
             // the cell between the bars, the spaces at either end cut
             const embed_word first =
                 from + EMBED_CALL(cellul.span, CatenaFinitaCfg, .src = &line[from], .cap = bar - from, .other = " ");
-            const embed_word last = first + emit_end_outside(&line[first], bar - first, " ");
+            const embed_word last = first + text_end_outside(&line[first], bar - first, " ");
             if (cells.count < 8u)
             {
                 cells.cell[cells.count] = &line[first];
@@ -1600,7 +1578,8 @@ static void emit_block(const void *lines, unsigned long long line_count, unsigne
         EmitLine line{};
         (void)platform_movable_read(lines, at * EMBED_SIZEOF(EmitLine), &line, EMBED_SIZEOF(line));
         const unsigned int tag = emit_tag(&line);
-        inside = (tag == block) ? 1 : ((tag != 0u) ? 0 : inside);
+        // tag 0 is a line with no tag, and it stays in the block or out of it
+        inside = (tag == 0u) ? inside : ((tag == block) ? 1 : 0);
         if ((inside != 0) && (tag == 0u) && (count < EMIT_PASSAGE_MAX))
         {
             s_passage[count] = line;

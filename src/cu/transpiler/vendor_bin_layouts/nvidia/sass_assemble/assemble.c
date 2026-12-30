@@ -2,28 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Commercial OR LicenseRef-Educational
 // assemble.c: the assembly. It holds one instruction assembled from its text, a line taken, and a label and an
 // instruction distinguished. Also a label's address, and the lines of a listing assembled.
-#include "platform/platform.h"
 #include "cellularum_laboro/cellularum_laboro.h"
 #include "memoria_operor/memoria_operor.h"
+#include "platform/platform.h"
 #include "sass_assemble_internal.h"
-
-// the order of the texts `left` and `right`, each read to its terminator or to `cap`: below 0 where `left`
-// comes first, 0 where they are the same, above 0 where `right` does
-static inline int assemble_text_order(const char *left, const char *right, embed_word cap)
-{
-    const embed_word left_length = EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = left, .cap = cap);
-    const embed_word right_length = EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = right, .cap = cap);
-    const embed_word shorter = (left_length < right_length) ? left_length : right_length;
-    const embed_word reach = (shorter < cap) ? (shorter + 1u) : cap;
-    const embed_word differs =
-        EMBED_CALL(cellul.diff, CatenaFinitaCfg, .src = left, .cap = reach, .other = right, .ci = EMBED_FALSE);
-    if (differs >= reach)
-    {
-        return 0;
-    }
-    // a byte of a text read as unsigned, and its order as a signed count
-    return (int)(unsigned char)left[differs] - (int)(unsigned char)right[differs];
-}
+#include "text/text_order.h"
 
 typedef struct
 {
@@ -352,7 +335,7 @@ static unsigned long long sass_label_address(const SassLabels *labels, const cha
     {
         if ((EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = labels->name[at], .cap = PLATFORM_TEXT_TO_TERMINATOR) ==
              length) &&
-            (assemble_text_order(labels->name[at], open + 1, (embed_word)(length)) == 0))
+            (text_capped_order(labels->name[at], open + 1, (embed_word)(length)) == 0))
         {
             found = labels->address[at];
             *known = 1;

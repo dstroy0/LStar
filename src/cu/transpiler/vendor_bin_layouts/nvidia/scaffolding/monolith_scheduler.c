@@ -34,6 +34,7 @@
 #include "embed_types.h"
 #include "endian/endian.h"
 #include "memoria_operor/memoria_operor.h"
+#include "text/text_order.h"
 
 // the max bytes that a cubin takes, the max instructions that a section holds, and the max operations tracked apart.
 // Then the max registers that an instruction reads, and the farthest that the scheduler looks for a reader past the
@@ -168,24 +169,6 @@ int program_main(int count, char **words)
 // The instructions: a word and a field, an operation, predicates alone, and control. Also what an
 // instruction reads and whether a register, and an instruction read whole.
 
-// the order of the texts `left` and `right`, each read to its terminator or to `cap`: below 0 where `left`
-// comes first, 0 where they are the same, above 0 where `right` does
-static inline int instructions_text_order(const char *left, const char *right, embed_word cap)
-{
-    const embed_word left_length = EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = left, .cap = cap);
-    const embed_word right_length = EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = right, .cap = cap);
-    const embed_word shorter = (left_length < right_length) ? left_length : right_length;
-    const embed_word reach = (shorter < cap) ? (shorter + 1u) : cap;
-    const embed_word differs =
-        EMBED_CALL(cellul.diff, CatenaFinitaCfg, .src = left, .cap = reach, .other = right, .ci = EMBED_FALSE);
-    if (differs >= reach)
-    {
-        return 0;
-    }
-    // a byte of a text read as unsigned, and its order as a signed count
-    return (int)(unsigned char)left[differs] - (int)(unsigned char)right[differs];
-}
-
 // the field of the scheduler that starts at `first`, `bits` wide, of the high word `high`
 static unsigned int scheduler_field(unsigned long long high, unsigned int first, unsigned int bits)
 {
@@ -228,9 +211,9 @@ static int scheduler_predicates_only(const char *operation)
     static const char *const setters[] = {"ISETP", "FSETP", "DSETP", "HSETP2", "PSETP", "PLOP3", "UISETP", "UPLOP3"};
     for (unsigned int at = 0u; at < (EMBED_SIZEOF(setters) / EMBED_SIZEOF(setters[0])); at += 1u)
     {
-        if (instructions_text_order(operation, setters[at],
-                                    (embed_word)(EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = setters[at],
-                                                            .cap = PLATFORM_TEXT_TO_TERMINATOR))) == 0)
+        if (text_capped_order(operation, setters[at],
+                              (embed_word)(EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = setters[at],
+                                                      .cap = PLATFORM_TEXT_TO_TERMINATOR))) == 0)
         {
             return 1;
         }
@@ -246,9 +229,9 @@ static int scheduler_control(const char *operation)
                                          "BSYNC", "BREAK", "WARPSYNC", "BAR", "KILL", "BPT", "YIELD", "NANOSLEEP"};
     for (unsigned int at = 0u; at < (EMBED_SIZEOF(leaves) / EMBED_SIZEOF(leaves[0])); at += 1u)
     {
-        if (instructions_text_order(operation, leaves[at],
-                                    (embed_word)(EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = leaves[at],
-                                                            .cap = PLATFORM_TEXT_TO_TERMINATOR))) == 0)
+        if (text_capped_order(operation, leaves[at],
+                              (embed_word)(EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = leaves[at],
+                                                      .cap = PLATFORM_TEXT_TO_TERMINATOR))) == 0)
         {
             return 1;
         }
@@ -388,24 +371,6 @@ static void scheduler_instruction(const unsigned char *bytes, unsigned long long
 // The schedule. That is the wait of an instruction, the same operation, what is behind later or earlier,
 // an instruction followed, and the container read. Then the stalls, the operations by count, and the record written
 
-// the order of the texts `left` and `right`, each read to its terminator or to `cap`: below 0 where `left`
-// comes first, 0 where they are the same, above 0 where `right` does
-static inline int schedule_text_order(const char *left, const char *right, embed_word cap)
-{
-    const embed_word left_length = EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = left, .cap = cap);
-    const embed_word right_length = EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = right, .cap = cap);
-    const embed_word shorter = (left_length < right_length) ? left_length : right_length;
-    const embed_word reach = (shorter < cap) ? (shorter + 1u) : cap;
-    const embed_word differs =
-        EMBED_CALL(cellul.diff, CatenaFinitaCfg, .src = left, .cap = reach, .other = right, .ci = EMBED_FALSE);
-    if (differs >= reach)
-    {
-        return 0;
-    }
-    // a byte of a text read as unsigned, and its order as a signed count
-    return (int)(unsigned char)left[differs] - (int)(unsigned char)right[differs];
-}
-
 // 1 where an instruction of the section from `first` to `last` waits on barrier `barrier`
 static int scheduler_waited(unsigned int barrier, unsigned int first, unsigned int last)
 {
@@ -428,7 +393,7 @@ static int scheduler_same_operation(unsigned int one, unsigned int two)
         EMBED_CALL(cellul.span_not, CatenaFinitaCfg, .src = left, .cap = PLATFORM_TEXT_TO_TERMINATOR, .other = ".");
     return (length == EMBED_CALL(cellul.span_not, CatenaFinitaCfg, .src = right, .cap = PLATFORM_TEXT_TO_TERMINATOR,
                                  .other = ".")) &&
-           (schedule_text_order(left, right, (embed_word)(length)) == 0);
+           (text_capped_order(left, right, (embed_word)(length)) == 0);
 }
 
 // 1 where an instruction after `writer` and before `reader`, of the operation of the writer, sets a write barrier. An
@@ -624,7 +589,7 @@ static int scheduler_by_count(const void *left, const void *right)
     return (one->count < two->count)
                ? 1
                : ((one->count > two->count) ? -1
-                                            : schedule_text_order(one->name, two->name, PLATFORM_TEXT_TO_TERMINATOR));
+                                            : text_capped_order(one->name, two->name, PLATFORM_TEXT_TO_TERMINATOR));
 }
 
 // the record: every operation by how often NVIDIA wrote it, and the readings gathered from them

@@ -222,8 +222,11 @@ extern "C"
     int tables_known_answer_encoded(const TablesSet *set, unsigned int place, unsigned int variant,
                                     unsigned long long *low, unsigned long long *high);
 
+    // the list that the FORMAT of `class_` names for the operand `operand`, `Register:Rd` or `/FMT("S32"):fmt`, or
+    // EMBED_NULL
+    const char *tables_operand_list(const TablesClass *class_, const char *operand);
+
 #ifdef __cplusplus
 }
 #endif
-
 #endif

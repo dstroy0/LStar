@@ -89,10 +89,6 @@ int khw_forms_frame_runs(const unsigned char *bytes, unsigned long long size, un
                          const char *relation, unsigned long long *low, unsigned long long *high, unsigned int *first,
                          unsigned int *last, unsigned int *place, unsigned int *type, unsigned int *count);
 
-// the order of the texts `left` and `right`, each read to its terminator or to `cap`: below 0 where `left`
-// comes first, 0 where they are the same, above 0 where `right` does
-int khw_written_text_order(const char *left, const char *right, embed_word cap);
-
 // The forms read from the latest blob of `name` in the run into `forms`, room for KHW_FORMS. It is one of two:
 //   - the working set that the passes of the split keep. Each line is a form, with its phase and the read order of its
 //     words ahead of the relation.

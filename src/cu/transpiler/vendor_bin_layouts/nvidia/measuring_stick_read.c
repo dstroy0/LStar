@@ -24,6 +24,7 @@
 #include "cellularum_laboro/cellularum_laboro.h"
 #include "embed_types.h"
 #include "memoria_operor/memoria_operor.h"
+#include "text/text_order.h"
 #include "verba_scribo/verba_linea.h"
 
 // the characters Python's split takes as space
@@ -108,7 +109,7 @@ static void stick_sorted(void *elements, unsigned int count, embed_word size,
 static StickText stick_text_read(const char *path);
 static embed_word stick_line(const StickText *text, embed_word at, StickPiece *line);
 static embed_word stick_spaced(const char *text, embed_word length);
-static embed_word stick_end_outside(const char *text, embed_word length, const char *set);
+static embed_word text_end_outside(const char *text, embed_word length, const char *set);
 static embed_word stick_guard(const char *text, embed_word length);
 static embed_word stick_form_guard(const char *text, embed_word length);
 static int stick_operation_of(StickPiece line, StickPiece *word);
@@ -120,7 +121,7 @@ static void stick_names_made(void);
 static void stick_nvcc_read(const char *path);
 static void stick_engine_read(const char *table, const char *directory);
 static void stick_ruleset_operations(const char *path);
-static const StickEngine *stick_engine_of(const char *name);
+static unsigned int stick_engine_place(const char *name);
 static int stick_kernel_order(const void *left, const void *right);
 static void stick_escaped(VerbaLinea *line, const char *text);
 static void stick_counted(const StickOperations *operations, unsigned int *count);
@@ -275,10 +276,10 @@ static unsigned int *counts_taken(void)
 }
 
 // 1 where the kernel's line of the engine's run answers
-static int engine_answers(const StickEngine *entry)
+static int engine_answers(unsigned int place)
 {
-    return (entry != EMBED_NULL) &&
-           EMBED_CALL(cellul.eq, CatenaFinitaCfg, .src = entry->answer, .cap = PLATFORM_TEXT_TO_TERMINATOR,
+    return (place < s_engines) &&
+           EMBED_CALL(cellul.eq, CatenaFinitaCfg, .src = s_engine[place].answer, .cap = PLATFORM_TEXT_TO_TERMINATOR,
                       .other = "answered", .ci = EMBED_FALSE);
 }
 
@@ -323,11 +324,12 @@ static void record_engine(const StickKernel *stick, unsigned int sticks, unsigne
     unsigned int text = 0u;
     for (unsigned int at = 0u; at < sticks; at += 1u)
     {
-        const StickEngine *const entry = stick_engine_of(stick[at].name);
-        if (!engine_answers(entry))
+        const unsigned int place = stick_engine_place(stick[at].name);
+        if (!engine_answers(place))
         {
             continue;
         }
+        const StickEngine *const entry = &s_engine[place];
         answered += 1u;
         read_back += entry->operations.count;
         agree += entry->agree;
@@ -362,11 +364,12 @@ static void record_engine(const StickKernel *stick, unsigned int sticks, unsigne
     const embed_word prefix = EMBED_SIZEOF(s_prefix) - 1u;
     for (unsigned int at = 0u; at < sticks; at += 1u)
     {
-        const StickEngine *const entry = stick_engine_of(stick[at].name);
-        if (!engine_answers(entry))
+        const unsigned int place = stick_engine_place(stick[at].name);
+        if (!engine_answers(place))
         {
             continue;
         }
+        const StickEngine *const entry = &s_engine[place];
         stick_counted(&entry->operations, count);
         stick_counted(&stick[at].operations, other);
         mmgr_line_put(line, "| ");
@@ -393,11 +396,12 @@ static void record_engine(const StickKernel *stick, unsigned int sticks, unsigne
     unsigned int noted = 0u;
     for (unsigned int at = 0u; at < sticks; at += 1u)
     {
-        const StickEngine *const entry = stick_engine_of(stick[at].name);
-        if ((entry == EMBED_NULL) || engine_answers(entry))
+        const unsigned int place = stick_engine_place(stick[at].name);
+        if ((place == s_engines) || engine_answers(place))
         {
             continue;
         }
+        const StickEngine *const entry = &s_engine[place];
         notes[noted].note = entry->note;
         notes[noted].kernels = 1u;
         notes[noted].first = at;
@@ -771,29 +775,6 @@ static embed_word stick_spaced(const char *text, embed_word length)
     return EMBED_CALL(cellul.span, CatenaFinitaCfg, .src = text, .cap = length, .other = s_space);
 }
 
-// The end of the last run of bytes outside `set` in the `length` bytes at `text`, or 0 where every byte is in `set`.
-// The walk jumps from run to run, and the end leaves out the bytes of `set` after that run
-static embed_word stick_end_outside(const char *text, embed_word length, const char *set)
-{
-    embed_word end = 0u;
-    embed_word at = 0u;
-    while (at < length)
-    {
-        const embed_word run =
-            EMBED_CALL(cellul.span_not, CatenaFinitaCfg, .src = &text[at], .cap = length - at, .other = set);
-        at += run;
-        end = (run != 0u) ? at : end;
-        const embed_word inside =
-            EMBED_CALL(cellul.span, CatenaFinitaCfg, .src = &text[at], .cap = length - at, .other = set);
-        at += inside;
-        if ((run == 0u) && (inside == 0u))
-        {
-            break;
-        }
-    }
-    return end;
-}
-
 // the bytes of a guard at the start of the `length` bytes at `text`, `@!?U?P[T0-9]+` and the space after it, or 0
 // where none is there
 static embed_word stick_guard(const char *text, embed_word length)
@@ -870,7 +851,7 @@ static int stick_operation_of(StickPiece line, StickPiece *word)
     }
     // the instruction, the space before its `;` cut; the `;` lies within the line, at or past `at`
     const char *const instruction = &text[at];
-    const embed_word size = stick_end_outside(instruction, (embed_word)(semicolon - instruction), s_space);
+    const embed_word size = text_end_outside(instruction, (embed_word)(semicolon - instruction), s_space);
     const embed_word guard = stick_guard(instruction, size);
     const embed_word spaced = guard + stick_spaced(&instruction[guard], size - guard);
     const embed_word first = EMBED_CALL(cellul.span_not, CatenaFinitaCfg, .src = &instruction[spaced],
@@ -1130,7 +1111,7 @@ static int engine_lane_operation(StickPiece line, StickPiece *word)
 {
     const embed_word spaced = stick_spaced(line.at, line.length);
     const char *const text = &line.at[spaced];
-    const embed_word length = stick_end_outside(text, line.length - spaced, s_space);
+    const embed_word length = text_end_outside(text, line.length - spaced, s_space);
     if ((length == 0u) || ((length >= 2u) && (text[0] == '/') && (text[1] == '/')) || (text[0] == '.') ||
         (text[length - 1u] == ':'))
     {
@@ -1140,7 +1121,7 @@ static int engine_lane_operation(StickPiece line, StickPiece *word)
     const embed_word characters =
         EMBED_CALL(cellul.span_not, CatenaFinitaCfg, .src = &text[guard], .cap = length - guard, .other = s_space);
     word->at = &text[guard];
-    word->length = stick_end_outside(word->at, characters, ";");
+    word->length = text_end_outside(word->at, characters, ";");
     return 1;
 }
 
@@ -1311,7 +1292,7 @@ static int engine_form_operation(const char *text, embed_word length, char *room
     (void)mmgr_line_finish(&line);
     const embed_word spaced = stick_spaced(room, size);
     const char *const start = &room[spaced];
-    const embed_word trimmed = stick_end_outside(start, size - spaced, s_space);
+    const embed_word trimmed = text_end_outside(start, size - spaced, s_space);
     const embed_word guard = stick_form_guard(start, trimmed);
     const char *const first = &start[guard];
     const embed_word words = trimmed - guard;
@@ -1323,7 +1304,7 @@ static int engine_form_operation(const char *text, embed_word length, char *room
     const embed_word characters =
         EMBED_CALL(cellul.span_not, CatenaFinitaCfg, .src = first, .cap = words, .other = s_space);
     word->at = first;
-    word->length = stick_end_outside(first, characters, ";");
+    word->length = text_end_outside(first, characters, ";");
     return word->length != 0u;
 }
 
@@ -1483,8 +1464,8 @@ static void stick_ruleset_operations(const char *path)
     engine_rulesets_made(texts, s_ruleset.operation, &s_ruleset.count);
 }
 
-// the line of the engine's run for the kernel named `name`, or EMBED_NULL where the run has none
-static const StickEngine *stick_engine_of(const char *name)
+// the place of the line of the engine's run for the kernel named `name`, or s_engines where the run has none
+static unsigned int stick_engine_place(const char *name)
 {
     unsigned int low = 0u;
     unsigned int high = s_engines;
@@ -1500,7 +1481,7 @@ static const StickEngine *stick_engine_of(const char *name)
             high = middle;
         }
     }
-    return ((low < s_engines) && (stick_text_order(s_engine[low].name, name) == 0)) ? &s_engine[low] : EMBED_NULL;
+    return ((low < s_engines) && (stick_text_order(s_engine[low].name, name) == 0)) ? low : s_engines;
 }
 
 // <0, 0 or >0 as the kernel at `left` is named before, with or after the one at `right`

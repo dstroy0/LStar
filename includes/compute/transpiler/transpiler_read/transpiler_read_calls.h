@@ -135,7 +135,7 @@ extern "C"
         // The expression of PREDICATES `MASK_INSTR_PREDICATE`, with no `;`. The vendor prints no line for an encoding
         // where the expression is true. It is empty where the class gives none. The steps of the expression are a run
         // of the steps of the set, from `mask_step_first`. `mask_steps` is 0 where the class gives no mask
-        char mask[TABLES_MASK_TEXT];
+        char mask_text[TABLES_MASK_TEXT];
         unsigned int mask_step_first;
         unsigned int mask_steps;
         // the FORMAT text past `FORMAT `, its lines joined by a space and its `$( ... )$` groups left out

@@ -35,4 +35,8 @@ unsigned int krs_fixed_read(const char *ksc_path, const char *krs_path);
 // fit, and then the text stays as it was.
 int krs_fixed_placed(char *text, embed_word room);
 
+// 1 where the first word of the ruleset's line `line` is `type`, with the second word in `name`, which has room for
+// `room`. The line then loses its line end
+int krs_given_line(const char *type, char *line, char *name, embed_word room);
+
 #endif

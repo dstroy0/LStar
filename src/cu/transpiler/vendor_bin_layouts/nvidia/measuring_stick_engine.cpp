@@ -4417,8 +4417,11 @@ struct StickKernel // NOSONAR
             const unsigned int number = (unsigned int)EMBED_CALL(cellul.to_ulong_in, TransfiguroCfg, .src = digits.text,
                                                                  .end = EMBED_NULL, .base = 10);
             const StickPin *const pin = stick_pin_of(pins, stored, number);
-            // a match lies within the text, whose bytes an embed_word counts
-            (void)mmgr_line_put_n(&out.line, &bytes[last], (embed_word)whole.from - last);
+            // a match lies within the text, whose bytes an embed_word counts, and its two ends are at most the text's
+            // end
+            const embed_word from = (whole.from < length) ? (embed_word)whole.from : length;
+            const embed_word to = (whole.to < length) ? (embed_word)whole.to : length;
+            (void)mmgr_line_put_n(&out.line, &bytes[last], from - last);
             if (pin != EMBED_NULL)
             {
                 mmgr_line_put(&out.line, "R");
@@ -4427,9 +4430,9 @@ struct StickKernel // NOSONAR
             }
             else
             {
-                (void)mmgr_line_put_n(&out.line, &bytes[whole.from], (embed_word)(whole.to - whole.from));
+                (void)mmgr_line_put_n(&out.line, &bytes[from], to - from);
             }
-            last = (embed_word)whole.to;
+            last = to;
         }
         table_walk_ended(&walk);
         (void)mmgr_line_put_n(&out.line, &bytes[last], length - last);

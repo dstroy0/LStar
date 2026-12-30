@@ -2,9 +2,15 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Commercial OR LicenseRef-Educational
 // lines_written.c: the calls of lines_written.h, with the steps that only they take
 #include "lines_written.h"
+#include "../gate/survivors.h"
+#include "../order/scheduler.h"
+#include "../query/answer_read.h"
+#include "../teacher/run_channel.h"
+#include "cellularum_laboro/cellularum_laboro.h"
 #include "compute/transpiler/transpiler_frame_relation/transpiler_frame_relation_calls.h"
 #include "compute/transpiler/transpiler_ladder/transpiler_ladder_calls.h"
 #include "compute/transpiler/transpiler_wide_relation/transpiler_wide_relation_calls.h"
+#include "endian/endian.h"
 #include "file_defs/kernel_blob/assembled_blob.h"
 #include "file_defs/kernel_blob/kernel_blob.h"
 #include "file_defs/khw/khw_write/khw_write.h"
@@ -12,22 +18,17 @@
 #include "file_defs/ksc/ksc.h"
 #include "file_defs/qry/writer/qry_member.h"
 #include "file_defs/vendor_writer_run.h"
+#include "forms_read.h"
+#include "frame_relation.h"
+#include "khw_learn_internal.h"
+#include "memoria_operor/memoria_operor.h"
+#include "passes.h"
 #include "platform/platform.h"
 #include "text/parsers/line_read.h"
 #include "text/parsers/who.h"
 #include "transpiler/vendor_bin_layouts/container_layout.h"
 #include "transpiler/vendor_bin_layouts/nvidia/cubin_safe.h"
 #include "transpiler/vendor_bin_layouts/nvidia/sass_machine.h"
-#include "../gate/survivors.h"
-#include "../order/scheduler.h"
-#include "../query/answer_read.h"
-#include "../teacher/run_channel.h"
-#include "cellularum_laboro/cellularum_laboro.h"
-#include "endian/endian.h"
-#include "forms_read.h"
-#include "frame_relation.h"
-#include "khw_learn_internal.h"
-#include "memoria_operor/memoria_operor.h"
 #include "verba_scribo/verba_scribo.h"
 #include "wide_relation.h"
 
@@ -122,16 +123,16 @@ void khw_branch_word(unsigned long long distance, unsigned long long *low, unsig
             ((unsigned long long)SASS_WAIT_EVERY << (SASS_WAIT_FIRST - 64u));
 }
 
-// The row `row` put in the .ksc of the part at `path` in place of every row of the question `question`. The rows that
-// the call lets go go in the .krf beside it, as khw_late_written records its own
-void khw_branch_written(const char *path, const char *question, const char *row)
+// The `count` rows at `rows` put in the .ksc of the part at `path` in place of every row of the question `question`.
+// The rows that the call lets go go in the .krf beside it. Where they cannot, `said` is what the report says of them
+static void khw_rows_replaced(const char *path, const char *question, const char *const *rows, unsigned int count,
+                              const char *said)
 {
     static KscFile s_file;
     KfileLineTable removed = {0};
     const Who who = WHO_HERE;
-    const char *const rows[1] = {row};
     const int written = ksc_read(&s_file, path) &&
-                        ksc_rows_replaced_traced_by(&s_file, "run", question, rows, 1u, who, &removed) &&
+                        ksc_rows_replaced_traced_by(&s_file, "run", question, rows, count, who, &removed) &&
                         ksc_write_by(&s_file, path, who);
     if (!written)
     {
@@ -151,7 +152,7 @@ void khw_branch_written(const char *path, const char *question, const char *row)
             VerbaLinea *const output_line = platform_line_out();
             mmgr_line_put(output_line, "  khw_write: ");
             mmgr_line_decimal(output_line, removed.lines, 1u);
-            mmgr_line_put(output_line, " branch rows let go from ");
+            mmgr_line_put(output_line, said);
             mmgr_line_put(output_line, path);
             mmgr_line_put(output_line, " could not be recorded in ");
             mmgr_line_put(output_line, krf);
@@ -161,6 +162,33 @@ void khw_branch_written(const char *path, const char *question, const char *row)
     }
     kfile_line_table_free(&removed);
     ksc_free(&s_file);
+}
+
+int khw_rules_read(const KhwPassCfg *args, const char *pass, KhwRules *rules)
+{
+    if (qry_member_file_blob(args->krs_path, &rules->ruleset, &rules->ruleset_size) &&
+        qry_member_file_blob(args->schema_path, &rules->schema, &rules->schema_size))
+    {
+        return 1;
+    }
+    VerbaLinea *const output_line = platform_line_out();
+    mmgr_line_put(output_line, "  ");
+    mmgr_line_put(output_line, pass);
+    mmgr_line_put(output_line, ": ");
+    mmgr_line_put(output_line, args->krs_path);
+    mmgr_line_put(output_line, " or ");
+    mmgr_line_put(output_line, args->schema_path);
+    mmgr_line_put(output_line, " did not read, and nothing is asked");
+    mmgr_line_ch(output_line, '\n');
+    platform_line_out_ended();
+    return 0;
+}
+
+// The row `row` put in the .ksc of the part at `path` in place of every row of the question `question`. The rows that
+// the call lets go go in the .krf beside it, as khw_late_written records its own
+void khw_branch_written(const char *path, const char *question, const char *row)
+{
+    khw_rows_replaced(path, question, &row, 1u, " branch rows let go from ");
 }
 
 // The operand fields of the part, written to the .ksc of the part at `path` as `field <name> <first> <bits>`. The
@@ -365,127 +393,29 @@ int khw_late_answered(const char *path, const char *operation)
 // rows that the call lets go go in the .krf beside it, as khw_costs_queried records its own
 void khw_late_written(const char *path, const char *operation, const char *row)
 {
-    static KscFile s_file;
     char prefix[64];
     VerbaLinea prefix_line = mmgr_line_over(prefix, EMBED_SIZEOF(prefix));
     mmgr_line_put(&prefix_line, "late ");
     mmgr_line_put(&prefix_line, operation);
     (void)mmgr_line_finish(&prefix_line);
-    KfileLineTable removed = {0};
-    const Who who = WHO_HERE;
-    const char *const rows[1] = {row};
-    const int written = ksc_read(&s_file, path) &&
-                        ksc_rows_replaced_traced_by(&s_file, "run", prefix, rows, 1u, who, &removed) &&
-                        ksc_write_by(&s_file, path, who);
-    if (!written)
-    {
-        VerbaLinea *const output_line = platform_line_out();
-        mmgr_line_put(output_line, "  khw_write: ");
-        mmgr_line_put(output_line, path);
-        mmgr_line_put(output_line, " could not be written through the run's writer");
-        mmgr_line_ch(output_line, '\n');
-        platform_line_out_ended();
-    }
-    else if (removed.lines != 0u)
-    {
-        char krf[1200];
-        krf_path_beside(path, krf, EMBED_SIZEOF(krf));
-        if (!krf_removed_by(krf, "ksc", "replaced", removed.line, removed.lines, who))
-        {
-            VerbaLinea *const output_line = platform_line_out();
-            mmgr_line_put(output_line, "  khw_write: ");
-            mmgr_line_decimal(output_line, removed.lines, 1u);
-            mmgr_line_put(output_line, " late rows let go from ");
-            mmgr_line_put(output_line, path);
-            mmgr_line_put(output_line, " could not be recorded in ");
-            mmgr_line_put(output_line, krf);
-            mmgr_line_ch(output_line, '\n');
-            platform_line_out_ended();
-        }
-    }
-    kfile_line_table_free(&removed);
-    ksc_free(&s_file);
+    khw_rows_replaced(path, prefix, &row, 1u, " late rows let go from ");
 }
 
 // The row `row` put in the .ksc of the part at `path` in place of every row of the question `question`. The rows that
 // the call lets go go in the .krf beside it, as khw_branch_written records its own
 void khw_reach_written(const char *path, const char *question, const char *row)
 {
-    static KscFile s_file;
-    KfileLineTable removed = {0};
-    const Who who = WHO_HERE;
-    const char *const rows[1] = {row};
-    const int written = ksc_read(&s_file, path) &&
-                        ksc_rows_replaced_traced_by(&s_file, "run", question, rows, 1u, who, &removed) &&
-                        ksc_write_by(&s_file, path, who);
-    if (!written)
-    {
-        VerbaLinea *const output_line = platform_line_out();
-        mmgr_line_put(output_line, "  khw_write: ");
-        mmgr_line_put(output_line, path);
-        mmgr_line_put(output_line, " could not be written through the run's writer");
-        mmgr_line_ch(output_line, '\n');
-        platform_line_out_ended();
-    }
-    else if (removed.lines != 0u)
-    {
-        char krf[1200];
-        krf_path_beside(path, krf, EMBED_SIZEOF(krf));
-        if (!krf_removed_by(krf, "ksc", "replaced", removed.line, removed.lines, who))
-        {
-            VerbaLinea *const output_line = platform_line_out();
-            mmgr_line_put(output_line, "  khw_write: ");
-            mmgr_line_decimal(output_line, removed.lines, 1u);
-            mmgr_line_put(output_line, " reach rows let go from ");
-            mmgr_line_put(output_line, path);
-            mmgr_line_put(output_line, " could not be recorded in ");
-            mmgr_line_put(output_line, krf);
-            mmgr_line_ch(output_line, '\n');
-            platform_line_out_ended();
-        }
-    }
-    kfile_line_table_free(&removed);
-    ksc_free(&s_file);
+    khw_rows_replaced(path, question, &row, 1u, " reach rows let go from ");
 }
 
 // The rows `rows`, `count` of them, put in the .ksc of the part at `path` in place of every stale row that it kept.
 // The rows that the call lets go go in the .krf beside it, as khw_costs_queried records its own
 void khw_stale_written(const char *path, const char *const *rows, unsigned int count)
 {
-    static KscFile s_file;
-    KfileLineTable removed = {0};
-    const Who who = WHO_HERE;
-    const int written = (count != 0u) && ksc_read(&s_file, path) &&
-                        ksc_rows_replaced_traced_by(&s_file, "run", "stale", rows, count, who, &removed) &&
-                        ksc_write_by(&s_file, path, who);
-    if ((count != 0u) && !written)
+    if (count != 0u)
     {
-        VerbaLinea *const output_line = platform_line_out();
-        mmgr_line_put(output_line, "  khw_write: ");
-        mmgr_line_put(output_line, path);
-        mmgr_line_put(output_line, " could not be written through the run's writer");
-        mmgr_line_ch(output_line, '\n');
-        platform_line_out_ended();
+        khw_rows_replaced(path, "stale", rows, count, " stale rows let go from ");
     }
-    else if (removed.lines != 0u)
-    {
-        char krf[1200];
-        krf_path_beside(path, krf, EMBED_SIZEOF(krf));
-        if (!krf_removed_by(krf, "ksc", "replaced", removed.line, removed.lines, who))
-        {
-            VerbaLinea *const output_line = platform_line_out();
-            mmgr_line_put(output_line, "  khw_write: ");
-            mmgr_line_decimal(output_line, removed.lines, 1u);
-            mmgr_line_put(output_line, " stale rows let go from ");
-            mmgr_line_put(output_line, path);
-            mmgr_line_put(output_line, " could not be recorded in ");
-            mmgr_line_put(output_line, krf);
-            mmgr_line_ch(output_line, '\n');
-            platform_line_out_ended();
-        }
-    }
-    kfile_line_table_free(&removed);
-    ksc_free(&s_file);
 }
 
 // The seed `low` and `high` of a guarded read, with the predicates of a form of the machine file. The machine file is

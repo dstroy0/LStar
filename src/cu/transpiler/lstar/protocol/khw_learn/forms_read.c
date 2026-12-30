@@ -2,9 +2,15 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Commercial OR LicenseRef-Educational
 // forms_read.c: the calls of forms_read.h, with the steps that only they take
 #include "forms_read.h"
+#include "../gate/survivors.h"
+#include "../order/scheduler.h"
+#include "../query/answer_read.h"
+#include "../teacher/run_channel.h"
+#include "cellularum_laboro/cellularum_laboro.h"
 #include "compute/transpiler/transpiler_frame_relation/transpiler_frame_relation_calls.h"
 #include "compute/transpiler/transpiler_ladder/transpiler_ladder_calls.h"
 #include "compute/transpiler/transpiler_wide_relation/transpiler_wide_relation_calls.h"
+#include "endian/endian.h"
 #include "file_defs/kernel_blob/assembled_blob.h"
 #include "file_defs/kernel_blob/kernel_blob.h"
 #include "file_defs/khw/khw_write/khw_write.h"
@@ -12,26 +18,20 @@
 #include "file_defs/ksc/ksc.h"
 #include "file_defs/qry/writer/qry_member.h"
 #include "file_defs/vendor_writer_run.h"
-#include "platform/platform.h"
-#include "text/parsers/line_read.h"
-#include "text/parsers/who.h"
-#include "transpiler/vendor_bin_layouts/container_layout.h"
-#include "transpiler/vendor_bin_layouts/nvidia/cubin_safe.h"
-#include "transpiler/vendor_bin_layouts/nvidia/sass_machine.h"
-#include "../gate/survivors.h"
-#include "../order/scheduler.h"
-#include "../query/answer_read.h"
-#include "../teacher/run_channel.h"
-#include "cellularum_laboro/cellularum_laboro.h"
-#include "endian/endian.h"
 #include "frame_relation.h"
 #include "khw_learn_internal.h"
 #include "memoria_operor/memoria_operor.h"
 #include "part_fields.h"
+#include "platform/platform.h"
+#include "text/parsers/line_read.h"
+#include "text/parsers/who.h"
+#include "text/text_order.h"
+#include "transpiler/vendor_bin_layouts/container_layout.h"
+#include "transpiler/vendor_bin_layouts/nvidia/cubin_safe.h"
+#include "transpiler/vendor_bin_layouts/nvidia/sass_machine.h"
 #include "verba_scribo/verba_scribo.h"
 #include "wide_relation.h"
 
-static inline int forms_text_order(const char *left, const char *right, embed_word cap);
 static int forms_operand_typed(const char *types, unsigned int operand, const char *type);
 static void forms_relation_named(char *relation, KhwAnswered *answered);
 static unsigned int forms_operand_type(const char *types, unsigned int operand);
@@ -203,24 +203,6 @@ void khw_variant_added(KhwVariant *variants, unsigned int *count, unsigned long 
     variants[*count].high = high;
     variants[*count].place = place;
     *count += 1u;
-}
-
-// the order of the texts `left` and `right`, each read to its terminator or to `cap`: below 0 where `left`
-// comes first, 0 where they are the same, above 0 where `right` does
-static inline int forms_text_order(const char *left, const char *right, embed_word cap)
-{
-    const embed_word left_length = EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = left, .cap = cap);
-    const embed_word right_length = EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = right, .cap = cap);
-    const embed_word shorter = (left_length < right_length) ? left_length : right_length;
-    const embed_word reach = (shorter < cap) ? (shorter + 1u) : cap;
-    const embed_word differs =
-        EMBED_CALL(cellul.diff, CatenaFinitaCfg, .src = left, .cap = reach, .other = right, .ci = EMBED_FALSE);
-    if (differs >= reach)
-    {
-        return 0;
-    }
-    // a byte of a text read as unsigned, and its order as a signed count
-    return (int)(unsigned char)left[differs] - (int)(unsigned char)right[differs];
 }
 
 // the opening of a form line at `*at`, `<operation> <types> 0x<low> 0x<high>`, into its parts, each into its room.
@@ -446,7 +428,7 @@ static void forms_relation_named(char *relation, KhwAnswered *answered)
         EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = FRAME_READS, .cap = PLATFORM_TEXT_TO_TERMINATOR);
     const embed_word wide_prefix =
         EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = WIDE_READS, .cap = PLATFORM_TEXT_TO_TERMINATOR);
-    if (forms_text_order(relation, WIDE_READS, wide_prefix) == 0)
+    if (text_capped_order(relation, WIDE_READS, wide_prefix) == 0)
     {
         for (unsigned int each = 0u; each < (unsigned int)WIDE_RELATION_COUNT; each += 1u)
         {
@@ -457,7 +439,7 @@ static void forms_relation_named(char *relation, KhwAnswered *answered)
                     : answered->wide;
         }
     }
-    else if (forms_text_order(relation, FRAME_READS, frame_prefix) == 0)
+    else if (text_capped_order(relation, FRAME_READS, frame_prefix) == 0)
     {
         // the dot reached through the relation itself, which the read writes
         const char *const dot_found = EMBED_CALL(cellul.chr, CatenaFinitaCfg, .src = relation + frame_prefix,
@@ -482,7 +464,7 @@ static void forms_relation_named(char *relation, KhwAnswered *answered)
     else
     {
         const char *const anchor_name =
-            (forms_text_order(relation, KHW_READS_LADDER, ladder_prefix) == 0) ? (relation + ladder_prefix) : relation;
+            (text_capped_order(relation, KHW_READS_LADDER, ladder_prefix) == 0) ? (relation + ladder_prefix) : relation;
         for (unsigned int anchor = 0u; anchor < (unsigned int)LADDER_ANCHOR_COUNT; anchor += 1u)
         {
             if (EMBED_CALL(cellul.eq, CatenaFinitaCfg, .src = s_anchor_text[anchor], .cap = PLATFORM_TEXT_TO_TERMINATOR,
@@ -590,24 +572,6 @@ int khw_machine_form_answered(const char *line, KhwAnswered *answered)
                      .other = ".U32", .other_cap = PLATFORM_TEXT_TO_TERMINATOR, .ci = EMBED_FALSE) != EMBED_NULL));
     answered->phase = KHW_PHASE_CLASSIFIED;
     return answered->runs != 0u;
-}
-
-// the order of the texts `left` and `right`, each read to its terminator or to `cap`: below 0 where `left`
-// comes first, 0 where they are the same, above 0 where `right` does
-int khw_written_text_order(const char *left, const char *right, embed_word cap)
-{
-    const embed_word left_length = EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = left, .cap = cap);
-    const embed_word right_length = EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = right, .cap = cap);
-    const embed_word shorter = (left_length < right_length) ? left_length : right_length;
-    const embed_word reach = (shorter < cap) ? (shorter + 1u) : cap;
-    const embed_word differs =
-        EMBED_CALL(cellul.diff, CatenaFinitaCfg, .src = left, .cap = reach, .other = right, .ci = EMBED_FALSE);
-    if (differs >= reach)
-    {
-        return 0;
-    }
-    // a byte of a text read as unsigned, and its order as a signed count
-    return (int)(unsigned char)left[differs] - (int)(unsigned char)right[differs];
 }
 
 // the relation that `form` answered, as the answers and the working set write it, into `written` of `room` bytes. It

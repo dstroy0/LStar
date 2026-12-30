@@ -175,21 +175,9 @@ static int khw_reach_asked(const KhwPassCfg *args, unsigned int count, unsigned 
 
 unsigned int khw_reach_queried(const KhwPassCfg *args)
 {
-    const unsigned char *ruleset = EMBED_NULL;
-    unsigned long long ruleset_size = 0ULL;
-    const unsigned char *schema = EMBED_NULL;
-    unsigned long long schema_size = 0ULL;
-    if (!qry_member_file_blob(args->krs_path, &ruleset, &ruleset_size) ||
-        !qry_member_file_blob(args->schema_path, &schema, &schema_size))
+    KhwRules rules = {0};
+    if (!khw_rules_read(args, "reach", &rules))
     {
-        VerbaLinea *const output_line = platform_line_out();
-        mmgr_line_put(output_line, "  reach: ");
-        mmgr_line_put(output_line, args->krs_path);
-        mmgr_line_put(output_line, " or ");
-        mmgr_line_put(output_line, args->schema_path);
-        mmgr_line_put(output_line, " did not read, and nothing is asked");
-        mmgr_line_ch(output_line, '\n');
-        platform_line_out_ended();
         return 0u;
     }
     // each count asks at max one question for each register from KHW_REACH_LEAST to one less than the count
@@ -205,8 +193,8 @@ unsigned int khw_reach_queried(const KhwPassCfg *args)
         unsigned int reached = 0u;
         for (unsigned int named = count - 1u; (reached == 0u) && (named >= KHW_REACH_LEAST); named -= 1u)
         {
-            reached = (khw_reach_composed(args, (const char *)ruleset, (embed_word)ruleset_size, (const char *)schema,
-                                          (embed_word)schema_size, named) &&
+            reached = (khw_reach_composed(args, (const char *)rules.ruleset, (embed_word)rules.ruleset_size,
+                                          (const char *)rules.schema, (embed_word)rules.schema_size, named) &&
                        khw_reach_asked(args, count, named))
                           ? named
                           : 0u;

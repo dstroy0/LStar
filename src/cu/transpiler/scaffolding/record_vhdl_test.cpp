@@ -539,8 +539,9 @@ static void vhdl_run(void *context, const HostProgram *host_program, int reuse, 
     for (unsigned int member = 0u; member < host_program->members; member += 1u)
     {
         request.in[member] = atoms[member];
-        request.bodies[member] = bodies[member];
     }
+    EMBED_CALL(memor.cpy, MemoriaCfg, .dst = request.bodies, .src = bodies,
+               .bytes = host_program->members * EMBED_SIZEOF(bodies[0]));
     request.index = index;
     request.count = VHDL_TEST_LANES;
     request.out = program->host_records;
@@ -549,7 +550,7 @@ static void vhdl_run(void *context, const HostProgram *host_program, int reuse, 
     program->inputs = HOST_TEST_FNV_BASIS;
     for (unsigned int member = 0u; member < host_program->members; member += 1u)
     {
-        program->inputs ^= host_digest(atoms[member], bodies[member] * layout->in_limbs[member]);
+        program->inputs ^= host_digest(atoms[member], request.bodies[member] * layout->in_limbs[member]);
     }
     VhdlTarget *const generator = vhdl_target();
     const TargetInfo target = {0ULL, 0, 0, 0, 0, ""};

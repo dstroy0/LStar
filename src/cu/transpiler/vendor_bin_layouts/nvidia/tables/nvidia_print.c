@@ -708,28 +708,6 @@ static unsigned long long tables_mixed(unsigned long long *state)
     return mixed ^ (mixed >> 31u);
 }
 
-// the list that the FORMAT of `class_` names for the operand `operand`, or EMBED_NULL
-static const char *tables_known_list(const TablesClass *class_, const char *operand)
-{
-    for (unsigned int each = 0u; each < class_->format_operands; each += 1u)
-    {
-        if (EMBED_CALL(cellul.eq, CatenaFinitaCfg, .src = class_->format_operand[each].operand,
-                       .cap = PLATFORM_TEXT_TO_TERMINATOR, .other = operand, .ci = EMBED_FALSE))
-        {
-            return class_->format_operand[each].list;
-        }
-    }
-    for (unsigned int each = 0u; each < class_->qualifiers; each += 1u)
-    {
-        if (EMBED_CALL(cellul.eq, CatenaFinitaCfg, .src = class_->qualifier[each].operand,
-                       .cap = PLATFORM_TEXT_TO_TERMINATOR, .other = operand, .ci = EMBED_FALSE))
-        {
-            return class_->qualifier[each].list;
-        }
-    }
-    return EMBED_NULL;
-}
-
 // The value of a field of an operand for the known-answer check, `width` bits, from the walk `state`. A quarter of
 // the values are 0 and a quarter are every bit set: RZ, PT and the widest immediate. Of the rest, half are a choice of
 // the list of the operand where the list has choices
@@ -746,7 +724,7 @@ static unsigned long long tables_known_value(const TablesSet *set, const TablesC
     {
         return width_mask;
     }
-    const char *const list = tables_known_list(class_, operand);
+    const char *const list = tables_operand_list(class_, operand);
     const TablesChoice *first = EMBED_NULL;
     const unsigned int choices = (list != EMBED_NULL) ? tables_choices_of(set, list, &first) : 0u;
     if ((choices != 0u) && (((draw >> 2u) & 1ULL) != 0ULL))

@@ -171,25 +171,13 @@ static int khw_branch_composed(const KhwPassCfg *args, const char *ruleset, embe
 unsigned int khw_branch_queried(const KhwPassCfg *args)
 {
     *args->agreed = 0;
-    const unsigned char *ruleset = EMBED_NULL;
-    unsigned long long ruleset_size = 0ULL;
-    const unsigned char *schema = EMBED_NULL;
-    unsigned long long schema_size = 0ULL;
-    if (!qry_member_file_blob(args->krs_path, &ruleset, &ruleset_size) ||
-        !qry_member_file_blob(args->schema_path, &schema, &schema_size))
+    KhwRules rules = {0};
+    if (!khw_rules_read(args, "branch", &rules))
     {
-        VerbaLinea *const output_line = platform_line_out();
-        mmgr_line_put(output_line, "  branch: ");
-        mmgr_line_put(output_line, args->krs_path);
-        mmgr_line_put(output_line, " or ");
-        mmgr_line_put(output_line, args->schema_path);
-        mmgr_line_put(output_line, " did not read, and nothing is asked");
-        mmgr_line_ch(output_line, '\n');
-        platform_line_out_ended();
         return 0u;
     }
-    if (!khw_branch_composed(args, (const char *)ruleset, (embed_word)ruleset_size, (const char *)schema,
-                             (embed_word)schema_size))
+    if (!khw_branch_composed(args, (const char *)rules.ruleset, (embed_word)rules.ruleset_size,
+                             (const char *)rules.schema, (embed_word)rules.schema_size))
     {
         return 0u;
     }

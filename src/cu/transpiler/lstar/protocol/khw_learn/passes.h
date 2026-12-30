@@ -79,4 +79,16 @@ struct KhwPassCfg
     int *agreed;
 };
 
+// the ruleset and the schema of a pass, as the blobs that hold them [BORROWS]
+typedef struct
+{
+    const unsigned char *ruleset;
+    unsigned long long ruleset_size;
+    const unsigned char *schema;
+    unsigned long long schema_size;
+} KhwRules;
+
+// the ruleset and the schema of `args` read into `rules` for the pass `pass`: 1, or 0 with the report of the pass
+int khw_rules_read(const KhwPassCfg *args, const char *pass, KhwRules *rules);
+
 #endif

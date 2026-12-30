@@ -1,26 +1,9 @@
 // LStar - Copyright (C) 2026 Douglas Quigg (dstroy0) <dquigg123@gmail.com>
 // SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Commercial OR LicenseRef-Educational
 // stall.cu: the stall walk: the soonest that a read of a result can come, queried of the part link by link
-#include "platform/platform.h"
 #include "identity_internal.h"
-
-// the order of the texts `left` and `right`, each read to its terminator or to `cap`: below 0 where `left`
-// comes first, 0 where they are the same, above 0 where `right` does
-static inline int stall_text_order(const char *left, const char *right, embed_word cap)
-{
-    const embed_word left_length = EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = left, .cap = cap);
-    const embed_word right_length = EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = right, .cap = cap);
-    const embed_word shorter = (left_length < right_length) ? left_length : right_length;
-    const embed_word reach = (shorter < cap) ? (shorter + 1u) : cap;
-    const embed_word differs =
-        EMBED_CALL(cellul.diff, CatenaFinitaCfg, .src = left, .cap = reach, .other = right, .ci = EMBED_FALSE);
-    if (differs >= reach)
-    {
-        return 0;
-    }
-    // a byte of a text read as unsigned, and its order as a signed count
-    return (int)(unsigned char)left[differs] - (int)(unsigned char)right[differs];
-}
+#include "platform/platform.h"
+#include "text/text_order.h"
 
 // one question the walk puts. The pair it probes, a chain of ours, and its code with every stall the longest. Then the
 // place of the writer whose stall the walk turns. The instruction after it reads what it wrote
@@ -879,7 +862,7 @@ int identity_stall(const char *engine, const char *answers, const char *ksc, con
                        .other = " stall ", .other_cap = PLATFORM_TEXT_TO_TERMINATOR, .ci = EMBED_FALSE);
         const char *const left_key = (left_from != EMBED_NULL) ? left_from : left.text;
         const char *const right_key = (right_from != EMBED_NULL) ? right_from : right.text;
-        return stall_text_order(left_key, right_key, PLATFORM_TEXT_TO_TERMINATOR) < 0;
+        return text_capped_order(left_key, right_key, PLATFORM_TEXT_TO_TERMINATOR) < 0;
     });
     // the chains' codes and links given back once nothing reads them
     for (unsigned long long at = 0ULL; at < chain_links.count; at += 1ULL)

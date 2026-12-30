@@ -2,9 +2,15 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Commercial OR LicenseRef-Educational
 // runs_cases.c: the calls of runs_cases.h, with the steps that only they take
 #include "runs_cases.h"
+#include "../gate/survivors.h"
+#include "../order/scheduler.h"
+#include "../query/answer_read.h"
+#include "../teacher/run_channel.h"
+#include "cellularum_laboro/cellularum_laboro.h"
 #include "compute/transpiler/transpiler_frame_relation/transpiler_frame_relation_calls.h"
 #include "compute/transpiler/transpiler_ladder/transpiler_ladder_calls.h"
 #include "compute/transpiler/transpiler_wide_relation/transpiler_wide_relation_calls.h"
+#include "endian/endian.h"
 #include "file_defs/kernel_blob/assembled_blob.h"
 #include "file_defs/kernel_blob/kernel_blob.h"
 #include "file_defs/khw/khw_write/khw_write.h"
@@ -12,23 +18,18 @@
 #include "file_defs/ksc/ksc.h"
 #include "file_defs/qry/writer/qry_member.h"
 #include "file_defs/vendor_writer_run.h"
-#include "platform/platform.h"
-#include "text/parsers/line_read.h"
-#include "text/parsers/who.h"
-#include "transpiler/vendor_bin_layouts/container_layout.h"
-#include "transpiler/vendor_bin_layouts/nvidia/cubin_safe.h"
-#include "transpiler/vendor_bin_layouts/nvidia/sass_machine.h"
-#include "../gate/survivors.h"
-#include "../order/scheduler.h"
-#include "../query/answer_read.h"
-#include "../teacher/run_channel.h"
-#include "cellularum_laboro/cellularum_laboro.h"
-#include "endian/endian.h"
 #include "forms_read.h"
 #include "frame_relation.h"
 #include "khw_learn_internal.h"
 #include "lines_written.h"
 #include "memoria_operor/memoria_operor.h"
+#include "platform/platform.h"
+#include "text/parsers/line_read.h"
+#include "text/parsers/who.h"
+#include "text/text_order.h"
+#include "transpiler/vendor_bin_layouts/container_layout.h"
+#include "transpiler/vendor_bin_layouts/nvidia/cubin_safe.h"
+#include "transpiler/vendor_bin_layouts/nvidia/sass_machine.h"
 #include "verba_scribo/verba_scribo.h"
 #include "wide_relation.h"
 
@@ -312,9 +313,9 @@ int khw_runs_read(KhwAnswered *answered, const char *text)
             // character after it. The character's place among the four is its type, and no character is a register's
             const char *end = EMBED_NULL;
             const int none =
-                (khw_written_text_order(place, KHW_PLACE_NONE_TEXT,
-                                        (embed_word)(EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = KHW_PLACE_NONE_TEXT,
-                                                                .cap = PLATFORM_TEXT_TO_TERMINATOR))) == 0);
+                (text_capped_order(place, KHW_PLACE_NONE_TEXT,
+                                   (embed_word)(EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = KHW_PLACE_NONE_TEXT,
+                                                           .cap = PLATFORM_TEXT_TO_TERMINATOR))) == 0);
             answered->place[run] = none ? KHW_PLACE_NONE
                                         : (unsigned int)EMBED_CALL(cellul.to_ulong_in, TransfiguroCfg, .src = place,
                                                                    .end = &end, .base = 10);

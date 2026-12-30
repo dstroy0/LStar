@@ -1889,6 +1889,47 @@ static void run_channel_spans(const unsigned char *list, unsigned long long size
     }
 }
 
+// the bytes of a line past its stem and the space after it [BORROWS]
+typedef struct
+{
+    const char *text;
+    embed_word length;
+} CarrierLine;
+
+// the lines of one question in a list of `size` bytes, from `walk` to `to`, and the stem that a line of the walk has
+typedef struct
+{
+    const unsigned char *list;
+    unsigned long long size;
+    unsigned long long walk;
+    unsigned long long to;
+    const char *stem;
+    embed_word stem_length;
+} StemLines;
+
+// what the next line that starts with the stem and a space holds after them, into `rest`: 1, or 0 where no more does
+static int stem_line_next(StemLines *lines, CarrierLine *rest)
+{
+    while (lines->walk < lines->to)
+    {
+        const char *const line = (const char *)(lines->list + lines->walk);
+        const embed_word left = (embed_word)(lines->size - lines->walk);
+        const char *const end =
+            (const char *)EMBED_CALL(memor.chr, MemoriaCfg, .src = line, .bytes = left, .val = '\n');
+        const embed_word length = (end != EMBED_NULL) ? (embed_word)(end - line) : left;
+        lines->walk += (unsigned long long)length + 1ULL;
+        if ((length > lines->stem_length) &&
+            (EMBED_CALL(memor.cmp, MemoriaCfg, .src = line, .other = lines->stem, .bytes = lines->stem_length) == 0) &&
+            (line[lines->stem_length] == ' '))
+        {
+            rest->text = line + lines->stem_length + 1u;
+            rest->length = length - lines->stem_length - 1u;
+            return 1;
+        }
+    }
+    return 0;
+}
+
 // The refusals that the cross of the airlock passed for the round that it read last. The call reads each question of
 // `questions` from `first` to `count` from them, by the stem of its answers, and traces every refusal of a question. A
 // question can have no shape of its own, so that the carrier sizes its blocks. Its only refusals can be for registers
@@ -1922,23 +1963,14 @@ static unsigned int run_channel_raised(RunQuestion *const *questions, unsigned i
         unsigned int clearing = 0u;
         int gated = 0;
         int cleared = 1;
-        for (unsigned long long walk = s_spans_from[at]; walk < s_spans_to[at];)
+        StemLines lines = {gated_list, size, s_spans_from[at], s_spans_to[at], stem, stem_length};
+        CarrierLine rest;
+        while (stem_line_next(&lines, &rest))
         {
-            const char *const line = (const char *)(gated_list + walk);
-            const char *const end = (const char *)EMBED_CALL(memor.chr, MemoriaCfg, .src = line,
-                                                             .bytes = (embed_word)(size - walk), .val = '\n');
-            const embed_word length = (end != EMBED_NULL) ? (embed_word)(end - line) : (embed_word)(size - walk);
-            walk += (unsigned long long)length + 1ULL;
-            if ((length <= stem_length) ||
-                (EMBED_CALL(memor.cmp, MemoriaCfg, .src = line, .other = stem, .bytes = stem_length) != 0) ||
-                (line[stem_length] != ' '))
-            {
-                continue;
-            }
             // a refusal's line: the stem, the count that clears it, and why
             char text[RUN_LINE_MAX_LEN + 512u];
             VerbaLinea text_line = {text, EMBED_SIZEOF(text), 0ULL};
-            mmgr_line_put_max(&text_line, line + stem_length + 1u, length - stem_length - 1u);
+            mmgr_line_put_max(&text_line, rest.text, rest.length);
             mmgr_line_finish(&text_line);
             const char *after = EMBED_NULL;
             const unsigned long long count_read =
@@ -2098,25 +2130,16 @@ static unsigned int run_channel_encodings_ruled(const unsigned char *read, unsig
     const embed_word stem_length =
         EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = stem, .cap = PLATFORM_TEXT_TO_TERMINATOR);
     unsigned int ruled = 0u;
-    for (unsigned long long walk = s_spans_from[at]; walk < s_spans_to[at];)
+    StemLines lines = {read, size, s_spans_from[at], s_spans_to[at], stem, stem_length};
+    CarrierLine rest;
+    while (stem_line_next(&lines, &rest))
     {
-        const char *const line = (const char *)(read + walk);
-        const char *const end = (const char *)EMBED_CALL(memor.chr, MemoriaCfg, .src = line,
-                                                         .bytes = (embed_word)(size - walk), .val = '\n');
-        const embed_word length = (end != EMBED_NULL) ? (embed_word)(end - line) : (embed_word)(size - walk);
-        walk += (unsigned long long)length + 1ULL;
-        if ((length <= stem_length) ||
-            (EMBED_CALL(memor.cmp, MemoriaCfg, .src = line, .other = stem, .bytes = stem_length) != 0) ||
-            (line[stem_length] != ' '))
-        {
-            continue;
-        }
         char operation[64];
         unsigned long long low = 0ULL;
         unsigned long long high = 0ULL;
         char text[400];
         VerbaLinea text_line = {text, EMBED_SIZEOF(text), 0ULL};
-        mmgr_line_put_max(&text_line, line + stem_length + 1u, length - stem_length - 1u);
+        mmgr_line_put_max(&text_line, rest.text, rest.length);
         mmgr_line_finish(&text_line);
         const char *cursor = text;
         if (!line_word(&cursor, operation, EMBED_SIZEOF(operation)) || !line_number(&cursor, 1, &low) ||

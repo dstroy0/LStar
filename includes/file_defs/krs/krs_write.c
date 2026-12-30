@@ -64,9 +64,10 @@
 #include "krs_write/head.h"
 #include "krs_write/krs_write_internal.h"
 
-#include "transpiler/rmc/word_web.h"
 #include "cellularum_laboro/cellularum_laboro.h"
 #include "memoria_operor/memoria_operor.h"
+#include "text/text_order.h"
+#include "transpiler/rmc/word_web.h"
 #include "verba_scribo/verba_scribo.h"
 
 static int krs_vendor_run(char *const *word);
@@ -225,7 +226,7 @@ int program_main(int count, char **word)
     }
     krs_forms_read(forms, forms_size);
     char rulesets[1024];
-    krs_folder_of(machine, rulesets, EMBED_SIZEOF(rulesets));
+    text_folder_of(machine, rulesets, EMBED_SIZEOF(rulesets));
     char path[1200];
     char ksc[1200];
     // Read the costs the part's .ksc stores, and the lines its ruleset gave before this run, before the ruleset
@@ -541,24 +542,6 @@ int program_main(int count, char **word)
 // The forms: the vendor's run, the forms, costs and givens read, a form's cost and given, and the
 // forms of a word ranked
 
-// the order of the texts `left` and `right`, each read to its terminator or to `cap`: below 0 where `left`
-// comes first, 0 where they are the same, above 0 where `right` does
-static inline int forms_text_order(const char *left, const char *right, embed_word cap)
-{
-    const embed_word left_length = EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = left, .cap = cap);
-    const embed_word right_length = EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = right, .cap = cap);
-    const embed_word shorter = (left_length < right_length) ? left_length : right_length;
-    const embed_word reach = (shorter < cap) ? (shorter + 1u) : cap;
-    const embed_word differs =
-        EMBED_CALL(cellul.diff, CatenaFinitaCfg, .src = left, .cap = reach, .other = right, .ci = EMBED_FALSE);
-    if (differs >= reach)
-    {
-        return 0;
-    }
-    // a byte of a text read as unsigned, and its order as a signed count
-    return (int)(unsigned char)left[differs] - (int)(unsigned char)right[differs];
-}
-
 // each form's cost as the part's .ksc stores it: its encoding, its least launch m and its spread s
 typedef struct
 {
@@ -611,7 +594,7 @@ static unsigned int krs_forms_read(const unsigned char *bytes, unsigned long lon
         row.text[EMBED_SIZEOF(row.text) - 1u] = '\0';
         const embed_word prefix =
             EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = KRS_READS_LADDER, .cap = PLATFORM_TEXT_TO_TERMINATOR);
-        const char *const name = (forms_text_order(row.relation, KRS_READS_LADDER, (embed_word)(prefix)) == 0)
+        const char *const name = (text_capped_order(row.relation, KRS_READS_LADDER, (embed_word)(prefix)) == 0)
                                      ? (row.relation + prefix)
                                      : row.relation;
         unsigned int anchor = (unsigned int)LADDER_ANCHOR_COUNT;

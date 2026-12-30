@@ -3,28 +3,11 @@
 // encoding.c: the encoding read. It holds bits read, signed values, the open bits, and a form relocated and landed.
 // Also a name within, a holder named, the places an encoding matches, and an encoding's form. Last, an operand read,
 // the encoding read, and the loop walked.
-#include "platform/platform.h"
 #include "cellularum_laboro/cellularum_laboro.h"
 #include "memoria_operor/memoria_operor.h"
+#include "platform/platform.h"
 #include "sass_assemble_internal.h"
-
-// the order of the texts `left` and `right`, each read to its terminator or to `cap`: below 0 where `left`
-// comes first, 0 where they are the same, above 0 where `right` does
-static inline int encoding_text_order(const char *left, const char *right, embed_word cap)
-{
-    const embed_word left_length = EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = left, .cap = cap);
-    const embed_word right_length = EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = right, .cap = cap);
-    const embed_word shorter = (left_length < right_length) ? left_length : right_length;
-    const embed_word reach = (shorter < cap) ? (shorter + 1u) : cap;
-    const embed_word differs =
-        EMBED_CALL(cellul.diff, CatenaFinitaCfg, .src = left, .cap = reach, .other = right, .ci = EMBED_FALSE);
-    if (differs >= reach)
-    {
-        return 0;
-    }
-    // a byte of a text read as unsigned, and its order as a signed count
-    return (int)(unsigned char)left[differs] - (int)(unsigned char)right[differs];
-}
+#include "text/text_order.h"
 
 // one form that matches an encoding, where its operands sit, and how many bits it leaves to them
 typedef struct
@@ -150,7 +133,7 @@ static int sass_name_within(const char *plain, const char *named)
         EMBED_CALL(cellul.span_not, CatenaFinitaCfg, .src = plain, .cap = PLATFORM_TEXT_TO_TERMINATOR, .other = ".");
     int within = (EMBED_CALL(cellul.span_not, CatenaFinitaCfg, .src = named, .cap = PLATFORM_TEXT_TO_TERMINATOR,
                              .other = ".") == length) &&
-                 (encoding_text_order(plain, named, (embed_word)(length)) == 0) &&
+                 (text_capped_order(plain, named, (embed_word)(length)) == 0) &&
                  (EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = plain, .cap = PLATFORM_TEXT_TO_TERMINATOR) <
                   EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = named, .cap = PLATFORM_TEXT_TO_TERMINATOR));
     for (const char *walk = plain + length; within && (*walk == '.');
@@ -166,7 +149,7 @@ static int sass_name_within(const char *plain, const char *named)
         {
             carried = ((1u + EMBED_CALL(cellul.span_not, CatenaFinitaCfg, .src = seek + 1,
                                         .cap = PLATFORM_TEXT_TO_TERMINATOR, .other = ".")) == modifier) &&
-                      (encoding_text_order(seek, walk, (embed_word)(modifier)) == 0);
+                      (text_capped_order(seek, walk, (embed_word)(modifier)) == 0);
         }
         within = carried;
     }

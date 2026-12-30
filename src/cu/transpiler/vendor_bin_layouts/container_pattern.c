@@ -203,33 +203,69 @@ unsigned long long container_sections_of(const Places *places, const unsigned ch
     return table;
 }
 
+// the sections of a container that have one name, and the place of the walk in its section table
+typedef struct
+{
+    Places places;
+    char name[256];
+    const unsigned char *container;
+    unsigned int count;
+    unsigned int index;
+    unsigned long long strings;
+    unsigned long long entry;
+    unsigned long long table;
+} ContainerNamed;
+
+// The walk of the sections begun that the layout names `section` for `part`, in the `size` bytes at `container`: 1, or
+// 0 where the layout or the container does not read
+static int container_named_begun(ContainerNamed *named, const ContainerLayout *layout, const unsigned char *container,
+                                 unsigned long long size, const char *section, const char *part)
+{
+    if (!container_places_read(layout, &named->places) || !container_pattern_matches(&named->places, container, size) ||
+        !layout_text(layout, section, part, named->name, EMBED_SIZEOF(named->name)))
+    {
+        return 0;
+    }
+    named->container = container;
+    named->index = 0u;
+    named->table = container_sections_of(&named->places, container, &named->count, &named->strings, &named->entry);
+    return 1;
+}
+
+// the header of the next section of the name, its place into `at`: 1, or 0 where no more has it
+static int container_named_next(ContainerNamed *named, unsigned long long *at)
+{
+    while (named->index < named->count)
+    {
+        *at = named->table + ((unsigned long long)named->index * named->entry);
+        named->index += 1u;
+        const unsigned long long name =
+            named->strings +
+            container_value_read(&named->container[*at + named->places.section_name], named->places.section_name_width);
+        if (EMBED_CALL(cellul.eq, CatenaFinitaCfg, .src = (const char *)&named->container[name],
+                       .cap = PLATFORM_TEXT_TO_TERMINATOR, .other = named->name, .ci = EMBED_FALSE))
+        {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 unsigned int container_registers_read(const ContainerLayout *layout, const unsigned char *pattern,
                                       unsigned long long pattern_size, const char *part)
 {
-    Places places;
-    char named[256];
-    if (!container_places_read(layout, &places) || !container_pattern_matches(&places, pattern, pattern_size) ||
-        !layout_text(layout, "section.code", part, named, EMBED_SIZEOF(named)))
+    ContainerNamed named;
+    if (!container_named_begun(&named, layout, pattern, pattern_size, "section.code", part))
     {
         return 0u;
     }
-    unsigned int count = 0u;
-    unsigned long long strings = 0ULL;
-    unsigned long long entry = 0ULL;
-    const unsigned long long table = container_sections_of(&places, pattern, &count, &strings, &entry);
+    const Places *const places = &named.places;
+    unsigned long long at = 0ULL;
     unsigned int found = 0u;
-    for (unsigned int index = 0u; index < count; index += 1u)
+    while (container_named_next(&named, &at))
     {
-        const unsigned long long at = table + ((unsigned long long)index * entry);
-        const unsigned long long name =
-            strings + container_value_read(&pattern[at + places.section_name], places.section_name_width);
-        if (EMBED_CALL(cellul.eq, CatenaFinitaCfg, .src = (const char *)&pattern[name],
-                       .cap = PLATFORM_TEXT_TO_TERMINATOR, .other = named, .ci = EMBED_FALSE))
-        {
-            found =
-                (unsigned int)(container_value_read(&pattern[at + places.section_info], places.section_info_width) >>
-                               places.registers_shift);
-        }
+        found = (unsigned int)(container_value_read(&pattern[at + places->section_info], places->section_info_width) >>
+                               places->registers_shift);
     }
     return found;
 }
@@ -237,29 +273,17 @@ unsigned int container_registers_read(const ContainerLayout *layout, const unsig
 int container_part_code(const ContainerLayout *layout, const unsigned char *pattern, unsigned long long pattern_size,
                         const char *part, unsigned long long *offset, unsigned long long *size)
 {
-    Places places;
-    char named[256];
-    if (!container_places_read(layout, &places) || !container_pattern_matches(&places, pattern, pattern_size) ||
-        !layout_text(layout, "section.code", part, named, EMBED_SIZEOF(named)))
+    ContainerNamed named;
+    if (!container_named_begun(&named, layout, pattern, pattern_size, "section.code", part))
     {
         return 0;
     }
-    unsigned int count = 0u;
-    unsigned long long strings = 0ULL;
-    unsigned long long entry = 0ULL;
-    const unsigned long long table = container_sections_of(&places, pattern, &count, &strings, &entry);
-    for (unsigned int index = 0u; index < count; index += 1u)
+    const Places *const places = &named.places;
+    unsigned long long at = 0ULL;
+    while (container_named_next(&named, &at))
     {
-        const unsigned long long at = table + ((unsigned long long)index * entry);
-        const unsigned long long name =
-            strings + container_value_read(&pattern[at + places.section_name], places.section_name_width);
-        if (!EMBED_CALL(cellul.eq, CatenaFinitaCfg, .src = (const char *)&pattern[name],
-                        .cap = PLATFORM_TEXT_TO_TERMINATOR, .other = named, .ci = EMBED_FALSE))
-        {
-            continue;
-        }
-        *offset = container_value_read(&pattern[at + places.section_offset], places.section_offset_width);
-        *size = container_value_read(&pattern[at + places.section_size], places.section_size_width);
+        *offset = container_value_read(&pattern[at + places->section_offset], places->section_offset_width);
+        *size = container_value_read(&pattern[at + places->section_size], places->section_size_width);
         return (*offset <= pattern_size) && (*size <= (pattern_size - *offset));
     }
     return 0;
@@ -269,35 +293,23 @@ unsigned int container_exits_read(const ContainerLayout *layout, const unsigned 
                                   unsigned long long pattern_size, const char *part, unsigned int *exits,
                                   unsigned int room)
 {
-    Places places;
-    char named[256];
-    if (!container_places_read(layout, &places) || !container_pattern_matches(&places, pattern, pattern_size) ||
-        !layout_text(layout, "section.part_info", part, named, EMBED_SIZEOF(named)))
+    ContainerNamed named;
+    if (!container_named_begun(&named, layout, pattern, pattern_size, "section.part_info", part))
     {
         return 0u;
     }
-    unsigned int count = 0u;
-    unsigned long long strings = 0ULL;
-    unsigned long long entry = 0ULL;
-    const unsigned long long table = container_sections_of(&places, pattern, &count, &strings, &entry);
+    const Places *const places = &named.places;
+    unsigned long long at = 0ULL;
     unsigned int found = 0u;
-    for (unsigned int index = 0u; index < count; index += 1u)
+    while (container_named_next(&named, &at))
     {
-        const unsigned long long at = table + ((unsigned long long)index * entry);
-        const unsigned long long name =
-            strings + container_value_read(&pattern[at + places.section_name], places.section_name_width);
-        if (!EMBED_CALL(cellul.eq, CatenaFinitaCfg, .src = (const char *)&pattern[name],
-                        .cap = PLATFORM_TEXT_TO_TERMINATOR, .other = named, .ci = EMBED_FALSE))
-        {
-            continue;
-        }
         const unsigned long long offset =
-            container_value_read(&pattern[at + places.section_offset], places.section_offset_width);
+            container_value_read(&pattern[at + places->section_offset], places->section_offset_width);
         const unsigned long long size =
-            container_value_read(&pattern[at + places.section_size], places.section_size_width);
+            container_value_read(&pattern[at + places->section_size], places->section_size_width);
         unsigned long long value_size = 0ULL;
         const unsigned char *const attribute =
-            container_attribute_of(&places, &pattern[offset], size, places.attribute_exits, &value_size);
+            container_attribute_of(places, &pattern[offset], size, places->attribute_exits, &value_size);
         for (unsigned long long number = 0ULL; (attribute != EMBED_NULL) && (((number + 1ULL) * 4ULL) <= value_size);
              number += 1ULL)
         {
@@ -306,7 +318,7 @@ unsigned int container_exits_read(const ContainerLayout *layout, const unsigned 
                 return found;
             }
             exits[found] =
-                (unsigned int)container_value_read(&attribute[places.attribute_header + (4ULL * number)], 4u);
+                (unsigned int)container_value_read(&attribute[places->attribute_header + (4ULL * number)], 4u);
             found += 1u;
         }
     }

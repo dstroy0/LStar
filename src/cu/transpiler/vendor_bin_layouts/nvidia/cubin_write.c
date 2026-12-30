@@ -6,8 +6,9 @@
 #include "cellularum_laboro/cellularum_laboro.h"
 #include "memoria_operor/memoria_operor.h"
 
-#include "text/parsers/line_read.h"
 #include "../container_write.h"
+#include "text/parsers/line_read.h"
+#include "text/text_order.h"
 
 // the layout of a cubin, in the folder of this file in the tree that the build used, read once for each process. The
 // return is EMBED_NULL where the read failed, with the reason printed
@@ -17,23 +18,8 @@ static const ContainerLayout *cubin_layout(void)
     static int s_read = 0;
     if (s_read == 0)
     {
-        const char *const file = __FILE__;
-        const char *const forward =
-            EMBED_CALL(cellul.chr_last, CatenaFinitaCfg, .src = file, .cap = PLATFORM_TEXT_TO_TERMINATOR, .byte = '/');
-        const char *const back =
-            EMBED_CALL(cellul.chr_last, CatenaFinitaCfg, .src = file, .cap = PLATFORM_TEXT_TO_TERMINATOR, .byte = '\\');
-        const char *const slash = (back == EMBED_NULL)                            ? forward
-                                  : ((forward == EMBED_NULL) || (back > forward)) ? back
-                                                                                  : forward;
-        // the folder is __FILE__ up to and with its last slash, and a file named with no folder is in this one
-        const int folder = (slash != EMBED_NULL) ? (int)((slash - file) + 1) : 0;
         char path[1024];
-        {
-            VerbaLinea buffer_line = mmgr_line_over(path, EMBED_SIZEOF(path));
-            mmgr_line_put_max(&buffer_line, file, (embed_word)(folder));
-            mmgr_line_put(&buffer_line, "elf64_nvidia.tsv");
-            (void)mmgr_line_finish(&buffer_line);
-        }
+        text_beside_source(__FILE__, "elf64_nvidia.tsv", path, EMBED_SIZEOF(path));
         s_read = container_layout_read(&s_layout, path) ? 1 : -1;
     }
     return (s_read == 1) ? &s_layout : EMBED_NULL;

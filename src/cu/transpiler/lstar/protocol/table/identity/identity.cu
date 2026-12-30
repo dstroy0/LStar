@@ -4839,22 +4839,7 @@ static int named_register(const char *text)
 // 1 where `after` names the register `written` again, a register of the file not followed by a digit
 static int named_again(CarrierPiece after, const char *written)
 {
-    PlatformText source;
-    identity_text_begun(&source);
-    mmgr_line_put(&source.line, "(^|[^A-Za-z0-9_])");
-    mmgr_line_put(&source.line, written);
-    mmgr_line_put(&source.line, "([^0-9]|$)");
-    TablePattern pattern;
-    EMBED_CALL(memor.set, MemoriaCfg, .dst = &pattern, .bytes = EMBED_SIZEOF(pattern), .val = 0);
-    const int read = table_pattern_read(&pattern, platform_text_bytes(&source), PLATFORM_TIER_TEMPORARY);
-    TableMatch match;
-    const int found = read && table_search(&pattern, after.text, after.length, &match);
-    if (read)
-    {
-        table_pattern_ended(&pattern);
-    }
-    platform_text_ended(&source);
-    return found;
+    return register_named_after(after, carrier_piece_of(written));
 }
 
 // the lines a found text holds: its line ends, and one more where it does not end at one
