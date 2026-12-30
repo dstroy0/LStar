@@ -5,6 +5,7 @@
 [![bounds](https://github.com/dstroy0/LStar/actions/workflows/bounds.yml/badge.svg?branch=main)](https://github.com/dstroy0/LStar/actions/workflows/bounds.yml)
 [![codeql](https://github.com/dstroy0/LStar/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/dstroy0/LStar/actions/workflows/codeql.yml)
 [![sonarcloud](https://github.com/dstroy0/LStar/actions/workflows/sonarcloud.yml/badge.svg?branch=main)](https://github.com/dstroy0/LStar/actions/workflows/sonarcloud.yml)
+[![quality gate](https://sonarcloud.io/api/project_badges/measure?project=dstroy0_LStar&metric=alert_status)](https://sonarcloud.io/project/overview?id=dstroy0_LStar)
 [![docs](https://github.com/dstroy0/LStar/actions/workflows/docs.yml/badge.svg?branch=main)](https://github.com/dstroy0/LStar/actions/workflows/docs.yml)
 
 An implementation of Angluin's L\* algorithm learns how a target behaves when it has no documentation.
