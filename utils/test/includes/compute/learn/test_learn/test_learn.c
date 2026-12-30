@@ -268,6 +268,19 @@ static void print_given(const QueryTextCtx *args)
     called(args->text);
 }
 
+#if !defined(_WIN32)
+// whether the device of the BAR0 module is there
+static int s_device_there;
+
+static int mode_given(const char *path, unsigned int *mode)
+{
+    TEST_ASSERT_EQUAL_STRING("/dev/gpu_bar0", path);
+    *mode = 0444u;
+    return s_device_there;
+}
+#define platform_file_mode mode_given
+#endif
+
 static int start_given(const QueryStartedCtx *args)
 {
     (void)args;
@@ -481,6 +494,7 @@ void test_verdicts_past_the_lists_room_are_not_counted(void)
 
 void test_the_bar0_driver_runs_where_the_controller_says_running(void)
 {
+#if defined(_WIN32)
     s_output = "SERVICE_NAME: x\n        STATE              : 4  RUNNING\n";
     TEST_ASSERT_TRUE(query_bar0_driver_runs());
     TEST_ASSERT_TRUE(called_any(" start wait"));
@@ -491,4 +505,11 @@ void test_the_bar0_driver_runs_where_the_controller_says_running(void)
     s_refused = "start";
     TEST_ASSERT_FALSE(query_bar0_driver_runs());
     TEST_ASSERT_FALSE(called_any("wait"));
+#else
+    // the module runs where its device is there
+    s_device_there = 1;
+    TEST_ASSERT_TRUE(query_bar0_driver_runs());
+    s_device_there = 0;
+    TEST_ASSERT_FALSE(query_bar0_driver_runs());
+#endif
 }

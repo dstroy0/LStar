@@ -28,7 +28,7 @@
 #include "cellularum_laboro/cellularum_laboro.h"
 #include "memoria_operor/memoria_operor.h"
 
-#if defined(_WIN32)
+#if defined(_WIN32) || defined(__linux__)
 #include "compute/transpiler/transpiler_mmio/transpiler_mmio_calls.h"
 
 // the max words that one span queries, the lines of clock.txt stored in memory before the program passes them
@@ -112,8 +112,8 @@ int program_main(int count, char **words)
     {
         {
             VerbaLinea *const output_line = platform_line_out();
-            mmgr_line_put(output_line, "  orior_bus_clock: the BAR0 driver is not reached: its service GpuBar0 is not "
-                                       "started (install_bar0.ps1)");
+            mmgr_line_put(output_line, "  orior_bus_clock: the BAR0 driver is not reached: its " MMIO_LISTENER
+                                       " is not started (" MMIO_INSTALL ")");
             mmgr_line_ch(output_line, '\n');
             platform_line_out_ended();
         }

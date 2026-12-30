@@ -24,11 +24,16 @@ the part, and never writes it.
 - `build_bar0.ps1`: compile and link the driver to `build/harness/mmio/bin/bar0_driver.sys` with `cl` and `link`
   against the WDK. `bar0_driver.vcxproj` builds it instead under a full WDK Visual Studio setup.
 - `install_bar0.ps1`: find BAR0, load the service, start it.
+- `bar0_driver_linux.c`: the kernel module of Linux. It takes the base and the size as its parameters, and makes the
+  device `/dev/gpu_bar0`. A read at an offset of the device gives the registers at that offset of BAR0.
+- `includes/platform/posix/linux/linux_mmio_read.c`: the userspace reader on Linux, with the calls of the reader on
+  Windows.
+- `build_bar0.sh` and `install_bar0.sh`: build the module, find BAR0 on the PCI bus, and load the module.
 
-## Build and load
+## Build and load on Windows
 
 The build of the driver needs the Windows Driver Kit (its kernel headers and libraries) and MSVC, from Visual Studio
-2022 or the Build Tools. The load of a self-signed driver needs the machine in test-signing mode.
+2022 or the Build Tools. The load of a self-signed driver needs the machine in the `testsigning` mode.
 
 1. Build the driver:
 
@@ -59,6 +64,32 @@ The build of the driver needs the Windows Driver Kit (its kernel headers and lib
 Give `mmio_read_check` a hex offset and a word count to read any registers: `mmio_read_check 0x1340 4`.
 
 To remove the service: `pwsh -File install_bar0.ps1 -Remove`.
+
+## Build and load on Linux
+
+The build of the module needs the headers of the kernel that runs, make and a C compiler.
+
+1. Build the module:
+
+   ```
+   ./build_bar0.sh
+   ```
+
+2. Load it, and point it at BAR0:
+
+   ```
+   sudo ./install_bar0.sh
+   ```
+
+Linux has no `testsigning` mode. A machine with Secure Boot loads only a module that an enrolled key signed. There, run
+`sudo ./install_bar0.sh --sign`, reboot, enroll the key in the screen of the firmware, and run it again.
+
+The map of Linux has no read-only form on each processor. The module holds the aperture through a pointer to const, and
+the build stops on a write through it. The device has no write call.
+
+To unload the module: `sudo ./install_bar0.sh --remove`.
+
+## The clock of the part
 
 The protocol finds the timer register of the part through this driver. `imp protocol learn clock [<from> [<words>]]`
 puts the ADVANCES qualifier at each register of a span of BAR0. It keeps the address of the first that advances in the

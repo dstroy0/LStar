@@ -24,6 +24,25 @@ utils/test/compile_cu_alone.sh      # each CUDA source, with its submodules alon
 
 The submodules are MMgr, embedded_types, export, base, tessera, arto, orior and verto.
 
+## The BAR0 driver
+
+The protocol reads the registers of the GPU through a kernel driver:
+[`bar0_driver.c`](src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/bar0_driver.c) on Windows, and
+[`bar0_driver_linux.c`](src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/bar0_driver_linux.c) on Linux.
+
+On Windows, the driver carries a test certificate of the machine that builds it. Windows loads such a driver only in the
+`testsigning` mode. Turn the mode on in an elevated shell, then reboot:
+
+```
+bcdedit /set testsigning on
+```
+
+The [README of the driver](src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/README.md) has the steps that build,
+sign and load it.
+
+Linux has no such mode. A Linux machine with Secure Boot needs a key that you enroll once, and the same README has the
+steps.
+
 ## Licensing
 
 LStar is free to use under the AGPL, always. The commercial contract and the educator's license each bind the signer to each condition of use. [Licensing](docs/licensing.md) says which one governs a use.

@@ -23,8 +23,15 @@ typedef struct QueryLearnRunCtx QueryLearnRunCtx;
 
 #define QUERY_CLOCK_WORDS "400"
 
-// the BAR0 driver's service, which maps the part's BAR0 registers read-only (the scaffolding's README)
+// The BAR0 driver, which maps the part's BAR0 registers read-only (the scaffolding's README). It is a service on
+// Windows and a module on Linux, and each has its message where it does not run
+#if defined(_WIN32)
 #define QUERY_LISTENER "GpuBar0"
+#define QUERY_LISTENER_MESSAGE "learn-steps.bar0-driver-s-service"
+#else
+#define QUERY_LISTENER "bar0_driver_linux"
+#define QUERY_LISTENER_MESSAGE "learn-steps.bar0-driver-s-module"
+#endif
 
 // What a learn's words request: discover, turns, registers or costs, and a base source where the words give one. Also a
 // discover pass seeded from the named listing, and the forms widened for a count of rounds, through the airlock. Then

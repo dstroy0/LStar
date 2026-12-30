@@ -11,8 +11,8 @@
 // registers from that offset, and prints each. Exit 0 where the read looks live, 1 where it does not, and 2 where the
 // program did not reach the driver.
 //
-// The driver and its reader are of Windows alone, and the file compiles to nothing on another system.
-#if defined(_WIN32)
+// The driver and its reader are for Windows and Linux, and the file compiles to nothing on another system.
+#if defined(_WIN32) || defined(__linux__)
 #include "base/error_frame/error_note.h"
 #include "compute/transpiler/transpiler_mmio/transpiler_mmio_calls.h"
 #include "platform/platform.h"
@@ -38,7 +38,7 @@ int program_main(int count, char **words)
             EngineNote engine_note;
             engine_note_begun(&engine_note);
             mmgr_line_put(&engine_note.line,
-                          "the BAR0 driver was not reached: load its service first (install_bar0.ps1)");
+                          "the BAR0 driver was not reached: load it first (" MMIO_INSTALL ")");
             mmgr_line_ch(&engine_note.line, '\n');
             engine_note_written(&engine_note);
         }

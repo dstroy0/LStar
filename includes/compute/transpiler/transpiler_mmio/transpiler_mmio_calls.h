@@ -1,9 +1,10 @@
 // LStar - Copyright (C) 2026 Douglas Quigg (dstroy0) <dquigg123@gmail.com>
 // SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Commercial OR LicenseRef-Educational
-// transpiler_mmio_calls.h: the words that the userspace reader and the kernel driver share (windows_mmio_read.c,
-// bar0_driver.c). They use them to listen to the BAR0 register aperture of the GPU. They are the device that the driver
-// makes and the reader opens, and the control codes that the driver answers. Then the shape of a read and of the mapped
-// extent, and the calls of the reader, which the platform gives on Windows.
+// transpiler_mmio_calls.h: the words that the userspace reader and the kernel driver share. On Windows they are
+// windows_mmio_read.c and bar0_driver.c, and on Linux linux_mmio_read.c and bar0_driver_linux.c. They use them to
+// listen to the BAR0 register aperture of the GPU. They are the device that the driver makes and the reader opens, and
+// the control codes that the driver answers. The shape of a read and of the mapped extent follow. Last are the calls of
+// the reader, which the platform gives on Windows and on Linux.
 //
 // The driver maps BAR0 read-only and answers reads alone. It gives no way to write the part. That agrees with the rule
 // of the whole run channel: the channel listens to the part and never writes it.
@@ -21,6 +22,22 @@
 // winioctl.h for the reader, and wdm.h for the driver
 #define MMIO_IOCTL_EXTENT CTL_CODE(FILE_DEVICE_UNKNOWN, 0x800, METHOD_BUFFERED, FILE_READ_ACCESS)
 #define MMIO_IOCTL_READ CTL_CODE(FILE_DEVICE_UNKNOWN, 0x801, METHOD_BUFFERED, FILE_READ_ACCESS)
+
+// The device that the module of Linux makes, and the path that the reader opens it by. A read of the device at a byte
+// offset gives the registers from that offset of BAR0. The control code gives the extent of the aperture. It is _IOR of
+// the kernel for the type 0xb0, the number 0 and the 16 bytes of MmioExtent
+#define MMIO_LINUX_NAME "gpu_bar0"
+#define MMIO_LINUX_PATH "/dev/gpu_bar0"
+#define MMIO_LINUX_EXTENT 0x8010b000u
+
+// what makes the device on each system, and the script that installs it
+#if defined(_WIN32)
+#define MMIO_LISTENER "service GpuBar0"
+#define MMIO_INSTALL "install_bar0.ps1"
+#else
+#define MMIO_LISTENER "module bar0_driver_linux"
+#define MMIO_INSTALL "install_bar0.sh"
+#endif
 
 // the max 32-bit registers one read returns, a request naming a reply the driver's buffer contains
 #define MMIO_READ_WORDS_MAX 1024u
@@ -41,7 +58,7 @@ typedef struct
     unsigned long long size;
 } MmioExtent;
 
-#if defined(_WIN32)
+#if defined(_WIN32) || (defined(__linux__) && !defined(__KERNEL__))
 #ifdef __cplusplus
 extern "C"
 {

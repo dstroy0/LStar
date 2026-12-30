@@ -66,6 +66,19 @@ jobs:
         shell: bash
         run: python utils/test/harness.py cli test --own
 
+  # The BAR0 module of Linux, built for the kernel of the runner, loaded and read. The runner has no GPU, and the check
+  # reads the I/O APIC in its place
+  bar0_module:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Headers of the kernel
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y "linux-headers-$(uname -r)"
+      - name: The module, loaded and read
+        run: bash utils/test/src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/bar0_module_check.sh
+
   cuda:
     runs-on: ubuntu-24.04
     timeout-minutes: 60

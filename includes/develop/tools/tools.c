@@ -161,6 +161,7 @@ static const char *const s_static[] = {"-static", EMBED_NULL};
 
 static const char *const s_bus_clock[] = {"src/cu/transpiler/vendor_bin_layouts/nvidia/bus_clock.c",
                                           "includes/platform/windows/windows_mmio_read.c",
+                                          "includes/platform/posix/linux/linux_mmio_read.c",
                                           "src/cu/transpiler/lstar/protocol/query/query_put.c", EMBED_NULL};
 
 static const char *const s_bus_clock_headers[] = {"src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding",
@@ -207,6 +208,7 @@ static const char *const s_device_defaults[] = {"deps/base/includes/platform/pla
 static const char *const s_cubin_run[] = {"src/cu/transpiler/vendor_bin_layouts/nvidia/cubin_run.c",
                                           "src/cu/transpiler/vendor_bin_layouts/nvidia/cubin_run/*.c",
                                           "includes/platform/windows/windows_mmio_read.c",
+                                          "includes/platform/posix/linux/linux_mmio_read.c",
                                           "includes/platform/windows/windows_driver_events.c",
                                           "includes/platform/posix/posix_driver_events.c",
                                           "src/cu/transpiler/vendor_bin_layouts/nvidia/cubin_safe/*.c",

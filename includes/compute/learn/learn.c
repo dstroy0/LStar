@@ -13,7 +13,9 @@
 // the part taken out. `enumerate` emits one place's questions for the cross to read. This file reads a learn's words
 // and gives what the passes share, and learn_steps.c runs them.
 #include "cellularum_laboro/cellularum_laboro.h"
+#include "compute/transpiler/transpiler_mmio/transpiler_mmio_calls.h"
 #include "learn_internal.h"
+#include "platform/platform.h"
 
 #include "text/text.h"
 
@@ -260,6 +262,7 @@ void query_verdicts_print(const QueryLearnRunCtx *args)
     }
 }
 
+#if defined(_WIN32)
 int query_bar0_driver_runs(void)
 {
     const char *const words[4] = {"sc.exe", "query", QUERY_LISTENER, EMBED_NULL};
@@ -287,3 +290,11 @@ int query_bar0_driver_runs(void)
     return cellul.find(&(CatenaFinitaCfg){
                .src = s_output, .cap = POOL_BYTES, .other = "RUNNING", .other_cap = POOL_BYTES}) != EMBED_NULL;
 }
+#else
+// the module makes the device as it loads, and the device goes as the module unloads
+int query_bar0_driver_runs(void)
+{
+    unsigned int mode = 0u;
+    return platform_file_mode(MMIO_LINUX_PATH, &mode);
+}
+#endif

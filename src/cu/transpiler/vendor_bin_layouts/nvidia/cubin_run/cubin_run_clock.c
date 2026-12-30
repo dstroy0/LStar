@@ -11,7 +11,7 @@
 #include "cellularum_laboro/cellularum_laboro.h"
 #include "cubin_run_internal.h"
 
-#if defined(_WIN32)
+#if defined(_WIN32) || defined(__linux__)
 #include "compute/transpiler/transpiler_mmio/transpiler_mmio_calls.h"
 
 static unsigned long long s_bus = MMIO_DEVICE_NONE;

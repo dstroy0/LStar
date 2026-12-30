@@ -3,6 +3,7 @@
 // learn_steps.c: each part pass run: the clock queried from the bus, a live pass, rounds, the dry pass and the
 // enumeration
 #include "text/messages/messages.h"
+#include "compute/transpiler/transpiler_mmio/transpiler_mmio_calls.h"
 #include "learn_internal.h"
 #include "tables_internal.h"
 
@@ -55,9 +56,9 @@ EMBED_INLINE int query_learn_clock(const LearnStepsCtx *args)
     {
         char script[QUERY_PATH_MAX_LEN];
         EMBED_CALL(query_context_under_internal.at, QueryContextUnderCtx, .context_read = context,
-                   .under = "src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/install_bar0.ps1",
+                   .under = "src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/" MMIO_INSTALL,
                    .path_out = script);
-        command_line_message_put(&(MessageCfg){.id = "learn-steps.bar0-driver-s-service",
+        command_line_message_put(&(MessageCfg){.id = QUERY_LISTENER_MESSAGE,
                                                .out = err_msg,
                                                .names = (const char *const[]){"listener", "script"},
                                                .values = (const char *const[]){QUERY_LISTENER, script},

@@ -116,7 +116,7 @@ TESSERA="$TOP/deps/tessera/includes/compute/tessera"
 EXACT_TYPES_PROGRAM_FLAGS=("${FILE_DEFS_MMGR_FLAGS[@]}")
 exact_types_device_program "$OUT/orior_cubin_run" "$NVIDIA/cubin_run.c" "$NVIDIA"/cubin_run/*.c \
     "$TOP/includes/platform/windows/windows_mmio_read.c" "$TOP/includes/platform/windows/windows_driver_events.c" \
-    "$TOP/includes/platform/posix/posix_driver_events.c" "$TOP/src/cu/transpiler/vendor_bin_layouts/nvidia/cubin_safe"/*.c "$TOP/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/nvidia_read.c" \
+    "$TOP/includes/platform/posix/linux/linux_mmio_read.c" "$TOP/includes/platform/posix/posix_driver_events.c" "$TOP/src/cu/transpiler/vendor_bin_layouts/nvidia/cubin_safe"/*.c "$TOP/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/nvidia_read.c" \
     "$TOP/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/choices.c" "$TOP/src/cu/transpiler/vendor_bin_layouts/nvidia/cubin_write.c" "$TOP/src/cu/transpiler/vendor_bin_layouts/container_write.c" "$TOP/src/cu/transpiler/vendor_bin_layouts/container_pattern.c" \
     "$TOP/src/cu/transpiler/vendor_bin_layouts/container_layout.c" "$TOP/src/cu/transpiler/vendor_bin_layouts/nvidia/sass_assemble"/*.c "$TOP/src/cu/transpiler/vendor_bin_layouts/nvidia/sass_machine"/*.c "${FILE_DEFS_FORMATS[@]}" \
     "$TESSERA"/tessera_client_{socket,jobs}.c "$TESSERA"/tessera_{paths,frame,self}.c "${PLATFORM_TESSERA_LINK[@]}" \

@@ -14,6 +14,7 @@
     "cross.run-contains-no-questions": "the run contains no questions.txt",
     "decode.decode-takes-decoder-s": "decode takes the decoder's words: [--raw] [--from <key>] [--to <key>] [--count <rows>] --table <table> <run.qry>, or [--latest] --blob <name> <run.qry>",
     "learn-files.no-nvdisasm-beside-nvcc": "no nvdisasm beside nvcc: the airlock has no reader, and nothing goes to the part",
+    "learn-steps.bar0-driver-s-module": "the BAR0 driver's module {listener} is not loaded: as root, bash {script} (with --sign where Secure Boot is on)",
     "learn-steps.bar0-driver-s-service": "the BAR0 driver's service {listener} is not running: in an elevated shell, pwsh -File {script} -Sign (the machine in test-signing mode)",
     "learn-steps.could-not-copied-under": "{from} could not be copied under the working folder",
     "learn-steps.could-not-made": "{work} could not be made",
