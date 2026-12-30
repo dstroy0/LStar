@@ -207,9 +207,21 @@ static inline CarrierPiece carrier_after(CarrierPiece piece, embed_word at)
     return after;
 }
 
+// The `length` bytes at `bytes` as a piece, and an empty piece where the pool gave no bytes. A text gives its size also
+// where the pool cannot meet its bytes, and no read may take that size of an empty text
+static inline CarrierPiece carrier_piece_held(const char *bytes, embed_word length)
+{
+    const CarrierPiece piece = {(bytes != EMBED_NULL) ? bytes : "", (bytes != EMBED_NULL) ? length : 0u};
+    return piece;
+}
+
 // the terminated `text` as a piece
 static inline CarrierPiece carrier_piece_of(const char *text)
 {
+    if (text[0] == '\0')
+    {
+        return CarrierPiece{"", 0u};
+    }
     const CarrierPiece piece = {
         text, EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = text, .cap = PLATFORM_TEXT_TO_TERMINATOR)};
     return piece;

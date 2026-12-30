@@ -405,7 +405,7 @@ static int concepts_counted(PlatformText *concepts, unsigned long long *count, u
     *shared = 0u;
     const char *const bytes = platform_text_bytes(concepts);
     // the text of the concepts is at max what an embed_word counts
-    const CarrierPiece text = {(bytes != EMBED_NULL) ? bytes : "", (embed_word)platform_text_size(concepts)};
+    const CarrierPiece text = carrier_piece_held(bytes, (embed_word)platform_text_size(concepts));
     unsigned long long lines = 0ULL;
     embed_word at = 0u;
     CarrierPiece line;

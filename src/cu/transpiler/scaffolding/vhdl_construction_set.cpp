@@ -378,7 +378,7 @@ static int construction_measure(const Ruleset *rules, const char *package, const
     const unsigned int bindings = (form->parameter_count < 32u) ? (1u << form->parameter_count) : 0u;
     for (unsigned int binding = 0u; (measured == 0) && (failed == 0) && (binding < bindings); binding += 1u)
     {
-        unsigned int bound[CONSTRUCTION_PARAMETERS];
+        unsigned int bound[CONSTRUCTION_PARAMETERS] = {0u};
         if (construction_bound(rules, form, binding, bound, &text) == 0)
         {
             continue;

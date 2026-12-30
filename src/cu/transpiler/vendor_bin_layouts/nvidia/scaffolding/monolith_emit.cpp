@@ -1586,12 +1586,13 @@ static void emit_word_written(unsigned int block, unsigned int count, const Sass
              recorded_difference.text, recorded_bits.text);
 }
 
-// Block `block` of the listing checked against our reader, our assembler and our compiler, printed and recorded. The
-// listing's `line_count` instructions are the movable cell `lines`, and the call reads each one out of it by its place
-static void emit_block(const void *lines, unsigned long long line_count, unsigned int block, const SassMachine *machine,
+// The block of precept `precept` of the listing, checked against our reader, our assembler and our compiler, printed and
+// recorded. The listing's `line_count` instructions are the movable cell `lines`, and the call reads each one out of it
+// by its place
+static void emit_block(const void *lines, unsigned long long line_count, unsigned int precept, const SassMachine *machine,
                        const Ruleset *rules)
 {
-    const unsigned int precept = block - 1u;
+    const unsigned int block = precept + 1u;
     unsigned int count = 0u;
     int inside = 0;
     for (unsigned long long at = 0ULL; at < line_count; at += 1ULL)
@@ -1818,9 +1819,9 @@ int program_main(int count, char **arguments)
     int status = 0;
     if (all)
     {
-        for (unsigned int block = 1u; block <= PRECEPT_COUNT; block += 1u)
+        for (unsigned int precept = 0u; precept < PRECEPT_COUNT; precept += 1u)
         {
-            emit_block(lines, line_count, block, &machine, rules);
+            emit_block(lines, line_count, precept, &machine, rules);
         }
         status = emit_record(arguments[3], arguments[1]) ? 0 : 1;
     }
@@ -1841,7 +1842,7 @@ int program_main(int count, char **arguments)
         }
         else
         {
-            emit_block(lines, line_count, block, &machine, rules);
+            emit_block(lines, line_count, block - 1u, &machine, rules);
         }
     }
     platform_text_ended(&s_record);

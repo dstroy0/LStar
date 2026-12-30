@@ -282,7 +282,7 @@ static void stall_wide_ways(const char *engine, const char *machine_path, const 
     (void)mmgr_line_finish(&chain_line);
     embed_word chain_size = 0u;
     char *const chain_bytes = run_file_read(chain_path, &chain_size);
-    const CarrierPiece chain_text = {(chain_bytes != EMBED_NULL) ? chain_bytes : "", chain_size};
+    const CarrierPiece chain_text = carrier_piece_held(chain_bytes, chain_size);
     // the chain's lines, one cell taken at their count
     unsigned long long line_count = 0ULL;
     embed_word cut = 0u;
@@ -431,7 +431,7 @@ static void stall_wide_ways(const char *engine, const char *machine_path, const 
         // the way's last line, and the operation its first word names
         const unsigned long long way_size = platform_text_size(&ways[way_at]);
         const char *const way_bytes = platform_text_bytes(&ways[way_at]);
-        const CarrierPiece way_text = {(way_bytes != EMBED_NULL) ? way_bytes : "", (embed_word)way_size};
+        const CarrierPiece way_text = carrier_piece_held(way_bytes, (embed_word)way_size);
         CarrierPiece last_line = {way_text.text, 0u};
         int any_line = 0;
         embed_word way_cut = 0u;

@@ -138,7 +138,7 @@ int program_main(int count, char **words)
         mmio_close(device);
         return 2;
     }
-    QryShared *const run = qry_member_run();
+    const QryShared *const run = qry_member_run();
     char plan[64];
     VerbaLinea formed_line_1 = mmgr_line_over(plan, EMBED_SIZEOF(plan));
     mmgr_line_put(&formed_line_1, "clock ");

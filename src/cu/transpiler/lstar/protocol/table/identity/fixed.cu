@@ -360,15 +360,15 @@ int identity_fixed(const char *engine, const char *answers, const char *ksc, con
         platform_line_out_ended();
     }
     // what each register contains at the probe place, each type's row the lowest register that holds it
-    unsigned int word_0[RUN_CASES_MAX];
-    unsigned int word_1[RUN_CASES_MAX];
+    unsigned int word_0[RUN_CASES_MAX] = {0u};
+    unsigned int word_1[RUN_CASES_MAX] = {0u};
     for (unsigned int at = 0u; at < s_question.cases; at += 1u)
     {
         word_0[at] = s_question.word[at][0];
         word_1[at] = s_question.word[at][1];
     }
-    // the types the mode reads a register as so far, each once
-    int given[FIXED_CASE_WORD_1 + 1u] = {0};
+    // the types the mode reads a register as so far, each once, a bit for each
+    unsigned int given = 0u;
     unsigned int given_count = 0u;
     for (unsigned int number = 0u; number < registers; number += 1u)
     {
@@ -409,11 +409,11 @@ int identity_fixed(const char *engine, const char *answers, const char *ksc, con
             mmgr_line_ch(output_line, '\n');
             platform_line_out_ended();
         }
-        if ((type == FIXED_NOTHING) || (given[type] != 0))
+        if ((type == FIXED_NOTHING) || (((given >> (unsigned int)type) & 1u) != 0u))
         {
             continue;
         }
-        given[type] = 1;
+        given |= 1u << (unsigned int)type;
         given_count += 1u;
         row_line = mmgr_line_over(row, EMBED_SIZEOF(row));
         mmgr_line_put(&row_line, "run answers ");

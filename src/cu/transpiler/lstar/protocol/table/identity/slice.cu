@@ -540,11 +540,13 @@ int identity_slice(const char *listing, const char *manifest, const char *stick_
     // the stick's text, kept until the run writes the host's questions from it
     embed_word stick_size = 0u;
     char *const stick_bytes = run_file_read(stick_path, &stick_size);
+#if defined(_WIN32)
     if (stick_bytes != EMBED_NULL)
     {
         identity_text_mode(stick_bytes, &stick_size);
     }
-    const CarrierPiece stick = {(stick_bytes != EMBED_NULL) ? stick_bytes : "", stick_size};
+#endif
+    const CarrierPiece stick = carrier_piece_held(stick_bytes, stick_size);
     // the numbers the host computes, at max two a slice and one a question, and the identities of the slices
     PlatformArray queried;
     PlatformArray identities;

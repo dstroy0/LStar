@@ -302,7 +302,9 @@ static void facts_read(const Decoding *decoding, CarrierPiece line, LogState *st
 // reads
 static void log_line_read(Decoding *decoding, CarrierPiece line, LogState *state)
 {
-    LoggedPut *const last = (decoding->put_count != 0ULL) ? &decoding->puts[decoding->put_count - 1ULL] : EMBED_NULL;
+    // the put before the line, where the log gave one
+    const int any_put = (decoding->put_count != 0ULL) ? 1 : 0;
+    LoggedPut *const last = &decoding->puts[any_put ? (decoding->put_count - 1ULL) : 0ULL];
     CarrierPiece to;
     CarrierPiece from;
     CarrierPiece address;
@@ -314,7 +316,7 @@ static void log_line_read(Decoding *decoding, CarrierPiece line, LogState *state
     {
         facts_read(decoding, line, state);
     }
-    else if ((last != EMBED_NULL) && decoder_begins(line, "binds"))
+    else if (any_put && decoder_begins(line, "binds"))
     {
         decoding->pairs[last->pair].metas |= decoder_name_bit(carrier_piece_of("structural_coherence"));
     }
@@ -337,7 +339,7 @@ static void log_line_read(Decoding *decoding, CarrierPiece line, LogState *state
     else if (log_put_line(line, &to, &from, &address))
     {
         const DecoderPair *const pair = decoding->pair_of(decoder_key(from, to));
-        if (last != EMBED_NULL)
+        if (any_put)
         {
             // the lines beneath the put above end where this line begins
             last->block.length = (embed_word)(line.text - last->block.text);

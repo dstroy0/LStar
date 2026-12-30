@@ -175,8 +175,13 @@ int sass_query_text(const char *was, const char *instruction, char *text, embed_
     const char *walk = was;
     while ((*walk != '\0') && (at < (room - 1u)))
     {
-        const embed_word length = EMBED_CALL(cellul.span_not, CatenaFinitaCfg, .src = walk,
-                                             .cap = PLATFORM_TEXT_TO_TERMINATOR, .other = "\n");
+        const char *const end =
+            EMBED_CALL(cellul.chr, CatenaFinitaCfg, .src = walk, .cap = PLATFORM_TEXT_TO_TERMINATOR, .byte = '\n');
+        // the line's end lies in the text, at or past its start
+        const embed_word length =
+            (end != EMBED_NULL)
+                ? (embed_word)(end - walk)
+                : EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = walk, .cap = PLATFORM_TEXT_TO_TERMINATOR);
         const char *const chosen =
             (EMBED_CALL(cellul.starts, CatenaFinitaCfg, .src = walk, .cap = PLATFORM_TEXT_TO_TERMINATOR,
                         .other = "IADD3 ", .ci = EMBED_FALSE))
@@ -193,7 +198,7 @@ int sass_query_text(const char *was, const char *instruction, char *text, embed_
             text[at] = '\n';
             at += 1u;
         }
-        walk += length + ((walk[length] == '\n') ? 1u : 0u);
+        walk = (end != EMBED_NULL) ? (end + 1) : "";
     }
     text[at] = '\0';
     return put;

@@ -1039,7 +1039,7 @@ static void engine_listing_made(const StickText *text, int filling, unsigned int
 {
     *kernels = 0u;
     *operations = 0u;
-    StickKernel *kernel = EMBED_NULL;
+    StickKernel *kernel = s_kernel;
     for (embed_word at = 0u; at < text->size;)
     {
         StickPiece line;

@@ -64,7 +64,7 @@ unsigned int hadamard_sweep_covers(unsigned int links, unsigned int seed, unsign
     {
         return 0u;
     }
-    unsigned char order[HADAMARD_ORDER_LINKS_MAX];
+    unsigned char order[HADAMARD_ORDER_LINKS_MAX] = {0u};
     for (unsigned int at = 0u; at < links; at += 1u)
     {
         // a link index is under HADAMARD_ORDER_LINKS_MAX, which a byte represents

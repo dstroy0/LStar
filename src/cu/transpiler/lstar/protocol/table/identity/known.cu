@@ -536,12 +536,12 @@ int identity_permute(const char *listing, const char *manifest, const char *fold
             const Link *const own = &current->chain[link];
             const unsigned int root = category_root(&categories, type_place(&categories, own->type.text));
             const unsigned int category_at = categories.category_of_root[root];
-            const Category *const category =
-                (category_at != CATEGORY_NONE) ? &categories.categories[category_at] : EMBED_NULL;
-            for (unsigned int member_at = 0u; (category != EMBED_NULL) && (member_at < category->count);
-                 member_at += 1u)
+            // a type of no category has no other member
+            const Category category =
+                (category_at != CATEGORY_NONE) ? categories.categories[category_at] : Category{};
+            for (unsigned int member_at = 0u; member_at < category.count; member_at += 1u)
             {
-                const unsigned int member = categories.members[category->first + member_at].type;
+                const unsigned int member = categories.members[category.first + member_at].type;
                 const TypeFirst *const at = &categories.types[member];
                 const Link *const source = &questions.question[at->question].chain[at->link];
                 if (identity_same(at->type, own->type.text) || (source->named_count != own->named_count))

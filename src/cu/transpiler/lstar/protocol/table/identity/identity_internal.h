@@ -340,9 +340,10 @@ static inline void identity_replaced(PlatformText *text, const TablePattern *pat
 {
     PlatformText replaced;
     identity_text_begun(&replaced);
-    const unsigned long long size = platform_text_size(text);
-    const char *const bytes = platform_text_bytes(text);
-    table_replaced(pattern, (bytes != EMBED_NULL) ? bytes : "", (embed_word)size, replacement, &replaced);
+    // a text is at max what an embed_word counts
+    const embed_word size = (embed_word)platform_text_size(text);
+    const CarrierPiece whole = carrier_piece_held(platform_text_bytes(text), size);
+    table_replaced(pattern, whole.text, whole.length, replacement, &replaced);
     platform_text_reset(text);
     identity_text_put(text, &replaced);
     platform_text_ended(&replaced);
@@ -404,11 +405,11 @@ static inline int identity_line_next(CarrierPiece text, embed_word *at, CarrierP
     return 1;
 }
 
+#if defined(_WIN32)
 // The bytes of a file read whole as a stream of text mode reads them, in place, with the count into `size`. On
 // Windows that stream reads a carriage return before a line feed as the line feed alone
 static inline void identity_text_mode(char *text, embed_word *size)
 {
-#if defined(_WIN32)
     embed_word retained = 0u;
     for (embed_word at = 0u; at < *size; at += 1u)
     {
@@ -421,11 +422,8 @@ static inline void identity_text_mode(char *text, embed_word *size)
     }
     text[retained] = '\0';
     *size = retained;
-#else
-    (void)text;
-    (void)size;
-#endif
 }
+#endif
 
 // the bytes that identity_space takes as spaces, for a span over them
 #define IDENTITY_SPACES " \t\n\r\v\f"

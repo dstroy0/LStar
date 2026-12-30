@@ -226,7 +226,7 @@ static int forms_gathered(int count, char **files, PlatformArray *gathered)
             (void)ruleset_bytes_read(s_paths[at], &file_text);
             const unsigned long long file_size = platform_text_size(&file_text);
             const char *const file_bytes = platform_text_bytes(&file_text);
-            const CarrierPiece file = {(file_bytes != EMBED_NULL) ? file_bytes : "", (embed_word)file_size};
+            const CarrierPiece file = carrier_piece_held(file_bytes, (embed_word)file_size);
             whole = pipe_forms_read(file, gathered);
             platform_text_ended(&file_text);
         }
@@ -487,11 +487,7 @@ static void file_carrier_said(RunWritten *file, const char *head, const Carrier 
 static SliceRow *slice_rows_read(CarrierPiece text, unsigned long long *count)
 {
     *count = 0ULL;
-    unsigned long long lines = 1ULL;
-    for (embed_word at = 0u; at < text.length; at += 1u)
-    {
-        lines += (text.text[at] == '\n') ? 1ULL : 0ULL;
-    }
+    const unsigned long long lines = 1ULL + carrier_separators_counted(text, '\n');
     SliceRow *const rows = (SliceRow *)platform_cell_cleared(lines, EMBED_SIZEOF(SliceRow),
                                                              platform_place_g_program_owner, PLATFORM_TIER_TEMPORARY);
     if (rows == EMBED_NULL)
@@ -795,7 +791,7 @@ static int read_held_read(const char *folder, int count, char **files, ReadHeld 
     // the chain, the max basal member first
     embed_word slices_size = 0u;
     held->slices = run_blob_read("slices.txt", &slices_size);
-    const CarrierPiece slices_text = {(held->slices != EMBED_NULL) ? held->slices : "", slices_size};
+    const CarrierPiece slices_text = carrier_piece_held(held->slices, slices_size);
     unsigned long long row_count = 0ULL;
     held->rows = slice_rows_read(slices_text, &row_count);
     held->addressed =
@@ -841,7 +837,7 @@ int identity_read(const char *folder, const char *klq, int count, char **files)
     {
         embed_word size = 0u;
         char *const klq_text = run_file_read(klq, &size);
-        const CarrierPiece text = {(klq_text != EMBED_NULL) ? klq_text : "", size};
+        const CarrierPiece text = carrier_piece_held(klq_text, size);
         embed_word cut = 0u;
         CarrierPiece line;
         while (carrier_piece_next(text, '\n', &cut, &line) &&
@@ -868,7 +864,7 @@ int identity_read(const char *folder, const char *klq, int count, char **files)
     {
         embed_word size = 0u;
         char *const blob = run_blob_read("chains.txt", &size);
-        const CarrierPiece text = {(blob != EMBED_NULL) ? blob : "", size};
+        const CarrierPiece text = carrier_piece_held(blob, size);
         embed_word cut = 0u;
         CarrierPiece chain_line;
         while (carrier_piece_next(text, '\n', &cut, &chain_line))
@@ -1008,7 +1004,7 @@ int candidates_read(const char *path, Questions *candidates)
     const embed_word stem_length =
         (dot != EMBED_NULL) ? (embed_word)(dot - stem)
                             : EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = stem, .cap = PLATFORM_TEXT_TO_TERMINATOR);
-    const CarrierPiece text = {(file != EMBED_NULL) ? file : "", size};
+    const CarrierPiece text = carrier_piece_held(file, size);
     // Two walks of the file. The first counts its candidates and its links. The second fills the three cells of the
     // candidates, each taken once at its count. A link before any function begins a candidate named for the stem
     unsigned long long counts[2] = {0ULL, 0ULL};

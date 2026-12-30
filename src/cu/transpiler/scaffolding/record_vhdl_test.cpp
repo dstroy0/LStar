@@ -536,7 +536,7 @@ static void vhdl_run(void *context, const HostProgram *host_program, int reuse, 
     CycleRecordHostRequest request;
     EMBED_CALL(memor.set, MemoriaCfg, .dst = &request, .bytes = EMBED_SIZEOF(request), .val = 0);
     request.layout = layout;
-    for (unsigned int member = 0u; member < layout->members; member += 1u)
+    for (unsigned int member = 0u; member < host_program->members; member += 1u)
     {
         request.in[member] = atoms[member];
         request.bodies[member] = bodies[member];
@@ -547,7 +547,7 @@ static void vhdl_run(void *context, const HostProgram *host_program, int reuse, 
     request.error = &loaded.error;
     const long ran = cycle_record_run_host(&request);
     program->inputs = HOST_TEST_FNV_BASIS;
-    for (unsigned int member = 0u; member < layout->members; member += 1u)
+    for (unsigned int member = 0u; member < host_program->members; member += 1u)
     {
         program->inputs ^= host_digest(atoms[member], bodies[member] * layout->in_limbs[member]);
     }

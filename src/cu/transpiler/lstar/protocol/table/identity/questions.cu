@@ -509,7 +509,7 @@ static QuestionNamed *manifest_read(const char *manifest, unsigned long long *co
     *count = 0ULL;
     embed_word manifest_size = 0u;
     char *const table = run_file_read(manifest, &manifest_size);
-    const CarrierPiece rows = {(table != EMBED_NULL) ? table : "", manifest_size};
+    const CarrierPiece rows = carrier_piece_held(table, manifest_size);
     QuestionNamed *named = EMBED_NULL;
     // two walks: the first counts the rows, and the second fills one cell taken once at that count
     for (unsigned int walk = 0u; walk < 2u; walk += 1u)

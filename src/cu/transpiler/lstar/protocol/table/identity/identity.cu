@@ -250,9 +250,10 @@ static inline int shape_held(PlatformText *shapes, const char *shape, embed_word
 // new
 static inline int shape_added(PlatformText *shapes, PlatformText *shape)
 {
-    const unsigned long long size = platform_text_size(shape);
-    const char *const bytes = platform_text_bytes(shape);
-    if (shape_held(shapes, (bytes != EMBED_NULL) ? bytes : "", (embed_word)size))
+    // a shape is far below what an embed_word counts
+    const embed_word size = (embed_word)platform_text_size(shape);
+    const CarrierPiece whole = carrier_piece_held(platform_text_bytes(shape), size);
+    if (shape_held(shapes, whole.text, whole.length))
     {
         return 0;
     }
@@ -472,8 +473,8 @@ void stall_bits_write(IdentityCode *code, unsigned long long index, StallField f
     {
         const unsigned int at = field.first + bit;
         unsigned char *const byte = &bytes[(index * 16ULL) + (at / 8u)];
-        const unsigned char mask = (unsigned char)(1u << (at % 8u));
-        *byte = (unsigned char)(((value >> bit) & 1ULL) ? (*byte | mask) : (*byte & ~mask));
+        const unsigned char placed = (unsigned char)(1u << (at % 8u));
+        *byte = (unsigned char)(((value >> bit) & 1ULL) ? (*byte | placed) : (*byte & ~placed));
     }
 }
 
@@ -1118,12 +1119,7 @@ static const PieceEntry *piece_entry_of(const PieceEntry *entries, unsigned long
 // the lines of `text` counted, for the entries a cell holds
 static unsigned long long text_line_count(CarrierPiece text)
 {
-    unsigned long long lines = 1ULL;
-    for (embed_word at = 0u; at < text.length; at += 1u)
-    {
-        lines += (text.text[at] == '\n') ? 1ULL : 0ULL;
-    }
-    return lines;
+    return 1ULL + carrier_separators_counted(text, '\n');
 }
 
 // The engine's note of each question it writes no chain for, from its engine.tsv, into `notes`, which holds the text's
@@ -1236,10 +1232,10 @@ int identity_queue(const char *engine, const char *answers, const char *ksc, con
     const IdentityPath notes_path = identity_path_joined(engine, "/engine.tsv");
     embed_word notes_size = 0u;
     held.notes_text = run_file_read(notes_path.text, &notes_size);
-    const CarrierPiece notes_text = {(held.notes_text != EMBED_NULL) ? held.notes_text : "", notes_size};
+    const CarrierPiece notes_text = carrier_piece_held(held.notes_text, notes_size);
     embed_word manifest_size = 0u;
     held.manifest_text = run_file_read(manifest, &manifest_size);
-    const CarrierPiece entries = {(held.manifest_text != EMBED_NULL) ? held.manifest_text : "", manifest_size};
+    const CarrierPiece entries = carrier_piece_held(held.manifest_text, manifest_size);
     const unsigned long long entry_lines = text_line_count(entries);
     held.notes = (PieceEntry *)platform_cell_taken(text_line_count(notes_text) * EMBED_SIZEOF(PieceEntry),
                                                    platform_place_g_program_owner, PLATFORM_TIER_TEMPORARY);
@@ -1559,7 +1555,7 @@ int identity_text(const char *engine, const char *answers, const char *ksc, cons
     // each side's text by its number, pieces of the manifest's text, a side given twice at its last number
     embed_word manifest_size = 0u;
     char *const listed = run_file_read(manifest, &manifest_size);
-    const CarrierPiece listed_text = {(listed != EMBED_NULL) ? listed : "", manifest_size};
+    const CarrierPiece listed_text = carrier_piece_held(listed, manifest_size);
     PieceEntry *const numbered =
         (PieceEntry *)platform_cell_taken(text_line_count(listed_text) * EMBED_SIZEOF(PieceEntry),
                                           platform_place_g_program_owner, PLATFORM_TIER_TEMPORARY);
@@ -1583,7 +1579,7 @@ int identity_text(const char *engine, const char *answers, const char *ksc, cons
     }
     embed_word bridge_size = 0u;
     char *const bridge_text = run_file_read(klq, &bridge_size);
-    const CarrierPiece bridge = {(bridge_text != EMBED_NULL) ? bridge_text : "", bridge_size};
+    const CarrierPiece bridge = carrier_piece_held(bridge_text, bridge_size);
     if ((numbered == EMBED_NULL) || !run_channel_open(carrier, 60000000ULL))
     {
         platform_cell_released(bridge_text, platform_place_g_program_owner);
@@ -3794,9 +3790,11 @@ int stall_alike(const IdentityCode *code, const HostCases *host, const unsigned 
 }
 
 // The answers of one line of the host's blob from `at`, each a piece of the line, into `chain`, after the `count` it
-// holds already, at max IDENTITY_CASES. Each answer's end is kept in `ends`, for the terminator the caller writes after
+// holds already, at max IDENTITY_CASES. Each answer's end is kept in `ends`, as its place past the start of the text at
+// `text` that holds the line. The caller writes the terminator there after
 // the walk. The answer is the count of words the line holds from `at`
-static unsigned long long host_line_read(CarrierPiece line, embed_word at, HostCases *chain, char **ends)
+static unsigned long long host_line_read(const char *text, CarrierPiece line, embed_word at, HostCases *chain,
+                                         unsigned long long *ends)
 {
     unsigned long long words = 0ULL;
     CarrierPiece answer;
@@ -3805,8 +3803,8 @@ static unsigned long long host_line_read(CarrierPiece line, embed_word at, HostC
         if (chain->count < IDENTITY_CASES)
         {
             chain->answer[chain->count] = answer.text;
-            // the word lies in the line, which lies in the blob the caller holds and writes
-            ends[chain->count] = (char *)&answer.text[answer.length];
+            // the word lies in the line, and the line lies in the text
+            ends[chain->count] = (unsigned long long)(answer.text - text) + answer.length;
             chain->count += 1u;
         }
         words += 1ULL;
@@ -3832,8 +3830,9 @@ int host_answers_read(const char *answers, int whole, HostAnswers *host)
                       ? (HostCases *)platform_cell_cleared(lines, EMBED_SIZEOF(HostCases),
                                                            platform_place_g_program_owner, PLATFORM_TIER_PERSISTENT)
                       : EMBED_NULL;
-    char **const ends = (char **)platform_cell_taken(IDENTITY_CASES * EMBED_SIZEOF(char *),
-                                                     platform_place_g_program_owner, PLATFORM_TIER_TEMPORARY);
+    unsigned long long *const ends =
+        (unsigned long long *)platform_cell_taken(IDENTITY_CASES * EMBED_SIZEOF(unsigned long long),
+                                                  platform_place_g_program_owner, PLATFORM_TIER_TEMPORARY);
     if ((host->chain == EMBED_NULL) || (ends == EMBED_NULL))
     {
         platform_cell_released(ends, platform_place_g_program_owner);
@@ -3856,14 +3855,14 @@ int host_answers_read(const char *answers, int whole, HostAnswers *host)
             continue;
         }
         chain->count = 0u;
-        const unsigned long long words = host_line_read(line, at, chain, ends);
+        const unsigned long long words = host_line_read(host->text, line, at, chain, ends);
         if (whole && (words != IDENTITY_CASES))
         {
             continue;
         }
         for (unsigned int each = 0u; each < chain->count; each += 1u)
         {
-            *ends[each] = '\0';
+            host->text[ends[each]] = '\0';
         }
         host->count += 1ULL;
     }
@@ -4329,7 +4328,7 @@ static void ruleset_parameter_names(const Ruleset *rules, const char *form, Form
     (void)mmgr_line_finish(&error);
     const unsigned long long size = platform_text_size(&read);
     const char *const bytes = platform_text_bytes(&read);
-    const CarrierPiece text = {(bytes != EMBED_NULL) ? bytes : "", (embed_word)size};
+    const CarrierPiece text = carrier_piece_held(bytes, (embed_word)size);
     embed_word cut = 0u;
     CarrierPiece line;
     while (carrier_piece_next(text, '\n', &cut, &line))
@@ -6118,8 +6117,7 @@ void arrangement_probes(const char *engine, const HostAnswers *host, const char 
             }
             const unsigned long long located_size = platform_text_size(&located);
             const char *const located_bytes = platform_text_bytes(&located);
-            const CarrierPiece located_piece = {(located_bytes != EMBED_NULL) ? located_bytes : "",
-                                                (embed_word)located_size};
+            const CarrierPiece located_piece = carrier_piece_held(located_bytes, (embed_word)located_size);
             arrangement_pairs_probed(machine_path, &at_link, row, before_text, ones_text, located_piece, past, ahead,
                                      stall, longest, excluded, excluded_count, max, &probed, queries, codes);
             platform_text_ended(&located);
@@ -6401,12 +6399,8 @@ static int bridge_read(const char *klq, PairWork *work)
 {
     embed_word size = 0u;
     work->bridge_text = run_file_read(klq, &size);
-    const CarrierPiece text = {(work->bridge_text != EMBED_NULL) ? work->bridge_text : "", size};
-    unsigned long long lines = 1ULL;
-    for (embed_word at = 0u; at < size; at += 1u)
-    {
-        lines += (text.text[at] == '\n') ? 1ULL : 0ULL;
-    }
+    const CarrierPiece text = carrier_piece_held(work->bridge_text, size);
+    const unsigned long long lines = 1ULL + carrier_separators_counted(text, '\n');
     work->bridge = (CarrierPiece *)platform_cell_taken(lines * EMBED_SIZEOF(CarrierPiece),
                                                        platform_place_g_program_owner, PLATFORM_TIER_PERSISTENT);
     work->keys = (CarrierPiece *)platform_cell_taken(lines * EMBED_SIZEOF(CarrierPiece), platform_place_g_program_owner,
@@ -6566,18 +6560,13 @@ static unsigned long long pairs_read(const PairWork *work, unsigned long long en
         identity_text_begun(&second_text);
         (void)marked(work->sass, pair->first.text, &names, &first_text);
         (void)marked(work->sass, pair->second.text, &names, &second_text);
-        const char *const first_bytes = platform_text_bytes(&first_text);
-        const char *const first_marked = (first_bytes != EMBED_NULL) ? first_bytes : "";
-        unsigned long long reads = record_hash(
-            first_marked,
-            EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = first_marked, .cap = PLATFORM_TEXT_TO_TERMINATOR) + 1u,
-            engine_read);
-        const char *const second_bytes = platform_text_bytes(&second_text);
-        const char *const second_marked = (second_bytes != EMBED_NULL) ? second_bytes : "";
-        reads = record_hash(
-            second_marked,
-            EMBED_CALL(cellul.len, CatenaFinitaCfg, .src = second_marked, .cap = PLATFORM_TEXT_TO_TERMINATOR) + 1u,
-            reads);
+        // a form's text is far below what an embed_word counts, and the hash takes its terminator too
+        const embed_word first_size = (embed_word)platform_text_size(&first_text);
+        const embed_word second_size = (embed_word)platform_text_size(&second_text);
+        const CarrierPiece first_marked = carrier_piece_held(platform_text_bytes(&first_text), first_size);
+        const CarrierPiece second_marked = carrier_piece_held(platform_text_bytes(&second_text), second_size);
+        unsigned long long reads = record_hash(first_marked.text, first_marked.length + 1u, engine_read);
+        reads = record_hash(second_marked.text, second_marked.length + 1u, reads);
         platform_text_ended(&second_text);
         platform_text_ended(&first_text);
         VerbaLinea hashed_line = mmgr_line_over(pair->reads, EMBED_SIZEOF(pair->reads));
@@ -6607,7 +6596,7 @@ static unsigned long long pairs_read(const PairWork *work, unsigned long long en
 
 // The rounds. Each pair not yet put runs in its turn until it queries or its put ends. The round answers the queries it
 // took together. The rounds loop while any pair's put goes on, and end once every pair's put ends
-static void pairs_rounds(PairPut *pairs, unsigned long long pair_count, unsigned long long left)
+static void pairs_rounds(const PairPut *pairs, unsigned long long pair_count, unsigned long long left)
 {
     unsigned int round = 0u;
     PlatformArray carried;
@@ -7708,7 +7697,8 @@ static int stand_in_arguments(const PutForms *forms, const PairGiven *given, Ide
         const unsigned int through =
             (aligned_piece.length >= 2u) ? (unsigned int)(unsigned char)(aligned_piece.text[1] - 'A') : FORM_NAMES_MAX;
         const int marked_binding = aligned && (aligned_piece.length != 0u) && (aligned_piece.text[0] == '\x01');
-        const IdentityName *const by_form = (forms->unified && marked_binding && (through < forms->from_names.count))
+        const IdentityName *const by_form = (forms->unified && marked_binding && (through < FORM_NAMES_MAX) &&
+                                          (through < forms->from_names.count))
                                                 ? pair_given_of(given, forms->from_names.name[through].text)
                                                 : EMBED_NULL;
         if (direct != EMBED_NULL)
@@ -7845,11 +7835,12 @@ int PairWork::put(const char *from, const char *to, PairVerdict *verdict)
             ended = 1;
             continue;
         }
-        const unsigned long long located_size = platform_text_size(&located_text);
-        const char *const located_bytes = platform_text_bytes(&located_text);
-        const char *const located = (located_bytes != EMBED_NULL) ? located_bytes : "";
+        // a link's text is far below what an embed_word counts
+        const embed_word located_size = (embed_word)platform_text_size(&located_text);
+        const CarrierPiece located_piece = carrier_piece_held(platform_text_bytes(&located_text), located_size);
+        const char *const located = located_piece.text;
         // a link the stand-in writes as it was is no query
-        if ((located_size == found.length) &&
+        if ((located_piece.length == found.length) &&
             (EMBED_CALL(memor.cmp, MemoriaCfg, .src = located, .other = found.text, .bytes = found.length) == 0))
         {
             chose("unchanged", link_address);
@@ -8118,7 +8109,9 @@ static int arguments_of(const FormNames *names, int unified, const FormBinding *
         const unsigned int other =
             (aligned_piece.length >= 2u) ? (unsigned int)(unsigned char)(aligned_piece.text[1] - 'A') : FORM_NAMES_MAX;
         const IdentityName *const through =
-            (other < other_names->count) ? pair_given_of(given, other_names->name[other].text) : EMBED_NULL;
+            ((other < FORM_NAMES_MAX) && (other < other_names->count))
+                ? pair_given_of(given, other_names->name[other].text)
+                : EMBED_NULL;
         if (through == EMBED_NULL)
         {
             return 0;

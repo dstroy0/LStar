@@ -226,8 +226,7 @@ static int identity_last(const char *engine, const char *answers, const char *ks
     (void)mmgr_line_finish(&blob_line);
     run_written_begun(&table, identity_path_joined(folder, blob_path).text, 0);
     // a number is the walk's to query where no probe uses it
-    const auto renamed_alike = [&host, &turned, &queries, &table, probe_count, group, fields,
-                                token](long long number) {
+    const auto renamed_alike = [&host, &turned, &queries, &table, probe_count, group, token](long long number) {
         for (unsigned int at = 0u; at < probe_count; at += 1u)
         {
             if (register_probe_names(&s_probes[at], (unsigned long long)number))

@@ -267,6 +267,12 @@ static inline const char *table_walk_group(const TableWalk *walk, unsigned int g
     return table_group(&walk->match, group, walk->text, length);
 }
 
+// the next dollar sign of the terminated `text` [BORROWS], or EMBED_NULL where it has none
+static inline const char *table_sign_next(const char *text)
+{
+    return EMBED_CALL(cellul.chr, CatenaFinitaCfg, .src = text, .cap = PLATFORM_TEXT_TO_TERMINATOR, .byte = '$');
+}
+
 // The `length` bytes of `text` with each match of `pattern` replaced by `replacement`, onto `out`
 static inline void table_replaced(const TablePattern *pattern, const char *text, embed_word length,
                                   const char *replacement, PlatformText *out)
@@ -280,38 +286,33 @@ static inline void table_replaced(const TablePattern *pattern, const char *text,
         const RegexpSpan whole = match.group[0];
         (void)mmgr_line_put_n(&out->line, &text[at], (embed_word)(whole.from - at));
         // each run of the replacement up to a dollar sign as it is, then the dollar sign read with the byte after it
-        for (const char *each = replacement; *each != '\0'; each += 1)
+        const char *each = replacement;
+        const char *sign = table_sign_next(each);
+        while (sign != EMBED_NULL)
         {
-            const embed_word plain = EMBED_CALL(cellul.span_not, CatenaFinitaCfg, .src = each,
-                                                .cap = PLATFORM_TEXT_TO_TERMINATOR, .other = "$");
-            (void)mmgr_line_put_n(&out->line, each, plain);
-            each += plain;
-            if (each[0] == '\0')
-            {
-                break;
-            }
-            if ((each[0] == '$') && (each[1] == '&'))
+            // the sign lies in the replacement, at or past `each`
+            (void)mmgr_line_put_n(&out->line, each, (embed_word)(sign - each));
+            const char named = sign[1];
+            if (named == '&')
             {
                 (void)mmgr_line_put_n(&out->line, &text[whole.from], (embed_word)(whole.to - whole.from));
-                each += 1;
             }
-            else if ((each[0] == '$') && (each[1] >= '1') && (each[1] <= '9'))
+            else if ((named >= '1') && (named <= '9'))
             {
                 embed_word group_length = 0u;
-                const char *const group = table_group(&match, (unsigned int)(each[1] - '0'), text, &group_length);
+                const char *const group = table_group(&match, (unsigned int)(named - '0'), text, &group_length);
                 (void)mmgr_line_put_n(&out->line, group, group_length);
-                each += 1;
-            }
-            else if ((each[0] == '$') && (each[1] == '$'))
-            {
-                mmgr_line_ch(&out->line, '$');
-                each += 1;
             }
             else
             {
-                mmgr_line_ch(&out->line, each[0]);
+                mmgr_line_ch(&out->line, '$');
             }
+            // a sign before any other byte goes as it is, and that byte is the start of the next run
+            const int paired = (named == '&') || (named == '$') || ((named >= '1') && (named <= '9'));
+            each = &sign[paired ? 2 : 1];
+            sign = table_sign_next(each);
         }
+        mmgr_line_put(&out->line, each);
         if (whole.to == whole.from)
         {
             // a match of no characters: the character after it goes as it is, and the search goes on past it

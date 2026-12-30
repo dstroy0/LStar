@@ -1948,7 +1948,7 @@ static int s_stick_room = 0;
 // `count` texts taken off the top of s_texts [BORROWS], EMBED_NULL where they find no room
 static StickExpr *stick_texts_taken(unsigned int count)
 {
-    if ((s_text_top + count) > STICK_TEXTS_MAX)
+    if ((s_text_top > STICK_TEXTS_MAX) || (count > (STICK_TEXTS_MAX - s_text_top)))
     {
         s_stick_room = 1;
         return EMBED_NULL;
@@ -2376,23 +2376,28 @@ struct StickKernel // NOSONAR
     // the typed expression `named` holds of `name` [BORROWS], EMBED_NULL where it holds none
     static StickNamed *named_of(StickNamed *named, unsigned int count, const char *name)
     {
-        for (unsigned int at = 0u; at < count; at += 1u)
+        const unsigned int place = named_place(named, count, name);
+        return (place < count) ? &named[place] : EMBED_NULL;
+    }
+
+    // the place in `named` of the expression it holds of `name`, `count` where it holds none
+    static unsigned int named_place(const StickNamed *named, unsigned int count, const char *name)
+    {
+        unsigned int place = 0u;
+        while ((place < count) && !stick_same(named[place].name.text, name))
         {
-            if (stick_same(named[at].name.text, name))
-            {
-                return &named[at];
-            }
+            place += 1u;
         }
-        return EMBED_NULL;
+        return place;
     }
 
     // `typed` stored by `name` in `named`, in place of what it had before
     void named_put(StickNamed *named, unsigned int *count, const char *name, const StickTyped &typed) const
     {
-        StickNamed *const held = named_of(named, *count, name);
-        if (held != EMBED_NULL)
+        const unsigned int place = named_place(named, *count, name);
+        if (place < *count)
         {
-            held->typed = typed;
+            named[place].typed = typed;
             return;
         }
         if (*count >= named_room)
@@ -4034,7 +4039,7 @@ struct StickKernel // NOSONAR
     void text_replaced(PlatformText *from)
     {
         const char *const bytes = platform_text_bytes(from);
-        const unsigned long long size = platform_text_size(from);
+        const unsigned long long size = (bytes != EMBED_NULL) ? platform_text_size(from) : 0ULL;
         platform_text_reset(&text);
         // a kernel's text is at max what an embed_word counts
         (void)mmgr_line_put_n(&text.line, (bytes != EMBED_NULL) ? bytes : "", (embed_word)size);
@@ -6026,7 +6031,7 @@ static unsigned int stick_kernel_filed(const StickSource *source, const Ruleset 
         STICK_ADD(trace_name, ".trace");
         const char *const trace_bytes = platform_text_bytes(&s_trace);
         (void)qry_member_append(trace_name.text, (trace_bytes != EMBED_NULL) ? trace_bytes : "",
-                                platform_text_size(&s_trace), QRY_ORDINARY);
+                                (trace_bytes != EMBED_NULL) ? platform_text_size(&s_trace) : 0ULL, QRY_ORDINARY);
         platform_text_ended(&s_trace);
         s_tracing = 0;
     }
@@ -6086,12 +6091,12 @@ static unsigned int stick_kernel_filed(const StickSource *source, const Ruleset 
     const char *const register_bytes = platform_text_bytes(&kernel->register_lines);
     // the register lines are at max what an embed_word counts
     (void)mmgr_line_put_n(&registers.line, (register_bytes != EMBED_NULL) ? register_bytes : "",
-                          (embed_word)platform_text_size(&kernel->register_lines));
+                          (embed_word)((register_bytes != EMBED_NULL) ? platform_text_size(&kernel->register_lines) : 0ULL));
     STICK_SET(path, chain.text);
     STICK_ADD(path, ".registers");
     const char *const registers_bytes = platform_text_bytes(&registers);
     unfiled += !qry_member_filed(path.text, (registers_bytes != EMBED_NULL) ? registers_bytes : "",
-                                 platform_text_size(&registers))
+                                 (registers_bytes != EMBED_NULL) ? platform_text_size(&registers) : 0ULL)
                    ? 1u
                    : 0u;
     platform_text_ended(&registers);

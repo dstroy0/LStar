@@ -33,7 +33,7 @@ extern "C"
         {
             return FIXED_NOTHING;
         }
-        int lane = 1;
+        int lane_number = 1;
         int word_0 = 1;
         int word_1 = 1;
         int record = 1;
@@ -42,7 +42,7 @@ extern "C"
         {
             // the store is 32 bits wide: the value is the low word of what the register contained
             const unsigned int value = (unsigned int)(values[at] & 0xffffffffULL);
-            lane = lane && (value == at);
+            lane_number = lane_number && (value == at);
             word_0 = word_0 && (value == first[at]);
             word_1 = word_1 && (value == second[at]);
             if ((at + 1u) < cases)
@@ -53,11 +53,11 @@ extern "C"
                 index = index && (step == 32u);
             }
         }
-        return lane     ? FIXED_LANE_NUMBER
-               : word_0 ? FIXED_CASE_WORD_0
-               : word_1 ? FIXED_CASE_WORD_1
-               : record ? FIXED_RECORD
-               : index  ? FIXED_INDEX
+        return lane_number ? FIXED_LANE_NUMBER
+               : word_0    ? FIXED_CASE_WORD_0
+               : word_1    ? FIXED_CASE_WORD_1
+               : record    ? FIXED_RECORD
+               : index     ? FIXED_INDEX
                         : FIXED_NOTHING;
     }
 
