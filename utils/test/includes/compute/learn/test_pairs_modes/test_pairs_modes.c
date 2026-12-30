@@ -8,8 +8,8 @@
 // the bridge's files, the carrier's words, the identity and the host's answers. Each stand-in is a step by a name, and
 // the step named in s_refused fails. The tree of the case, its folders, its paths and its words stay the tree's own
 #include "base/callback_cfg/callback_cfg.h"
-#include "base/system_calls/query_internal.h"
-#include "base/system_calls/query_loops.h"
+#include "develop/runs/query_runs.h"
+#include "program/command_line/query_loops.h"
 #include "compute/learn/pairs_internal.h"
 #include "text/messages/messages.h"
 #include "text/text.h"

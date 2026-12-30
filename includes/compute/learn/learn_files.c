@@ -3,7 +3,7 @@
 // learn_files.c: what the part passes share with the cross, the pairs and the writers. That is a program's list of
 // words, the part's files in the tree, and the vendor's tables. Also the carrier's words for a live pass, the base
 // source through the vendor's compiler, and nvdisasm beside nvcc
-#include "base/system_calls/query_loops.h"
+#include "program/command_line/query_loops.h"
 #include "file_defs/qry/writer/qry_member.h"
 #include "text/messages/messages.h"
 #include "text/text.h"

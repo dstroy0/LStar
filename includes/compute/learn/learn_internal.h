@@ -4,7 +4,7 @@
 // of the bus, and the passes' own calls
 #ifndef LEARN_INTERNAL_H
 #define LEARN_INTERNAL_H
-#include "base/system_calls/query_loops.h"
+#include "program/command_line/query_loops.h"
 #include "embed_dispatch_layout.h"
 
 // the folder of the stick, of its generator and of its record

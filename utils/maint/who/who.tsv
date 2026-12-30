@@ -6663,3 +6663,6 @@ number	source
 0x1a09	deps/base/utils/test/includes/formats/tiff/tiff_values_check.c
 0x1a0a	deps/export/utils/test/includes/platform/windows/test_platform_windows/test_platform_windows.c
 0x1a0b	deps/export/utils/test/includes/platform/windows/test_platform_windows/unity_runner.c
+0x1a0c	includes/develop/runs/query_runs.h
+0x1a0d	includes/program/command_line/query.h
+0x1a0e	includes/program/command_line/query_loops.h

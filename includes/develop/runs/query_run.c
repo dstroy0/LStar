@@ -4,7 +4,7 @@
 // it read and may leave. Every process that a loop starts reaches the run by QRY. A run's .qry contains everything the
 // run did and every file it ran against. It holds each file as the run read it, and as the run left each one that it
 // changed. As a run ends, its folder keeps only the newest QRY_RETAINED runs, 64 where QRY_RETAINED names none.
-#include "base/system_calls/query_internal.h"
+#include "develop/runs/query_runs.h"
 #include "file_defs/qry/writer/qry_member.h"
 #include "text/messages/messages.h"
 #include "text/text.h"
@@ -458,7 +458,7 @@ int query_run_end(const QueryContextErrMsgRunCtx *args)
         char left[QUERY_LINE_MAX_LEN];
         VerbaLinea left_line = {left, EMBED_SIZEOF(left), 0ULL};
         mmgr_line_put(&left_line, "  ");
-        if (!EMBED_CALL(query_path_bytes_size_internal.writer_leave, QueryPathBytesSizeCtx,
+        if (!EMBED_CALL(query_path_bytes_size_writer_internal.writer_leave, QueryPathBytesSizeCtx,
                         .writer = &args->run->writer, .path = args->run->left.path[at], .err_msg = &left_line) &&
             (mmgr_line_finish(&left_line) != 0ULL))
         {

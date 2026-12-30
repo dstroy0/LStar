@@ -6,7 +6,7 @@
 //
 // Stand-ins take the run's writer, the vendor's listing tool, the disassembler and the pool. The run's table of the
 // engine is a text of the case. The writer gives it for the path `<folder>/engine.tsv` alone
-#include "base/system_calls/query_loops.h"
+#include "program/command_line/query_loops.h"
 #include "text/messages/messages.h"
 #include "utils/test/support/suite.h"
 
@@ -117,7 +117,7 @@ static int writer_append_given(const QueryNameBytesCtx *args)
 static const QueryLoopsErrMsgContextNs s_test_tools = {.context_tool = tool_given};
 static const QueryLoopsContextErrMsgNameRunNs s_test_runs = {.context_teed = ran, .context_dispatch = ran};
 static const QueryCountNameNs s_test_writer = {.writer_latest = latest_given, .writer_current = current_given};
-static const QueryPathBytesSizeNs s_test_writer_file = {.file_write = query_file_write,
+static const QueryPathBytesSizeWriterNs s_test_writer_file = {
                                                         .writer_file = writer_file_given};
 static const QueryNameBytesNs s_test_append = {.writer_append = writer_append_given};
 
@@ -143,14 +143,14 @@ static void *temporary_refused(embed_word size, const CellOwner *owner)
 #define query_loops_err_msg_context s_test_tools
 #define query_loops_context_err_msg_name_run s_test_runs
 #define query_count_name_internal s_test_writer
-#define query_path_bytes_size_internal s_test_writer_file
+#define query_path_bytes_size_writer_internal s_test_writer_file
 #define query_name_bytes_internal s_test_append
 #include "compute/learn/listings.c"
 #undef g_platform_guard
 #undef query_loops_err_msg_context
 #undef query_loops_context_err_msg_name_run
 #undef query_count_name_internal
-#undef query_path_bytes_size_internal
+#undef query_path_bytes_size_writer_internal
 #undef query_name_bytes_internal
 
 // the context of the case, its run, and why a call failed

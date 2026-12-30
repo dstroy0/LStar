@@ -14,8 +14,8 @@
 // The readings of a table differ from a pull. nvcc gives the version and the architectures. The query reads its words
 // and reports a file that is not there. The writers read their words
 #include "base/callback_cfg/callback_cfg.h"
-#include "base/system_calls/query_internal.h"
-#include "base/system_calls/query_loops.h"
+#include "develop/runs/query_runs.h"
+#include "program/command_line/query_loops.h"
 #include "compute/learn/tables_internal.h"
 #include "file_defs/qry/writer/qry_member.h"
 #include "text/messages/messages.h"
@@ -208,7 +208,7 @@ static void *temporary_refused(embed_word size, const CellOwner *owner)
 }
 
 static const QueryErrMsgRootNs s_test_joining = {.run_joining = joining_given};
-static const QueryFolderContextNs s_test_folders = {.folder_init = query_folder_init, .run_start = run_start_given};
+static const QueryFolderContextRunNs s_test_folders = {.run_start = run_start_given};
 static const QueryNameCapacityNs s_test_tools = {
     .tool_build = tool_build_given, .tool_built_into = query_tool_built_into, .binary_name = query_binary_name};
 static const QueryNameBytesNs s_test_append = {.writer_append = append_given};
@@ -225,7 +225,7 @@ static const QueryLoopsContextErrMsgNameNs s_test_loops = {.loop_run = loop_give
 #define qry_member_run member_run_given
 #define qry_member_append member_append_given
 #define query_err_msg_root_internal s_test_joining
-#define query_folder_context_internal s_test_folders
+#define query_folder_context_run_internal s_test_folders
 #define query_name_capacity_internal s_test_tools
 #define query_name_bytes_internal s_test_append
 #define query_words_name_internal s_test_tee
@@ -241,7 +241,7 @@ static const QueryLoopsContextErrMsgNameNs s_test_loops = {.loop_run = loop_give
 #undef qry_member_run
 #undef qry_member_append
 #undef query_err_msg_root_internal
-#undef query_folder_context_internal
+#undef query_folder_context_run_internal
 #undef query_name_capacity_internal
 #undef query_name_bytes_internal
 #undef query_words_name_internal

@@ -3,7 +3,7 @@
 // run_folder.c: a folder's runs, each numbered newest first. The next one's name has the clock's stamp, and a path gets
 // its name under the top of the tree. Also a run read back out of its crystal. Only the newest QRY_RETAINED runs stay
 #include "base/callback_cfg/callback_cfg.h"
-#include "base/system_calls/query_loops.h"
+#include "program/command_line/query_loops.h"
 #include "cellularum_laboro/cellularum_laboro.h"
 
 #include "text/text.h"

@@ -7,7 +7,7 @@
 // A file that differs from the tree's shows as leaves.c shows it, and it takes an answer. The call passes a refused
 // file back as the tree has it, with the writer's `file` word. Nothing here touches the disk.
 #include "base/callback_cfg/callback_cfg.h"
-#include "base/system_calls/query_internal.h"
+#include "develop/runs/query_runs.h"
 #include "file_defs/qry/qry_read.h"
 #include "file_defs/qry/writer/qry_member.h"
 #include "text/messages/messages.h"
@@ -115,7 +115,7 @@ EMBED_INLINE QueryLeave query_leave_after(const SettleCtx *args)
 // not have then gets no place. The call tells `context`. 1, or 0 with why
 EMBED_INLINE int query_leaf_refused(const SettleCtx *args)
 {
-    if (!EMBED_CALL(query_path_bytes_size_internal.writer_let_go, QueryPathBytesSizeCtx,
+    if (!EMBED_CALL(query_path_bytes_size_writer_internal.writer_let_go, QueryPathBytesSizeCtx,
                     .writer = &args->run_read->writer, .path = args->what, .err_msg = args->err_msg))
     {
         return 0;

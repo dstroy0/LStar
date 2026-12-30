@@ -10,7 +10,7 @@
 // targets. The dry carrier's flags come first, as the carrier reads them. The kernel goes before the frame and the
 // pairs. The pairs read their words
 #include "base/callback_cfg/callback_cfg.h"
-#include "base/system_calls/query_internal.h"
+#include "develop/runs/query_runs.h"
 #include "compute/learn/pairs_internal.h"
 #include "file_defs/kernel_blob/kernel_blob.h"
 #include "text/messages/messages.h"

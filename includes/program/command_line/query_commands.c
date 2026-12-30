@@ -4,8 +4,8 @@
 // the tree, the programs, the sink and the `--leave` choice. The context starts its run, builds its tools and runs its
 // programs
 #include "base/callback_cfg/callback_cfg.h"
-#include "base/system_calls/query_internal.h"
-#include "base/system_calls/query_loops.h"
+#include "develop/runs/query_runs.h"
+#include "program/command_line/query_loops.h"
 #include "file_defs/qry/writer/qry_member.h"
 #include "text/messages/messages.h"
 #include "text/text.h"
@@ -57,7 +57,7 @@ int query_context_start(const QueryLoopsContextRunCfg *args)
     char path[QUERY_PATH_MAX_LEN];
     EMBED_CALL(query_context_under_internal.at, QueryContextUnderCtx, .context_read = context, .under = folder,
                .path_out = path);
-    return EMBED_CALL(query_folder_context_internal.run_start, QueryFolderContextCtx, .run = run, .root = context->root,
+    return EMBED_CALL(query_folder_context_run_internal.run_start, QueryFolderContextCtx, .run = run, .root = context->root,
                       .folder = path, .programs = context->programs, .context = context, .err_msg = err_msg);
 }
 

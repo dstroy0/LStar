@@ -14,8 +14,8 @@
 // The readings of a table differ from a pull. nvcc gives the version and the architectures. The query reads its words
 // and reports a file that is not there. The writers read their words
 #include "base/callback_cfg/callback_cfg.h"
-#include "base/system_calls/query_internal.h"
-#include "base/system_calls/query_loops.h"
+#include "develop/runs/query_runs.h"
+#include "program/command_line/query_loops.h"
 #include "compute/learn/tables_internal.h"
 #include "text/messages/messages.h"
 #include "utils/test/support/suite.h"

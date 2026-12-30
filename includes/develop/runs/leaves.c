@@ -5,7 +5,7 @@
 // terminal. Where no one is there, `--leave` gives the answer. settle.c takes each answer and passes a refused file
 // back to the writer. Nothing here touches the disk.
 #include "base/callback_cfg/callback_cfg.h"
-#include "base/system_calls/query_internal.h"
+#include "develop/runs/query_runs.h"
 #include "text/text.h"
 
 // A diff of two texts' lines, each part in a cell of the texts' counts, given back as the diff ends. It holds the lines

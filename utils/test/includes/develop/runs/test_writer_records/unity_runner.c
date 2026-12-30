@@ -3,7 +3,7 @@
 /*=======Automagically Detected Files To Include=====*/
 #include "unity.h"
 #include "base/callback_cfg/callback_cfg.h"
-#include "base/system_calls/query_internal.h"
+#include "develop/runs/query_runs.h"
 #include "file_defs/qry/qry_read.h"
 #include "file_defs/qry/writer/qry_member.h"
 #include "text/messages/messages.h"

@@ -7,7 +7,7 @@
 // A run settles each file that it leaves with the tree. A changed file shows and takes an answer. A refused file goes
 // back as the tree has it. A file that no step names settles as a named one does
 #include "base/callback_cfg/callback_cfg.h"
-#include "base/system_calls/query_internal.h"
+#include "develop/runs/query_runs.h"
 #include "utils/test/support/suite.h"
 
 static char s_root[QUERY_PATH_MAX_LEN];
@@ -124,7 +124,7 @@ static void run_settled(void)
     const QueryPrompter asker = {answered, &answer_index};
     QueryContext context = {s_root, &programs, {text_printed, EMBED_NULL}, QUERY_LEAVE_PROMPT, asker, {{0}}, 0u, ""};
     err_msg.at = 0ULL;
-    TEST_ASSERT_TRUE_MESSAGE(EMBED_CALL(query_folder_context_internal.run_start, QueryFolderContextCtx, .run = &s_run,
+    TEST_ASSERT_TRUE_MESSAGE(EMBED_CALL(query_folder_context_run_internal.run_start, QueryFolderContextCtx, .run = &s_run,
                                         .root = s_root, .folder = folder, .programs = &programs, .context = &context,
                                         .err_msg = &err_msg),
                              "a run starts");
@@ -137,7 +137,7 @@ static void run_settled(void)
                          EMBED_CALL(query_path_bytes_size_internal.file_write, QueryPathBytesSizeCtx, .path = files[at],
                                     .bytes = s_tree[at], .size = CLI_UNITY_LENGTH(s_tree[at])));
         err_msg.at = 0ULL;
-        (void)EMBED_CALL(query_path_bytes_size_internal.writer_file, QueryPathBytesSizeCtx, .writer = &s_run.writer,
+        (void)EMBED_CALL(query_path_bytes_size_writer_internal.writer_file, QueryPathBytesSizeCtx, .writer = &s_run.writer,
                          .path = files[at], .bytes = s_left[at], .size = CLI_UNITY_LENGTH(s_left[at]),
                          .err_msg = &err_msg);
     }

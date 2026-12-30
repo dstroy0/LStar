@@ -3,7 +3,7 @@
 // commands_list.c: the commands of the query, the one list that the command line and the window read. Each has its
 // params and the words that run it. Also the dispatch of a command's name to its loop
 #include "base/callback_cfg/callback_cfg.h"
-#include "base/system_calls/query_loops.h"
+#include "program/command_line/query_loops.h"
 #include "text/messages/messages.h"
 #include "text/text.h"
 

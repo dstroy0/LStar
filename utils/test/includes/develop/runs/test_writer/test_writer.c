@@ -9,7 +9,7 @@
 // name. A run starts, the writer writes it and reads it, and the run stops. The run tees the output of a program into
 // itself
 #include "base/callback_cfg/callback_cfg.h"
-#include "base/system_calls/query_internal.h"
+#include "develop/runs/query_runs.h"
 #include "develop/tools/tools.c"
 #include "file_defs/qry/writer/qry_member.h"
 #include "text/messages/messages.h"
@@ -666,7 +666,7 @@ void test_an_append_or_a_file_goes_through_the_run_this_process_is_in(void)
     stood_up(1);
     TEST_ASSERT_TRUE(EMBED_CALL(query_name_bytes_internal.writer_append, QueryNameBytesCtx, .writer = &s_stood,
                                 .name = "a.txt", .bytes = "x", .size = 1ULL, .err_msg = &s_err));
-    TEST_ASSERT_TRUE(EMBED_CALL(query_path_bytes_size_internal.writer_file, QueryPathBytesSizeCtx, .writer = &s_stood,
+    TEST_ASSERT_TRUE(EMBED_CALL(query_path_bytes_size_writer_internal.writer_file, QueryPathBytesSizeCtx, .writer = &s_stood,
                                 .path = "f.txt", .bytes = "x", .size = 1ULL, .err_msg = &s_err));
     TEST_ASSERT_EQUAL_STRING(" append a.txt appended settled filed written settled", s_calls);
     s_refused = "appended";
@@ -675,7 +675,7 @@ void test_an_append_or_a_file_goes_through_the_run_this_process_is_in(void)
     TEST_ASSERT_EQUAL_STRING("a.txt was not appended to the run", why_read());
     s_refused = "written";
     s_err.at = 0ULL;
-    TEST_ASSERT_FALSE(EMBED_CALL(query_path_bytes_size_internal.writer_file, QueryPathBytesSizeCtx, .writer = &s_stood,
+    TEST_ASSERT_FALSE(EMBED_CALL(query_path_bytes_size_writer_internal.writer_file, QueryPathBytesSizeCtx, .writer = &s_stood,
                                  .path = "f.txt", .bytes = "x", .size = 1ULL, .err_msg = &s_err));
     TEST_ASSERT_EQUAL_STRING("f.txt was not written through the run's writer", why_read());
 }
@@ -688,7 +688,7 @@ void test_an_append_or_a_file_outside_a_run_says_so(void)
                                  .name = "a.txt", .bytes = "x", .size = 1ULL, .err_msg = &s_err));
     TEST_ASSERT_EQUAL_STRING("a.txt: this process is a member of no run", why_read());
     s_err.at = 0ULL;
-    TEST_ASSERT_FALSE(EMBED_CALL(query_path_bytes_size_internal.writer_file, QueryPathBytesSizeCtx, .writer = &s_stood,
+    TEST_ASSERT_FALSE(EMBED_CALL(query_path_bytes_size_writer_internal.writer_file, QueryPathBytesSizeCtx, .writer = &s_stood,
                                  .path = "f.txt", .bytes = "x", .size = 1ULL, .err_msg = &s_err));
     TEST_ASSERT_EQUAL_STRING("f.txt: this process is a member of no run", why_read());
 }
@@ -701,11 +701,11 @@ void test_a_file_left_goes_through_the_run_as_it_is_on_the_disk(void)
     char path[PATH_MAX_LEN];
     EMBED_CALL(root_internal.full, JupyterRootCtx, .root = folder, .relative = "left.txt", .joined = path);
     stood_up(1);
-    TEST_ASSERT_TRUE(EMBED_CALL(query_path_bytes_size_internal.writer_leave, QueryPathBytesSizeCtx, .writer = &s_stood,
+    TEST_ASSERT_TRUE(EMBED_CALL(query_path_bytes_size_writer_internal.writer_leave, QueryPathBytesSizeCtx, .writer = &s_stood,
                                 .path = path, .err_msg = &s_err));
     TEST_ASSERT_EQUAL_STRING(" held filed written settled", s_calls);
     s_err.at = 0ULL;
-    TEST_ASSERT_FALSE(EMBED_CALL(query_path_bytes_size_internal.writer_leave, QueryPathBytesSizeCtx, .writer = &s_stood,
+    TEST_ASSERT_FALSE(EMBED_CALL(query_path_bytes_size_writer_internal.writer_leave, QueryPathBytesSizeCtx, .writer = &s_stood,
                                  .path = "/no/such/left.txt", .err_msg = &s_err));
     TEST_ASSERT_EQUAL_STRING("/no/such/left.txt: it could not be read", why_read());
 }
@@ -714,7 +714,7 @@ void test_a_file_left_that_a_program_of_the_run_filed_keeps_its_record(void)
 {
     stood_up(1);
     s_filed_by_program = 1;
-    TEST_ASSERT_TRUE(EMBED_CALL(query_path_bytes_size_internal.writer_leave, QueryPathBytesSizeCtx, .writer = &s_stood,
+    TEST_ASSERT_TRUE(EMBED_CALL(query_path_bytes_size_writer_internal.writer_leave, QueryPathBytesSizeCtx, .writer = &s_stood,
                                 .path = "/no/such/engine.tsv", .err_msg = &s_err));
     TEST_ASSERT_EQUAL_STRING(" held", s_calls);
 }

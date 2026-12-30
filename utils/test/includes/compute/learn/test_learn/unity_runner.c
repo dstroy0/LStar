@@ -2,7 +2,7 @@
 
 /*=======Automagically Detected Files To Include=====*/
 #include "unity.h"
-#include "base/system_calls/query_internal.h"
+#include "develop/runs/query_runs.h"
 #include "compute/learn/learn_internal.h"
 #include "text/text.h"
 #include "utils/test/support/suite.h"

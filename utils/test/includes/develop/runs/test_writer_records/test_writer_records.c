@@ -8,7 +8,7 @@
 // that the case puts, each with its CRC. A finished .qry is a file of such records that the tree's own reader maps.
 // The pool's guard refuses its cells in turn where a case asks
 #include "base/callback_cfg/callback_cfg.h"
-#include "base/system_calls/query_internal.h"
+#include "develop/runs/query_runs.h"
 #include "file_defs/qry/qry_read.h"
 #include "file_defs/qry/writer/qry_member.h"
 #include "text/messages/messages.h"

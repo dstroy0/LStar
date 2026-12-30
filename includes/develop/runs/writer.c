@@ -5,7 +5,7 @@
 // record goes through the run that this process is a member of (qry_member.h). An append is one write into this
 // process's ring, and a read is the record where the writer put it. A program's output goes to the run as it comes,
 // each piece a record of `<name>.console`, and to this process's own output
-#include "base/system_calls/query_internal.h"
+#include "develop/runs/query_runs.h"
 #include "file_defs/qry/writer/qry_member.h"
 #include "text/messages/messages.h"
 
@@ -227,7 +227,7 @@ int query_writer_leave(const QueryPathBytesSizeCtx *args)
         return 0;
     }
     const int filed =
-        EMBED_CALL(query_path_bytes_size_internal.writer_file, QueryPathBytesSizeCtx, .writer = args->writer,
+        EMBED_CALL(query_path_bytes_size_writer_internal.writer_file, QueryPathBytesSizeCtx, .writer = args->writer,
                    .path = args->path, .bytes = bytes, .size = size, .err_msg = args->err_msg);
     platform_file_unmapped(bytes, size);
     return filed;

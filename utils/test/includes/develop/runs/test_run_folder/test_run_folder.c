@@ -12,8 +12,8 @@
 // from the latest run that contains it or else the disk, and a file read is written under its path and recorded as a
 // leaf
 #include "base/callback_cfg/callback_cfg.h"
-#include "base/system_calls/query_internal.h"
-#include "base/system_calls/query_loops.h"
+#include "develop/runs/query_runs.h"
+#include "program/command_line/query_loops.h"
 #include "compute/learn/tables_internal.h"
 #include "file_defs/qry/writer/qry_member.h"
 #include "utils/test/support/suite.h"
@@ -62,7 +62,7 @@ static int run_started(QueryRun *run, const char *under)
     char why[1024];
     VerbaLinea err_msg = {why, EMBED_SIZEOF(why), 0ULL};
     EMBED_CALL(root_internal.full, JupyterRootCtx, .root = s_root, .relative = under, .joined = folder);
-    return EMBED_CALL(query_folder_context_internal.run_start, QueryFolderContextCtx, .run = run, .root = s_root,
+    return EMBED_CALL(query_folder_context_run_internal.run_start, QueryFolderContextCtx, .run = run, .root = s_root,
                       .folder = folder, .programs = &s_programs, .context = &s_context, .err_msg = &err_msg);
 }
 

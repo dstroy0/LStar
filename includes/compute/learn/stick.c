@@ -11,7 +11,7 @@
 // (measuring_stick_read.c). Nothing goes to a device. The listing and each kernel's read go to the run's writer under
 // their paths, the files that a run writes.
 #include "base/callback_cfg/callback_cfg.h"
-#include "base/system_calls/query_loops.h"
+#include "program/command_line/query_loops.h"
 #include "text/messages/messages.h"
 #include "text/text.h"
 
@@ -103,7 +103,7 @@ EMBED_INLINE int query_blob_file(const StickCtx *args)
                                                .count = 1u});
         return 0;
     }
-    return EMBED_CALL(query_path_bytes_size_internal.writer_file, QueryPathBytesSizeCtx, .writer = &args->run->writer,
+    return EMBED_CALL(query_path_bytes_size_writer_internal.writer_file, QueryPathBytesSizeCtx, .writer = &args->run->writer,
                       .path = path, .bytes = bytes, .size = size, .err_msg = err_msg);
 }
 

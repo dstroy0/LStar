@@ -6,8 +6,8 @@
 //
 // Stand-ins take the decoder's tool, its run, the run's writer and the printer. Each stand-in is a step by a name, and
 // the step named in s_refused fails
-#include "base/system_calls/query_internal.h"
-#include "base/system_calls/query_loops.h"
+#include "develop/runs/query_runs.h"
+#include "program/command_line/query_loops.h"
 #include "text/messages/messages.h"
 #include "utils/test/support/suite.h"
 

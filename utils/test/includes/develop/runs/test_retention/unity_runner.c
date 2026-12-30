@@ -4,7 +4,7 @@
 #include "unity.h"
 #include "ascii_persona_bitorum/ascii_persona_bitorum.h"
 #include "base/callback_cfg/callback_cfg.h"
-#include "base/system_calls/query_internal.h"
+#include "develop/runs/query_runs.h"
 #include "develop/runs/retention_internal.h"
 #include "embed_types.h"
 #include "text/messages/messages.h"

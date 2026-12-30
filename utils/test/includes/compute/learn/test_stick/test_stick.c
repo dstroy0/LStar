@@ -7,7 +7,7 @@
 // Stand-ins take the programs of the stick: the generator, nvcc, cuobjdump, the engine, the readers and the run's
 // writer. A stand-in of a run writes the files that its program would. The tree of the case, its folders and its files
 // stay the tree's own
-#include "base/system_calls/query_loops.h"
+#include "program/command_line/query_loops.h"
 #include "text/messages/messages.h"
 #include "utils/test/support/suite.h"
 
@@ -191,7 +191,7 @@ static int listings_given(const QueryLoopsContextFolderCfg *args)
 }
 
 static const QueryCountNameNs s_test_latest = {.writer_latest = latest_given};
-static const QueryPathBytesSizeNs s_test_writer_file = {.file_write = query_file_write,
+static const QueryPathBytesSizeWriterNs s_test_writer_file = {
                                                         .writer_file = writer_file_given};
 static const QueryCountErrMsgNs s_test_count = {.run_read = run_read_given, .run_leave = run_leave_given};
 static const QueryTextNsTable s_test_print = {.print = print_given};
@@ -206,7 +206,7 @@ static int s_tree_own;
 #define query_loops_err_msg_context (*(s_tree_own ? &query_loops_err_msg_context : &s_test_tools))
 #define query_loops_context_run (*(s_tree_own ? &query_loops_context_run : &s_test_run))
 #define query_count_name_internal (*(s_tree_own ? &query_count_name_internal : &s_test_latest))
-#define query_path_bytes_size_internal (*(s_tree_own ? &query_path_bytes_size_internal : &s_test_writer_file))
+#define query_path_bytes_size_writer_internal (*(s_tree_own ? &query_path_bytes_size_writer_internal : &s_test_writer_file))
 #define query_count_err_msg_internal (*(s_tree_own ? &query_count_err_msg_internal : &s_test_count))
 #define query_text_internal (*(s_tree_own ? &query_text_internal : &s_test_print))
 #define query_loops_context_folder (*(s_tree_own ? &query_loops_context_folder : &s_test_listings))
@@ -217,7 +217,7 @@ static int s_tree_own;
 #undef query_loops_err_msg_context
 #undef query_loops_context_run
 #undef query_count_name_internal
-#undef query_path_bytes_size_internal
+#undef query_path_bytes_size_writer_internal
 #undef query_count_err_msg_internal
 #undef query_text_internal
 

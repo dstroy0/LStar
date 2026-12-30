@@ -8,7 +8,7 @@
 // on the PATH. The search finds no cl past the room that the call gives
 #include "base/callback_cfg/callback_cfg.h"
 #include "base/system_calls/command_line_base.h"
-#include "base/system_calls/query_internal.h"
+#include "develop/runs/query_runs.h"
 #include "develop/tools/tools.c"
 #include "platform/platform.h"
 #include "text/messages/messages.h"

@@ -11,7 +11,7 @@
 // folders with runs skip git's and the restored, and the median rate names the runs under half of it
 #include "ascii_persona_bitorum/ascii_persona_bitorum.h"
 #include "base/callback_cfg/callback_cfg.h"
-#include "base/system_calls/query_internal.h"
+#include "develop/runs/query_runs.h"
 #include "develop/runs/retention_internal.h"
 #include "embed_types.h"
 #include "text/messages/messages.h"
@@ -240,7 +240,7 @@ void test_a_folder_whose_newest_writer_runs_is_left(void)
     (void)EMBED_CALL(query_path_seconds_internal.remove, QueryPathSecondsCtx, .path = base);
     EMBED_CALL(root_internal.full, JupyterRootCtx, .root = base, .relative = "qry", .joined = folder);
     err_msg.at = 0ULL;
-    TEST_ASSERT_TRUE(EMBED_CALL(query_folder_context_internal.run_start, QueryFolderContextCtx, .run = &s_live,
+    TEST_ASSERT_TRUE(EMBED_CALL(query_folder_context_run_internal.run_start, QueryFolderContextCtx, .run = &s_live,
                                 .root = s_root, .folder = folder, .programs = &s_programs, .context = &s_context,
                                 .err_msg = &err_msg));
     EMBED_CALL(root_internal.full, JupyterRootCtx, .root = folder, .relative = "query0-20250101T000000.qry",

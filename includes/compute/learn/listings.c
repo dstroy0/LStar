@@ -6,7 +6,7 @@
 //
 // The call files the listing of each code beside it as `<number>.dis`. The codes stay in the run until the run ends.
 // Thus the call reads the run, and never the disk
-#include "base/system_calls/query_loops.h"
+#include "program/command_line/query_loops.h"
 #include "file_defs/qry/writer/qry_member.h"
 #include "text/messages/messages.h"
 #include "text/text.h"
@@ -157,7 +157,7 @@ EMBED_INLINE int query_codes_list(const ListingsCtx *args)
                                                    .count = 1u});
             return 0;
         }
-        if (!EMBED_CALL(query_path_bytes_size_internal.writer_file, QueryPathBytesSizeCtx, .writer = &run->writer,
+        if (!EMBED_CALL(query_path_bytes_size_writer_internal.writer_file, QueryPathBytesSizeCtx, .writer = &run->writer,
                         .path = dis, .bytes = bytes, .size = size, .err_msg = err_msg))
         {
             return 0;

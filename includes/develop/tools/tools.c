@@ -4,8 +4,8 @@
 // call compiles every object at once. It links the file definitions into every program that names them
 #include "base/callback_cfg/callback_cfg.h"
 #include "base/system_calls/query_calls.h"
-#include "base/system_calls/query_internal.h"
-#include "base/system_calls/query_loops.h"
+#include "develop/runs/query_runs.h"
+#include "program/command_line/query_loops.h"
 #include "base/system_calls/system_calls.h"
 #include "text/messages/messages.h"
 #include "text/text.h"
