@@ -64,6 +64,7 @@ static const char *const s_query_file_defs[] = {"deps/base/includes/file_defs/qr
                                                 "deps/export/includes/text/file_paging/file_paging_edit.c",
                                                 "deps/export/includes/text/file_paging/file_paging_index.c",
                                                 "deps/export/includes/text/file_paging/file_paging_lines.c",
+                                                "deps/export/includes/text/file_paging/file_paging_write.c",
                                                 "deps/base/includes/file_defs/kqr/kqr_record/*.c",
                                                 "deps/base/includes/file_defs/ksc/ksc.c",
                                                 "includes/file_defs/kdm/kdm.c",
@@ -114,12 +115,17 @@ static const char *const s_query_file_defs_headers[] = {"includes/file_defs", "d
                                                         "deps/base/includes/text/parsers",
                                                         "src/cu/transpiler/lstar/protocol", EMBED_NULL};
 
-// the includes of orior and of each dep, from which an include names a header by its path
+// The folders from which an include names a header by its path. They are the includes of the tree and of each dep, and
+// src/cu of the tree and of orior
 static const char *const s_tree_includes[] = {"includes",
+                                              "src/cu",
                                               "deps/export/includes",
                                               "deps/base/includes",
                                               "deps/arto/includes",
                                               "deps/tessera/includes",
+                                              "deps/verto/includes",
+                                              "deps/orior/includes",
+                                              "deps/orior/src/cu",
                                               EMBED_NULL};
 
 // the interface every program that starts a probe links
@@ -139,19 +145,30 @@ static const char *const s_codegen[] = {"deps/orior/src/cu/transpiler/rmc/*.cu",
 
 static const char *const s_codegen_skipped[] = {"asm_printer_", "codegen", EMBED_NULL};
 
-static const char *const s_c11[] = {"-std=c11", "-O2", "-Wall", "-Wextra", EMBED_NULL};
+// The words that compile a program of Linux with no C library, as platform.sh of base gives them. No math call sets
+// errno, no exception unwinds, and no function has a stack protector. Each of those calls into a library. An atomic on
+// aarch64 is the processor's own instruction. The list is empty on another system
+#if defined(__linux__) && defined(__aarch64__)
+#define QUERY_SYSTEM_WORDS "-fno-math-errno", "-fno-exceptions", "-fno-stack-protector", "-mno-outline-atomics",
+#elif defined(__linux__)
+#define QUERY_SYSTEM_WORDS "-fno-math-errno", "-fno-exceptions", "-fno-stack-protector",
+#else
+#define QUERY_SYSTEM_WORDS
+#endif
 
-static const char *const s_c11_plain[] = {"-std=c11", "-O2", "-Wall", EMBED_NULL};
+static const char *const s_c11[] = {QUERY_SYSTEM_WORDS "-std=c11", "-O2", "-Wall", "-Wextra", EMBED_NULL};
+
+static const char *const s_c11_plain[] = {QUERY_SYSTEM_WORDS "-std=c11", "-O2", "-Wall", EMBED_NULL};
 
 // A C++ unit calls MMgr through designated initializers, and the members it does not name are 0 by the contract of
 // each Cfg. The g++ compiler warns on each such member where C does not, and the C++ flags turn that warning off
-static const char *const s_cxx17[] = {"-std=c++17", "-O2", "-Wall", "-Wextra", "-Wno-missing-field-initializers",
-                                      EMBED_NULL};
+static const char *const s_cxx17[] = {QUERY_SYSTEM_WORDS "-std=c++17",   "-O2",     "-Wall", "-Wextra",
+                                      "-Wno-missing-field-initializers", EMBED_NULL};
 
-static const char *const s_cxx17_plain[] = {"-std=c++17", "-O2", "-Wall", EMBED_NULL};
+static const char *const s_cxx17_plain[] = {QUERY_SYSTEM_WORDS "-std=c++17", "-O2", "-Wall", EMBED_NULL};
 
 // the seal of the tessera daemon, which builds as C++20 on the host
-static const char *const s_cxx20[] = {"-std=c++20", "-O2", "-Wall", "-Wno-missing-field-initializers", EMBED_NULL};
+static const char *const s_cxx20[] = {QUERY_SYSTEM_WORDS "-std=c++20", "-O2", "-Wall", "-Wno-missing-field-initializers", EMBED_NULL};
 
 static const char *const s_none[] = {EMBED_NULL};
 
@@ -195,6 +212,9 @@ static const char *const s_tessera_client[] = {"deps/tessera/includes/compute/te
                                                "deps/export/includes/platform/posix/macos/platform_macos_programs.c",
                                                EMBED_NULL};
 
+// the folder of the header that the seal shares with the hash
+static const char *const s_tessera_seal_includes[] = {"deps/base/includes/codecs/obsignatio", EMBED_NULL};
+
 static const char *const s_tessera_seal[] = {"deps/base/includes/codecs/obsignatio/obsignatio_hash.cu",
                                              "deps/tessera/includes/compute/tessera/obsignatio_seal.cu", EMBED_NULL};
 
@@ -237,7 +257,8 @@ static const char *const s_stick_query[] = {"src/cu/transpiler/vendor_bin_layout
                                             "src/cu/transpiler/vendor_bin_layouts/nvidia/tables/nvidia_print.c",
                                             EMBED_NULL};
 
-static const char *const s_pthread_c[] = {"-std=c11", "-O2", "-Wall", "-Wextra", "-pthread", EMBED_NULL};
+static const char *const s_pthread_c[] = {
+    QUERY_SYSTEM_WORDS "-std=c11", "-O2", "-Wall", "-Wextra", "-pthread", EMBED_NULL};
 
 static const char *const s_pthread[] = {"-pthread", EMBED_NULL};
 
@@ -355,6 +376,7 @@ static const char *const s_klq_identity_includes[] = {"deps/orior/src/cu/engine"
                                                       "deps/export/includes/text/parsers",
                                                       "deps/base/includes/text/parsers",
                                                       "src/cu/transpiler/lstar/protocol",
+                                                      "src/cu/transpiler/lstar/protocol/table",
                                                       "deps/base/includes/file_defs/table",
                                                       "deps/orior/includes/compute/instrument/orior",
                                                       "deps/export/includes/base/exact_types/integers",
@@ -369,8 +391,8 @@ static const char *const s_klq_decoder_cxx[] = {"src/cu/transpiler/lstar/protoco
                                                 "includes/file_defs/klq/query_trace.cu", EMBED_NULL};
 
 static const char *const s_klq_decoder_includes[] = {
-    "deps/base/includes/file_defs/table", "deps/export/includes/text/parsers", "deps/base/includes/text/parsers",
-    "src/cu/transpiler/lstar/protocol", EMBED_NULL};
+    "deps/base/includes/file_defs/table", "deps/export/includes/text/parsers",      "deps/base/includes/text/parsers",
+    "src/cu/transpiler/lstar/protocol",   "src/cu/transpiler/lstar/protocol/table", EMBED_NULL};
 
 static const char *const s_tables_funnel[] = {"src/cu/transpiler/vendor_bin_layouts/nvidia/tables/tables_funnel.c",
                                               "src/cu/transpiler/vendor_bin_layouts/nvidia/tables/funnel.c",
@@ -466,7 +488,7 @@ static const QueryTool s_query_tools[] = {{"orior_bus_clock",
                                            s_none,
                                            1,
                                            s_none,
-                                           s_none,
+                                           s_tessera_seal_includes,
                                            s_c11_plain,
                                            s_cxx20,
                                            s_none,
@@ -1330,7 +1352,7 @@ static void query_object_get(const QueryToolsRootObjectsCtx *args)
 // flags, MMgr's settings, the includes, the source, the object and the dependency words
 #define QUERY_INCLUDES_MAX 32u
 #define QUERY_DEPENDS_WORDS 3u
-#define QUERY_COMPILE_WORDS (8u + 4u + QUERY_INCLUDES_MAX + 8u + QUERY_DEPENDS_WORDS)
+#define QUERY_COMPILE_WORDS (16u + 4u + QUERY_INCLUDES_MAX + 8u + QUERY_DEPENDS_WORDS)
 // One compile: the compiler, its words, the program first and EMBED_NULL after the last, and the source they compile.
 // Then the path of the dependency file that it writes beside its object
 typedef struct
@@ -1374,7 +1396,13 @@ static const char *const s_device_host_pass[] = {
 static const char *const s_device_pass[] = {"-Xcompiler", "/Zc:preprocessor", "-x",  "cu",      "-rdc=true",
                                             "-dlto",      "-std=c++20",       "-O2", EMBED_NULL};
 #else
-static const char *const s_device_host_pass[] = {"-x", "c++", "-std=c++20", "-O2", "-Xcompiler", "-fPIC", EMBED_NULL};
+static const char *const s_device_host_pass[] = {"-x", "c++", "-std=c++20", "-O2", "-Xcompiler", "-fPIC",
+#if defined(__linux__)
+                                                 // the words of QUERY_SYSTEM_WORDS for the host compiler of nvcc
+                                                 "-Xcompiler", "-fno-math-errno", "-Xcompiler", "-fno-exceptions",
+                                                 "-Xcompiler", "-fno-stack-protector",
+#endif
+                                                 EMBED_NULL};
 static const char *const s_device_pass[] = {"-x", "cu", "-rdc=true", "-dlto", "-std=c++20", "-O2", EMBED_NULL};
 #endif
 

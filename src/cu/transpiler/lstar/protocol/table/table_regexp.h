@@ -279,7 +279,8 @@ static inline void table_replaced(const TablePattern *pattern, const char *text,
 {
     TableCharacters characters;
     table_characters_begun(&characters, text, length);
-    const unsigned long long end = characters.length;
+    // the characters are fewer than the text only where the pool cannot meet their cell
+    const unsigned long long end = (characters.length < length) ? characters.length : length;
     unsigned long long at = 0ULL;
     TableMatch match;
     while ((at <= end) && table_found(pattern, &characters, at, &match))
