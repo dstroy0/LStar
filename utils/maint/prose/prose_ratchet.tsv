@@ -11,6 +11,9 @@ docs/javascript/mathjax.js	1
 docs/stylesheets/LStar.css	31
 repotools.toml	3
 sonar-project.properties	5
+src/cu/transpiler/vendor_bin_layouts/nvidia/elf64_nvidia.tsv	1
+src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/sass_widen_all.sh	1
+src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/sass_widen_ask.sh	1
 utils/maint/claims/claim_check.py	28
 utils/maint/engine/gnascor_measure.py	11
 utils/maint/engine/gnascor_read.py	23
@@ -98,8 +101,10 @@ utils/maint/texbuild/theory_tex.py	15
 utils/maint/tree/write_survey.py	17
 utils/maint/who/who_table.py	4
 utils/maint/who/who_table.sh	1
-utils/test/harness_sonarqube.py	7
 utils/test/harness_wsl.py	23
+utils/test/includes/develop/runs/test_retention/test_retention.c	6
+utils/test/includes/develop/runs/test_retention_part/test_retention_part.c	6
+utils/test/includes/develop/runs/test_run_folder/test_run_folder.c	8
 utils/test/src/cu/transpiler/lstar/interface/interface_probe.c	4
 utils/test/src/cu/transpiler/lstar/interface/interface_test.c	10
 utils/test/src/cu/transpiler/lstar/interface/interface_test.sh	4
@@ -116,13 +121,7 @@ utils/test/src/cu/transpiler/lstar/protocol/query_put_check.c	12
 utils/test/src/cu/transpiler/lstar/protocol/stem_group_check.c	3
 utils/test/src/cu/transpiler/lstar/protocol/survivors_check.c	1
 utils/test/src/cu/transpiler/vendor_bin_layouts/nvidia/cubin_listing_check.c	6
+utils/test/src/cu/transpiler/vendor_bin_layouts/nvidia/tables_funnel_check.c	4
 utils/test/src/cu/types/file_defs/kdecode_check.sh	1
 utils/test/src/cu/types/file_defs/kdm/kdm_check.c	7
-utils/test/includes/develop/runs/test_retention/test_retention.c	6
-utils/test/includes/develop/runs/test_retention_part/test_retention_part.c	6
-utils/test/includes/develop/runs/test_run_folder/test_run_folder.c	8
 utils/tools/findroot.py	3
-src/cu/transpiler/vendor_bin_layouts/nvidia/elf64_nvidia.tsv	1
-src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/sass_widen_all.sh	1
-src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/sass_widen_ask.sh	1
-utils/test/src/cu/transpiler/vendor_bin_layouts/nvidia/tables_funnel_check.c	4
