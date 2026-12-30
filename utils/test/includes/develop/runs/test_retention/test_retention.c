@@ -4,11 +4,9 @@
 // Each function of the source gets a case that shows what it does. The source:
 // includes/develop/runs/retention.c
 //
-// Its cases come from the first suite test_query_retention.
-//
-// test_query_retention.c: retention: a folder whose newest writer runs is left, the writer's account is read from its
-// record, a process of the tree on the part is found however its path is written, the part's allowed use is read,
-// folders with runs skip git's and the restored, and the median rate names the runs under half of it
+// Retention leaves a folder whose newest writer runs. A case reads the writer's account from its record. A case finds a
+// process of the tree on the part, however the system writes its path. A case reads the part's allowed use. Folders with
+// runs skip git's and the restored. The median rate names the runs under half of it.
 #include "ascii_persona_bitorum/ascii_persona_bitorum.h"
 #include "base/callback_cfg/callback_cfg.h"
 #include "develop/runs/query_runs.h"

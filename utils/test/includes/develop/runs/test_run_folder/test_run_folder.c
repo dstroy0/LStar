@@ -4,13 +4,12 @@
 // Each function of the source gets a case that shows what it does. The source:
 // includes/develop/runs/run_folder.c
 //
-// Its cases come from the first suites test_query_run and test_query_words.
+// A folder numbers its runs newest first. Retention removes all but the newest and the restored. The query counts a
+// folder's runs in use. A case finds the crystal's program where the build puts it.
 //
-// test_query_run.c: runs of a folder are numbered newest first, retention removes all but the newest and the restored,
-// a folder's runs in use are counted to the query, the crystal's program is found where it is built, a path is named
-// under the top of the tree, a failed loop still stops its writer, a step joins the run left open, carried reads a name
-// from the latest run that contains it or else the disk, and a file read is written under its path and recorded as a
-// leaf
+// A case names a path under the top of the tree. A failed loop still stops its writer. A step joins the run left open.
+// Carried reads a name from the latest run that contains it or else the disk. A file read goes under its path, and the
+// run records it as a leaf.
 #include "base/callback_cfg/callback_cfg.h"
 #include "develop/runs/query_runs.h"
 #include "program/command_line/query_loops.h"
@@ -396,7 +395,7 @@ static void line_recorded(const EachLineSizeCfg *args)
     s_printed_size = mmgr_line_finish(&line);
 }
 
-// nothing is found, each reported by its name
+// the search finds nothing, and reports each role by its name
 static int nothing_found(const QueryEachRolePathCapacityErrMsgCfg *args)
 {
     QueryRole role = args->role;
