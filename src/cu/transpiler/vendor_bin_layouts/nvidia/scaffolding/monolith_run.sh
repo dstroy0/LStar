@@ -37,13 +37,13 @@ case "$(uname -s)" in
     *) ;;
 esac
 
+source "$TOP/includes/build_sources.sh"
 # NVIDIA's compiler builds the monolith once. Its cubin is the answer key that the part reads back
-nvcc "${PLATFORM_LINUX_NVCC_WORDS[@]+"${PLATFORM_LINUX_NVCC_WORDS[@]}"}" "${HOST_FLAGS[@]}" -cubin -arch="$ARCH" -O3 -o "$OUT/monolith.cubin" \
+nvcc "${PLATFORM_LINUX_NVCC_WORDS[@]+"${PLATFORM_LINUX_NVCC_WORDS[@]}"}" "${HOST_FLAGS[@]}" -std=c++20 "${FILE_DEFS_MMGR_FLAGS[@]}" -cubin -arch="$ARCH" -O3 -o "$OUT/monolith.cubin" \
     "$TOP/src/cu/transpiler/vendor_bin_layouts/nvidia/monolith.cu" || { echo "  the monolith did not build"; exit 1; }
 
 # the runner is host code that loads the cubin and takes its entries from the platform. It is a program of the
 # platform, and reaches the part through platform_device.h
-source "$TOP/includes/build_sources.sh"
 GENCODE=(-gencode "arch=compute_${ARCH#sm_},code=${ARCH}")
 exact_types_device_program "$OUT/monolith_run" "$HERE/monolith_run.c" || {
     echo "  the runner did not link against the platform of the device"
