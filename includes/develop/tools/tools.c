@@ -1581,14 +1581,17 @@ EMBED_INLINE void query_build_fail(const ToolsBuildCtx *args)
 static int query_linked(const char *const *link, const char *name, VerbaLinea *err_msg)
 {
     PlatformProgram linked;
+    char why[QUERY_PATH_MAX_LEN];
+    VerbaLinea reason = mmgr_line_over(why, EMBED_SIZEOF(why));
     if (!EMBED_CALL(query_started_internal.process_start, QueryStartedCtx, .started = &linked, .words = link,
-                    .folder = EMBED_NULL, .output = QUERY_OUTPUT_PIPED))
+                    .folder = EMBED_NULL, .output = QUERY_OUTPUT_PIPED, .err_msg = &reason))
     {
         command_line_message_put(&(MessageCfg){.id = "tools-build.could-not-started",
                                                .out = err_msg,
                                                .names = (const char *const[]){"link"},
                                                .values = (const char *const[]){link[0]},
                                                .count = 1u});
+        query_start_reason_put(err_msg, &reason);
         return 0;
     }
     VerbaLinea output;
@@ -1622,14 +1625,18 @@ EMBED_INLINE int query_compiled_at_once(const ToolsBuildCtx *args)
     unsigned int started = 0u;
     while (started < args->count)
     {
+        char why[QUERY_PATH_MAX_LEN];
+        VerbaLinea reason = mmgr_line_over(why, EMBED_SIZEOF(why));
         if (!EMBED_CALL(query_started_internal.process_start, QueryStartedCtx, .started = &running[started],
-                        .words = args->compiles[started].words, .folder = EMBED_NULL, .output = QUERY_OUTPUT_PIPED))
+                        .words = args->compiles[started].words, .folder = EMBED_NULL,
+                        .output = QUERY_OUTPUT_PIPED, .err_msg = &reason))
         {
             command_line_message_put(&(MessageCfg){.id = "tessera-service.could-not-started",
                                                    .out = args->err_msg,
                                                    .names = (const char *const[]){"words"},
                                                    .values = (const char *const[]){args->compiles[started].words[0]},
                                                    .count = 1u});
+            query_start_reason_put(args->err_msg, &reason);
             whole = 0;
             break;
         }

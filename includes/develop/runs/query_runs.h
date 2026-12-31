@@ -48,6 +48,17 @@ static const char *const query_mmgr_settings[] = {"-DMMGR_ENABLE_DMA=0", "-DMMGR
 // how many runs of a folder the code keeps where nothing sets QRY_RETAINED
 #define QUERY_RETAIN_MAX 64u
 
+// the reason that a start of a program gave in `reason`, put after the message that `err_msg` holds. A start with no
+// reason puts nothing
+EMBED_INLINE void query_start_reason_put(VerbaLinea *err_msg, VerbaLinea *reason)
+{
+    if (mmgr_line_finish(reason) != 0ULL)
+    {
+        mmgr_line_put(err_msg, ": ");
+        mmgr_line_put(err_msg, reason->out);
+    }
+}
+
 // the writer's words (writer.c, writer_records.c)
 int query_writer_start(const QueryWriterCtx *args);
 int query_writer_init(const QueryWriterCtx *args);

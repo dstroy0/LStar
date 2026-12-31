@@ -153,7 +153,12 @@ static int start_given(const QueryStartedCtx *args)
     }
     args->started->process = 7ULL;
     s_output_at = 0ULL;
-    return !refused("start");
+    if (refused("start"))
+    {
+        mmgr_line_put(args->err_msg, "no start");
+        return 0;
+    }
+    return 1;
 }
 
 // the output in pieces of up to four bytes
@@ -601,7 +606,7 @@ void test_a_writer_that_does_not_start_says_so(void)
     s_refused = "start";
     TEST_ASSERT_FALSE(EMBED_CALL(query_writer_internal.writer_start, QueryWriterCtx, .writer = &s_stood,
                                  .process_u64s = &process, .err_msg = &s_err));
-    TEST_ASSERT_EQUAL_STRING("the run's writer did not start: orior_qry_writer", why_read());
+    TEST_ASSERT_EQUAL_STRING("the run's writer did not start: orior_qry_writer: no start", why_read());
 }
 
 void test_a_writer_that_never_runs_is_not_ready(void)
@@ -749,7 +754,7 @@ void test_a_tee_that_cannot_start_or_name_its_console_runs_nothing(void)
     stood_up(1);
     s_refused = "start";
     TEST_ASSERT_FALSE(teed_of("job", &code));
-    TEST_ASSERT_EQUAL_STRING("program: it could not be started", why_read());
+    TEST_ASSERT_EQUAL_STRING("program: it could not be started: no start", why_read());
     // a name with no room left for `.console` after it
     static char s_long[QRY_NAME_MAX_LEN];
     memor.set(&(MemoriaCfg){.dst = s_long, .val = 'n', .bytes = EMBED_SIZEOF(s_long) - 1u});

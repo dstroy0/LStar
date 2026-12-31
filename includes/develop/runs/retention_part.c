@@ -329,12 +329,18 @@ int query_crystal_build(const QueryRetentionContextCtx *args)
                .value = context->programs->run_path(context->programs->context));
     const char *const engine_build[3] = {"bash", script, EMBED_NULL};
     PlatformProgram built;
+    char why[QUERY_PATH_MAX_LEN];
+    VerbaLinea reason = mmgr_line_over(why, EMBED_SIZEOF(why));
     if (!EMBED_CALL(query_started_internal.process_start, QueryStartedCtx, .started = &built, .words = engine_build,
-                    .folder = EMBED_NULL, .output = QUERY_OUTPUT_NONE) ||
+                    .folder = EMBED_NULL, .output = QUERY_OUTPUT_NONE, .err_msg = &reason) ||
         (EMBED_CALL(query_process_internal.process_wait, QueryProcessCtx, .process_out = &built) != 0LL))
     {
         EMBED_CALL(query_text_internal.print, QueryTextCtx, .context = context,
                    .text = "  the crystal's engine did not build");
+        if (mmgr_line_finish(&reason) != 0ULL)
+        {
+            EMBED_CALL(query_text_internal.print, QueryTextCtx, .context = context, .text = why);
+        }
         return 0;
     }
     char source[QUERY_PATH_MAX_LEN];
@@ -400,11 +406,16 @@ int query_crystal_build(const QueryRetentionContextCtx *args)
                .count = objects);
     PlatformProgram linked;
     if (!EMBED_CALL(query_started_internal.process_start, QueryStartedCtx, .started = &linked,
-                    .words = s_words.word_text, .folder = EMBED_NULL, .output = QUERY_OUTPUT_NONE) ||
+                    .words = s_words.word_text, .folder = EMBED_NULL, .output = QUERY_OUTPUT_NONE,
+                    .err_msg = &reason) ||
         (EMBED_CALL(query_process_internal.process_wait, QueryProcessCtx, .process_out = &linked) != 0LL))
     {
         EMBED_CALL(query_text_internal.print, QueryTextCtx, .context = context,
                    .text = "  qry_crystal did not build; runs are stored as their .qry");
+        if (mmgr_line_finish(&reason) != 0ULL)
+        {
+            EMBED_CALL(query_text_internal.print, QueryTextCtx, .context = context, .text = why);
+        }
         return 0;
     }
     return 1;

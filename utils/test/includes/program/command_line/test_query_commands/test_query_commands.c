@@ -143,7 +143,7 @@ static int process_start_given(const QueryStartedCtx *args)
 {
     called((args->output == QUERY_OUTPUT_PIPED) ? "piped" : "own");
     s_output_at = 0ULL;
-    return !refused("process", EMBED_NULL);
+    return !refused("process", args->err_msg);
 }
 
 // the output in pieces of up to five bytes
@@ -508,7 +508,7 @@ void test_a_program_run_as_its_own_sets_the_runs_names_and_answers_its_code(void
     commands_set_up();
     s_refused = "process";
     TEST_ASSERT_FALSE(program_ran(query_context_run, &code));
-    TEST_ASSERT_EQUAL_STRING("program: it could not be started", why_read());
+    TEST_ASSERT_EQUAL_STRING("program: it could not be started: no process", why_read());
 }
 
 void test_a_dispatched_programs_output_goes_to_its_run_whole(void)
@@ -536,7 +536,7 @@ void test_a_dispatched_program_that_does_not_start_or_whose_output_is_not_stored
     commands_set_up();
     s_refused = "process";
     TEST_ASSERT_FALSE(program_ran(query_context_dispatch, &code));
-    TEST_ASSERT_EQUAL_STRING("program: it could not be started", why_read());
+    TEST_ASSERT_EQUAL_STRING("program: it could not be started: no process", why_read());
     // no cell for the output: the program runs to its end, and the call refuses its output
     commands_set_up();
     s_output = "the output";

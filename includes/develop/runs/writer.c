@@ -31,14 +31,17 @@ int query_writer_start(const QueryWriterCtx *args)
     EMBED_CALL(query_writer_environment, WriterCtx, .writer = args->writer);
     const char *const words[4] = {args->writer->binary, args->writer->qry, args->writer->top, EMBED_NULL};
     PlatformProgram started;
+    char why[QUERY_PATH_MAX_LEN];
+    VerbaLinea reason = mmgr_line_over(why, EMBED_SIZEOF(why));
     if (!EMBED_CALL(query_started_internal.process_start, QueryStartedCtx, .started = &started, .words = words,
-                    .folder = EMBED_NULL, .output = QUERY_OUTPUT_NONE))
+                    .folder = EMBED_NULL, .output = QUERY_OUTPUT_NONE, .err_msg = &reason))
     {
         command_line_message_put(&(MessageCfg){.id = "writer.run-s-writer-did",
                                                .out = args->err_msg,
                                                .names = (const char *const[]){"binary"},
                                                .values = (const char *const[]){args->writer->binary},
                                                .count = 1u});
+        query_start_reason_put(args->err_msg, &reason);
         return 0;
     }
     *process = started.process;
@@ -247,14 +250,17 @@ int query_writer_tee(const QueryWordsNameCtx *args)
     }
     EMBED_CALL(query_writer_environment, WriterCtx, .writer = args->writer);
     PlatformProgram child;
+    char why[QUERY_PATH_MAX_LEN];
+    VerbaLinea reason = mmgr_line_over(why, EMBED_SIZEOF(why));
     if (!EMBED_CALL(query_started_internal.process_start, QueryStartedCtx, .started = &child, .words = args->words,
-                    .folder = args->context->root, .output = QUERY_OUTPUT_PIPED))
+                    .folder = args->context->root, .output = QUERY_OUTPUT_PIPED, .err_msg = &reason))
     {
         command_line_message_put(&(MessageCfg){.id = "tessera-service.could-not-started",
                                                .out = args->err_msg,
                                                .names = (const char *const[]){"words"},
                                                .values = (const char *const[]){args->words[0]},
                                                .count = 1u});
+        query_start_reason_put(args->err_msg, &reason);
         return 0;
     }
     static char s_piece[65536];

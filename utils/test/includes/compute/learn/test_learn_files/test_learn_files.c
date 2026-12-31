@@ -137,17 +137,31 @@ static const QueryTextNsTable s_test_print = {.print = print_given};
 #undef query_name_bytes_internal
 #undef query_text_internal
 
-// the words texts' cell, refused the first time: the words stay as they are. It runs first, before any words' text
-void test_a_words_text_with_no_cell_adds_nothing(void)
+// The pool refuses the cell of the words' texts the first time, and that breaks the list. A broken list takes no words,
+// and no program starts from it. This check runs first, before any words' text
+void test_a_words_text_with_no_cell_breaks_the_list_and_starts_no_program(void)
 {
     QueryWords words;
     memor.set(&(MemoriaCfg){.dst = &words, .val = 0, .bytes = EMBED_SIZEOF(words)});
     s_guard = *pool_guard();
     s_guard.persistent_buf_alloc = persistent_refused;
     s_cell_refused = 1;
-    EMBED_CALL(query_loops_words_words_text.words_text, QueryLoopsWordsWordsTextCfg, .words_words_pointer = &words,
-               .text = "a");
-    TEST_ASSERT_EQUAL_UINT(0u, words.count);
+    TEST_ASSERT_FALSE(EMBED_CALL(query_loops_words_words_text.words_text, QueryLoopsWordsWordsTextCfg,
+                                 .words_words_pointer = &words, .text = "a"));
+    TEST_ASSERT_EQUAL_INT(1, words.broken);
+    TEST_ASSERT_FALSE(EMBED_CALL(query_loops_words_words_text.words_text, QueryLoopsWordsWordsTextCfg,
+                                 .words_words_pointer = &words, .text = "a"));
+    TEST_ASSERT_EQUAL_UINT(1u, words.count);
+    TEST_ASSERT_EQUAL_STRING("", words.word_text[0]);
+    PlatformProgram program;
+    char why[QUERY_PATH_MAX_LEN];
+    VerbaLinea reason = mmgr_line_over(why, EMBED_SIZEOF(why));
+    TEST_ASSERT_FALSE(EMBED_CALL(query_started_internal.process_start, QueryStartedCtx, .started = &program,
+                                 .words = words.word_text, .folder = EMBED_NULL, .output = QUERY_OUTPUT_NONE,
+                                 .err_msg = &reason));
+    TEST_ASSERT_TRUE(mmgr_line_finish(&reason) != 0ULL);
+    // the list starts again with each byte at zero, and the pool now gives the cell
+    memor.set(&(MemoriaCfg){.dst = &words, .val = 0, .bytes = EMBED_SIZEOF(words)});
     EMBED_CALL(query_loops_words_words_text.words_text, QueryLoopsWordsWordsTextCfg, .words_words_pointer = &words,
                .text = "a");
     TEST_ASSERT_EQUAL_UINT(1u, words.count);

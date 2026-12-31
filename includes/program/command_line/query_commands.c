@@ -120,14 +120,17 @@ int query_context_run(const QueryLoopsContextErrMsgNameRunCfg *args)
     EMBED_CALL(query_name_internal.environment_set, QueryNameCtx, .name = "QRY_TOP", .value = args->run->writer.top);
     EMBED_CALL(query_name_internal.environment_set, QueryNameCtx, .name = "PATH", .value = args->run->writer.path);
     PlatformProgram process;
+    char why[QUERY_PATH_MAX_LEN];
+    VerbaLinea reason = mmgr_line_over(why, EMBED_SIZEOF(why));
     if (!EMBED_CALL(query_started_internal.process_start, QueryStartedCtx, .started = &process, .words = words,
-                    .folder = args->context->root, .output = QUERY_OUTPUT_OWN))
+                    .folder = args->context->root, .output = QUERY_OUTPUT_OWN, .err_msg = &reason))
     {
         command_line_message_put(&(MessageCfg){.id = "tessera-service.could-not-started",
                                                .out = args->err_msg,
                                                .names = (const char *const[]){"words"},
                                                .values = (const char *const[]){words[0]},
                                                .count = 1u});
+        query_start_reason_put(args->err_msg, &reason);
         return 0;
     }
     *code = EMBED_CALL(query_process_internal.process_wait, QueryProcessCtx, .process_out = &process);
@@ -149,14 +152,17 @@ int query_context_dispatch(const QueryLoopsContextErrMsgNameRunCfg *args)
     EMBED_CALL(query_name_internal.environment_set, QueryNameCtx, .name = "QRY_TOP", .value = args->run->writer.top);
     EMBED_CALL(query_name_internal.environment_set, QueryNameCtx, .name = "PATH", .value = args->run->writer.path);
     PlatformProgram process;
+    char why[QUERY_PATH_MAX_LEN];
+    VerbaLinea reason = mmgr_line_over(why, EMBED_SIZEOF(why));
     if (!EMBED_CALL(query_started_internal.process_start, QueryStartedCtx, .started = &process, .words = words,
-                    .folder = args->context->root, .output = QUERY_OUTPUT_PIPED))
+                    .folder = args->context->root, .output = QUERY_OUTPUT_PIPED, .err_msg = &reason))
     {
         command_line_message_put(&(MessageCfg){.id = "tessera-service.could-not-started",
                                                .out = err_msg,
                                                .names = (const char *const[]){"words"},
                                                .values = (const char *const[]){words[0]},
                                                .count = 1u});
+        query_start_reason_put(err_msg, &reason);
         return 0;
     }
     // the output read to its end into a cell of the max that it holds. The call reads past that and lets it go, for the
