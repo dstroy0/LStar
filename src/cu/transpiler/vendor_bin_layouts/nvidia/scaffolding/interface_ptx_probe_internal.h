@@ -44,6 +44,8 @@
 // the bytes of a register's name, its terminator among them; of PTX's header; and of a kernel's text at max
 #define PROBE_NAME_BYTES 64u
 #define PROBE_HEADER_BYTES 512u
+// the max bytes that the probe keeps of the output of a tool
+#define PROBE_SAID_BYTES 65536u
 #define PROBE_KERNEL_BYTES (1ULL << 24u)
 
 // the questions at max, and the bytes of all their bodies, each terminated

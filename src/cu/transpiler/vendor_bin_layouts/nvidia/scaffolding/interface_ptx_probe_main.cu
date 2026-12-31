@@ -29,7 +29,7 @@ int program_main(int count, char **arguments)
     {
         {
             VerbaLinea *const output_line = platform_line_out();
-            mmgr_line_put(output_line, "the ruleset errored, or NVRTC gave no header");
+            mmgr_line_put(output_line, "the ruleset errored, or nvcc gave no header");
             mmgr_line_ch(output_line, '\n');
             platform_line_out_ended();
         }

@@ -3,63 +3,73 @@
 // interface_ptx_probe_runs.cu: the probe's runs: PTX's header and the kernel, the cubins assembled, built, written
 // and run, and the membership, single and clocks probes
 #include "file_defs/qry/writer/qry_member.h"
-#include "platform/platform_device.h"
 #include "interface_ptx_probe_internal.h"
+#include "platform/platform_device.h"
+#include "transpiler/lstar/interface/interface.h"
 
-// the header of PTX for the device into `header`, `room` bytes of it. The call asks NVRTC for it with a compile of an
-// empty kernel to PTX: the .version, .target and .address_size lines. The answer is its length, 0 where NVRTC does not
-// answer
+// a line of stdout: `name`, then `tail`
+static void probe_noted(const char *name, const char *tail)
+{
+    VerbaLinea *const output_line = platform_line_out();
+    mmgr_line_put(output_line, name);
+    mmgr_line_put(output_line, tail);
+    mmgr_line_ch(output_line, '\n');
+    platform_line_out_ended();
+}
+
+// The path of the file `name` with the digits of the device after it, in the folder that the script of the probe gives
+// (INTERFACE_PTX_WORK). The return is 1, or 0 where the script gave none or the path does not fit
+static int probe_work_path(const char *name, int major, int minor, const char *ending, char *path, embed_word room)
+{
+    char folder[PLATFORM_PATH_BYTES];
+    if (platform_environment("INTERFACE_PTX_WORK", folder, EMBED_SIZEOF(folder)) == 0ULL)
+    {
+        probe_noted("INTERFACE_PTX_WORK", ": the script of the probe gives no folder");
+        return 0;
+    }
+    VerbaLinea line = mmgr_line_over(path, room);
+    mmgr_line_put(&line, folder);
+    mmgr_line_ch(&line, '/');
+    mmgr_line_put(&line, name);
+    mmgr_line_decimal_signed(&line, major);
+    mmgr_line_decimal_signed(&line, minor);
+    mmgr_line_put(&line, ending);
+    return mmgr_line_finish(&line) != 0ULL;
+}
+
+// The header of PTX for the device into `header`, `room` bytes of it: the .version, .target and .address_size lines.
+// The script of the probe compiled an empty kernel to PTX with nvcc, and the lines come from that file. The answer is
+// their length, 0 where the file is not there
 embed_word probe_header(int major, int minor, char *header, embed_word room)
 {
-    const char question[] = "extern \"C\" __global__ void interface_header(void)\n{\n}\n";
     VerbaLinea lines = mmgr_line_over(header, room);
-    const PlatformDeviceCompiler *const compiler = platform_device_compiler_opened();
-    void *program = EMBED_NULL;
-    if ((compiler == EMBED_NULL) || (compiler->ptx_size == EMBED_NULL) || (compiler->ptx == EMBED_NULL) ||
-        compiler->create(&program, question, "interface_header.cu", 0, EMBED_NULL, EMBED_NULL) !=
-            PLATFORM_DEVICE_COMPILER_DONE)
+    char path[PLATFORM_PATH_BYTES];
+    unsigned long long size = 0ULL;
+    const unsigned char *const bytes = probe_work_path("header_", major, minor, ".ptx", path, EMBED_SIZEOF(path))
+                                           ? platform_file_mapped(path, &size)
+                                           : EMBED_NULL;
+    if (bytes != EMBED_NULL)
     {
-        return mmgr_line_finish(&lines);
-    }
-    char architecture[48];
-    {
-        VerbaLinea buffer_line = mmgr_line_over(architecture, EMBED_SIZEOF(architecture));
-        mmgr_line_put(&buffer_line, "--gpu-architecture=compute_");
-        mmgr_line_decimal_signed(&buffer_line, major);
-        mmgr_line_decimal_signed(&buffer_line, minor);
-        (void)mmgr_line_finish(&buffer_line);
-    }
-    const char *const options[] = {architecture};
-    embed_word size = 0u;
-    if ((compiler->compile(program, 1, options) == PLATFORM_DEVICE_COMPILER_DONE) &&
-        (compiler->ptx_size(program, &size) == PLATFORM_DEVICE_COMPILER_DONE) && (size > 1u))
-    {
-        // the PTX is ephemeral work, given back before the call returns
-        char *const ptx = (char *)platform_cell_taken(size, platform_place_g_program_owner, PLATFORM_TIER_TEMPORARY);
-        if ((ptx != EMBED_NULL) && (compiler->ptx(program, ptx) == PLATFORM_DEVICE_COMPILER_DONE))
+        const char *const ptx = (const char *)bytes;
+        const char *const wanted[] = {".version ", ".target ", ".address_size "};
+        for (unsigned int at = 0u; at < 3u; at += 1u)
         {
-            ptx[size - 1u] = '\0';
-            const char *const wanted[] = {".version ", ".target ", ".address_size "};
-            for (unsigned int at = 0u; at < 3u; at += 1u)
+            const char *const found =
+                EMBED_CALL(cellul.find, CatenaFinitaCfg, .src = ptx, .cap = (embed_word)size, .other = wanted[at],
+                           .other_cap = PLATFORM_TEXT_TO_TERMINATOR, .ci = EMBED_FALSE);
+            const char *const end = (found != EMBED_NULL)
+                                        ? EMBED_CALL(cellul.chr, CatenaFinitaCfg, .src = found,
+                                                     .cap = (embed_word)size - (embed_word)(found - ptx), .byte = '\n')
+                                        : EMBED_NULL;
+            if (end != EMBED_NULL)
             {
-                const char *const found =
-                    EMBED_CALL(cellul.find, CatenaFinitaCfg, .src = ptx, .cap = PLATFORM_TEXT_TO_TERMINATOR,
-                               .other = wanted[at], .other_cap = PLATFORM_TEXT_TO_TERMINATOR, .ci = EMBED_FALSE);
-                const char *const end = (found != EMBED_NULL)
-                                            ? EMBED_CALL(cellul.chr, CatenaFinitaCfg, .src = found,
-                                                         .cap = PLATFORM_TEXT_TO_TERMINATOR, .byte = '\n')
-                                            : EMBED_NULL;
-                if (end != EMBED_NULL)
-                {
-                    // a line ends past its start
-                    (void)mmgr_line_put_n(&lines, found, (embed_word)(end - found));
-                    mmgr_line_ch(&lines, '\n');
-                }
+                // a line ends past its start
+                (void)mmgr_line_put_n(&lines, found, (embed_word)(end - found));
+                mmgr_line_ch(&lines, '\n');
             }
         }
-        platform_cell_released(ptx, platform_place_g_program_owner);
+        platform_file_unmapped(bytes, size);
     }
-    compiler->destroy(&program);
     const embed_word length = mmgr_line_finish(&lines);
     return mmgr_line_ok(&lines) ? length : 0u;
 }
@@ -154,8 +164,38 @@ static const char *probe_text(PlatformText *text, unsigned long long *size)
     return platform_text_bytes(text);
 }
 
-// The text of the kernel, assembled by nvJitLink for the device. The return is 1 with the cubin, `*size` bytes of it,
-// in a cell of the temporary tier that the caller gives back before its work ends. It is 0 with the log printed
+// The program `command` run to its end: 1 where it ended with 0. Else 0, with its output printed
+static int probe_tool(const char *const *command)
+{
+    static char s_said[PROBE_SAID_BYTES];
+    InterfaceAnswer answer;
+    EMBED_CALL(memor.set, MemoriaCfg, .dst = &answer, .bytes = EMBED_SIZEOF(answer), .val = 0);
+    answer.output = s_said;
+    answer.output_capacity = EMBED_SIZEOF(s_said);
+    const InterfaceProbe tool = {command, EMBED_NULL, 0ULL};
+    EngineError error;
+    EMBED_CALL(memor.set, MemoriaCfg, .dst = &error, .bytes = EMBED_SIZEOF(error), .val = 0);
+    const int ran = (interface_probe_run(&tool, &answer, &error) == 0L) && (answer.ending == INTERFACE_ENDING_EXITED) &&
+                    (answer.code == 0ULL);
+    if (!ran)
+    {
+        const unsigned long long most = EMBED_SIZEOF(s_said) - 1u;
+        VerbaLinea *const output_line = platform_line_out();
+        mmgr_line_put(output_line, "errored: ");
+        mmgr_line_put(output_line, command[0]);
+        mmgr_line_put(output_line,
+                      (answer.ending == INTERFACE_ENDING_NOT_STARTED) ? " did not start\n" : " did not end clean\n");
+        (void)mmgr_line_put_n(output_line, s_said,
+                              (embed_word)((answer.output_bytes < most) ? answer.output_bytes : most));
+        mmgr_line_ch(output_line, '\n');
+        platform_line_out_ended();
+    }
+    return ran;
+}
+
+// The text of the kernel, assembled for the device by ptxas, the assembler of the CUDA toolkit, in a process of its
+// own. The probe thus links no library of the toolkit. The return is 1 with the cubin, `*size` bytes of it, in a cell
+// of the temporary tier that the caller gives back before its work ends. It is 0 with the reason printed
 static int probe_assemble(PlatformText *text, int major, int minor, char **cubin, embed_word *size)
 {
     *cubin = EMBED_NULL;
@@ -168,61 +208,42 @@ static int probe_assemble(PlatformText *text, int major, int minor, char **cubin
         mmgr_line_decimal_signed(&buffer_line, minor);
         (void)mmgr_line_finish(&buffer_line);
     }
-    const char *options[] = {architecture};
-    const PlatformDeviceLinker *const linker = platform_device_linker_opened();
-    void *handle = EMBED_NULL;
-    if ((linker == EMBED_NULL) || (linker->create(&handle, 1u, options) != PLATFORM_DEVICE_LINKER_DONE))
+    // two probes can run at one time, and the number of the process keeps their files apart
+    char name[48];
     {
-        {
-            VerbaLinea *const output_line = platform_line_out();
-            mmgr_line_put(output_line, "errored: nvJitLink could not be made");
-            mmgr_line_ch(output_line, '\n');
-            platform_line_out_ended();
-        }
-        return 0;
+        VerbaLinea buffer_line = mmgr_line_over(name, EMBED_SIZEOF(name));
+        mmgr_line_put(&buffer_line, "kernel_");
+        mmgr_line_decimal(&buffer_line, platform_process_id(), 1u);
+        mmgr_line_ch(&buffer_line, '_');
+        (void)mmgr_line_finish(&buffer_line);
     }
+    char ptx_path[PLATFORM_PATH_BYTES];
+    char cubin_path[PLATFORM_PATH_BYTES];
     unsigned long long length = 0ULL;
     const char *const bytes = probe_text(text, &length);
-    embed_word linked_size = 0u;
-    const int linked = (bytes != EMBED_NULL) &&
-                       (linker->add(handle, PLATFORM_DEVICE_LINKER_PTX, bytes, (embed_word)length + 1u,
-                                    "interface_probe") == PLATFORM_DEVICE_LINKER_DONE) &&
-                       (linker->complete(handle) == PLATFORM_DEVICE_LINKER_DONE) &&
-                       (linker->cubin_size(handle, &linked_size) == PLATFORM_DEVICE_LINKER_DONE) && (linked_size != 0u);
-    char *const taken_cell =
-        linked ? (char *)platform_cell_taken(linked_size, platform_place_g_program_owner, PLATFORM_TIER_TEMPORARY)
-               : EMBED_NULL;
-    const int taken = (taken_cell != EMBED_NULL) && (linker->cubin(handle, taken_cell) == PLATFORM_DEVICE_LINKER_DONE);
-    if (!taken)
+    if ((bytes == EMBED_NULL) || !probe_work_path(name, major, minor, ".ptx", ptx_path, EMBED_SIZEOF(ptx_path)) ||
+        !probe_work_path(name, major, minor, ".cubin", cubin_path, EMBED_SIZEOF(cubin_path)) ||
+        !platform_file_written(ptx_path, bytes, length))
     {
-        platform_cell_released(taken_cell, platform_place_g_program_owner);
-        embed_word log_size = 0u;
-        char *log = EMBED_NULL;
-        if ((linker->log_size(handle, &log_size) == PLATFORM_DEVICE_LINKER_DONE) && (log_size > 1u))
-        {
-            log = (char *)platform_cell_taken(log_size, platform_place_g_program_owner, PLATFORM_TIER_TEMPORARY);
-        }
-        if (log != EMBED_NULL)
-        {
-            linker->log(handle, log);
-            log[log_size - 1u] = '\0';
-        }
-        {
-            VerbaLinea *const output_line = platform_line_out();
-            mmgr_line_put(output_line, "errored: nvJitLink did not assemble the kernel\n");
-            mmgr_line_put(output_line, (log != EMBED_NULL) ? log : "");
-            mmgr_line_ch(output_line, '\n');
-            platform_line_out_ended();
-        }
-        platform_cell_released(log, platform_place_g_program_owner);
+        probe_noted("the kernel", ": its PTX was not written for the assembler");
+        return 0;
     }
-    else
+    const char *const command[] = {"ptxas", architecture, "-o", cubin_path, ptx_path, EMBED_NULL};
+    unsigned long long image_size = 0ULL;
+    const unsigned char *const image = probe_tool(command) ? platform_file_mapped(cubin_path, &image_size) : EMBED_NULL;
+    if (image != EMBED_NULL)
     {
-        *cubin = taken_cell;
-        *size = linked_size;
+        *cubin = (char *)platform_cell_taken(image_size, platform_place_g_program_owner, PLATFORM_TIER_TEMPORARY);
+        if (*cubin != EMBED_NULL)
+        {
+            EMBED_CALL(memor.cpy, MemoriaCfg, .dst = *cubin, .src = image, .bytes = (embed_word)image_size);
+            *size = (embed_word)image_size;
+        }
+        platform_file_unmapped(image, image_size);
     }
-    linker->destroy(&handle);
-    return taken;
+    (void)platform_file_removed(ptx_path);
+    (void)platform_file_removed(cubin_path);
+    return *cubin != EMBED_NULL;
 }
 
 // the kernel's text assembled and loaded: 1 and the kernel, or 0 with the log printed
@@ -302,16 +323,6 @@ static const char *probe_path(const char *folder, const char *name, unsigned lon
     }
     (void)mmgr_line_finish(&line);
     return path;
-}
-
-// a line of stdout: `name`, then `tail`
-static void probe_noted(const char *name, const char *tail)
-{
-    VerbaLinea *const output_line = platform_line_out();
-    mmgr_line_put(output_line, name);
-    mmgr_line_put(output_line, tail);
-    mmgr_line_ch(output_line, '\n');
-    platform_line_out_ended();
 }
 
 int probe_cubins(ProbeWriter *writer, const char *header, int major, int minor, const char *folder)

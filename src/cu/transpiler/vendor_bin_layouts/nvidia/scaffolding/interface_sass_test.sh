@@ -9,6 +9,9 @@
 #
 # The SASS probe runs in one query run, query<n>-<datetime>.qry in the qry folder of the build (qry_run.sh). Its
 # writer writes each machine file that it learns in its place.
+#
+# The suite does not pass for sm_86. Each kernel starts with an IMAD that has a constant operand (key a24 or 624), and
+# sm_86.khw has no form for it. The gate (cubin_safe) blocks each kernel, and no question gets to the part.
 set -u
 
 TEST="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -71,6 +74,8 @@ for source in "${FILE_DEFS_FORMATS[@]}"; do
     FORMAT_SOURCE["$source"]=1
 done
 FORMAT_OBJECTS=()
+# the interface that runs a tool, which the PTX probe links too
+TOOL_OBJECTS=()
 for source in "$INTERFACE/lstar_interface.c" "${PLATFORM_PROBE[@]}" "$INTERFACE/interface_names.c" "$TOP"/src/cu/transpiler/vendor_bin_layouts/nvidia/sass_machine/*.c "${FILE_DEFS_FORMATS[@]}" \
               "$TOP"/src/cu/transpiler/vendor_bin_layouts/nvidia/sass_assemble/*.c "$TOP/src/cu/transpiler/vendor_bin_layouts/nvidia/cubin_write.c" "$TOP/src/cu/transpiler/vendor_bin_layouts/container_write.c" "$TOP/src/cu/transpiler/vendor_bin_layouts/container_pattern.c" "$TOP/src/cu/transpiler/vendor_bin_layouts/container_layout.c" "$TOP"/src/cu/transpiler/vendor_bin_layouts/nvidia/cubin_safe/*.c "$TOP/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/nvidia_read.c" "$TOP/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/choices.c" "$TEST/interface_sass_probe_main.c" "$TEST/interface_sass_probe_machine.c" \
               "$TEST"/interface_sass_probe_query/*.c "$TEST/interface_sass_probe_class.c" "$TEST/interface_sass_probe_cubin.c" \
@@ -89,6 +94,10 @@ for source in "$INTERFACE/lstar_interface.c" "${PLATFORM_PROBE[@]}" "$INTERFACE/
     [ -f "$object" ] || { echo "  build failed: $(basename "$source") did not compile"; exit 1; }
     OBJECTS+=("$object")
     [ -n "${FORMAT_SOURCE[$source]:-}" ] && FORMAT_OBJECTS+=("$object")
+    case "$source" in
+        "$INTERFACE"/* | */windows_probe.c | */posix_probe.c | */platform_*_programs.c) TOOL_OBJECTS+=("$object") ;;
+        *) ;;
+    esac
 done
 # the SASS probe is a program of the platform too, and takes MMgr's line with the platform from PLATFORM_LINK
 EXACT_TYPES_PROGRAM_FLAGS=()
@@ -104,8 +113,21 @@ for source in "$CODEGEN_CU"/*.cu "$TOP/deps/base/includes/file_defs/krs/ruleset_
     esac
 done
 EXACT_TYPES_PROGRAM_FLAGS=(-I "$TOP/deps/orior/src/cu/engine" -I "$TOP/deps/orior/src/cu/engine" "${FILE_DEFS_MMGR_FLAGS[@]}")
-EXACT_TYPES_DRIVER=1 exact_types_split_link "$PROBE" "$TEST_CU"/interface_ptx_probe_{questions,runs,main}.cu "$TEST_CU/ptx_target.cu" "${CODEGEN_SOURCES[@]}" "${FORMAT_OBJECTS[@]}" "${PLATFORM_LINK[@]}"
+EXACT_TYPES_DRIVER=1 exact_types_split_link "$PROBE" "$TEST_CU"/interface_ptx_probe_{questions,runs,main}.cu "$TEST_CU/ptx_target.cu" "${CODEGEN_SOURCES[@]}" "${TOOL_OBJECTS[@]}" "${FORMAT_OBJECTS[@]}" "${PLATFORM_LINK[@]}"
 [ -f "$PROBE" ] || { echo "  build failed: the PTX probe did not build"; exit 1; }
+
+# The probe assembles its kernels with ptxas in a process of its own, and it links no library of the toolkit. The
+# compiler nvcc gives the header of PTX for each architecture from an empty kernel. The files are in the folder that
+# INTERFACE_PTX_WORK names
+type -P ptxas > /dev/null || export PATH="$PATH:$(toolchain_folder cuda ptxas)"
+export INTERFACE_PTX_WORK="$OUT/ptx_work"
+mkdir -p "$INTERFACE_PTX_WORK"
+printf 'extern "C" __global__ void interface_header(void)\n{\n}\n' > "$INTERFACE_PTX_WORK/header.cu"
+for one in $ARCHES; do
+    nvcc "${HOST_FLAGS[@]}" -ptx -arch="$one" -o "$INTERFACE_PTX_WORK/header_${one#sm_}.ptx" "$INTERFACE_PTX_WORK/header.cu" ||
+        { echo "  build failed: nvcc gave no header of PTX for $one"; exit 1; }
+done
+command -v cygpath > /dev/null && INTERFACE_PTX_WORK="$(cygpath -m "$INTERFACE_PTX_WORK")"
 
 # The carrier of the run channel and the cross of its airlock, from the sources that includes/develop/tools/tools.c names for
 # them. The carrier is a program of the device. The cross is a program of the host, and the vendor reads through it each

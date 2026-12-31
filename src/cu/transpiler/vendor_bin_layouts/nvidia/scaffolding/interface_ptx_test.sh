@@ -69,6 +69,7 @@ for source in "$INTERFACE/lstar_interface.c" "${PLATFORM_PROBE[@]}" "$INTERFACE/
     [ -f "$object" ] || { echo "  build failed: $(basename "$source") did not compile"; exit 1; }
     OBJECTS+=("$object")
 done
+TOOL_OBJECTS=("${OBJECTS[@]:0:${#OBJECTS[@]}-1}")
 EXACT_TYPES_PROGRAM_FLAGS=()
 EXACT_TYPES_DRIVER=1 exact_types_split_link "$BINARY" "${OBJECTS[@]}" "${PLATFORM_LINK[@]}"
 [ -f "$BINARY" ] || { echo "  build failed: the interface's PTX test did not link"; exit 1; }
@@ -97,8 +98,21 @@ for source in "${FILE_DEFS_FORMATS[@]}"; do
     FORMAT_OBJECTS+=("$object")
 done
 EXACT_TYPES_PROGRAM_FLAGS=(-I "$TOP/deps/orior/src/cu/engine" -I "$TOP/deps/orior/src/cu/engine" "${FILE_DEFS_MMGR_FLAGS[@]}")
-EXACT_TYPES_DRIVER=1 exact_types_split_link "$PROBE" "$TEST_CU"/interface_ptx_probe_{questions,runs,main}.cu "$TEST_CU/ptx_target.cu" "${CODEGEN_SOURCES[@]}" "${FORMAT_OBJECTS[@]}" "${PLATFORM_LINK[@]}"
+EXACT_TYPES_DRIVER=1 exact_types_split_link "$PROBE" "$TEST_CU"/interface_ptx_probe_{questions,runs,main}.cu "$TEST_CU/ptx_target.cu" "${CODEGEN_SOURCES[@]}" "${TOOL_OBJECTS[@]}" "${FORMAT_OBJECTS[@]}" "${PLATFORM_LINK[@]}"
 [ -f "$PROBE" ] || { echo "  build failed: the PTX probe did not build"; exit 1; }
+
+# The probe assembles its kernels with ptxas in a process of its own, and it links no library of the toolkit. The
+# compiler nvcc gives the header of PTX for each architecture from an empty kernel. The files are in the folder that
+# INTERFACE_PTX_WORK names
+type -P ptxas > /dev/null || export PATH="$PATH:$(toolchain_folder cuda ptxas)"
+export INTERFACE_PTX_WORK="$OUT/ptx_work"
+mkdir -p "$INTERFACE_PTX_WORK"
+printf 'extern "C" __global__ void interface_header(void)\n{\n}\n' > "$INTERFACE_PTX_WORK/header.cu"
+for one in $ARCHES; do
+    nvcc "${HOST_FLAGS[@]}" -ptx -arch="$one" -o "$INTERFACE_PTX_WORK/header_${one#sm_}.ptx" "$INTERFACE_PTX_WORK/header.cu" ||
+        { echo "  build failed: nvcc gave no header of PTX for $one"; exit 1; }
+done
+command -v cygpath > /dev/null && INTERFACE_PTX_WORK="$(cygpath -m "$INTERFACE_PTX_WORK")"
 
 mkdir -p "$OUT/probes" "$OUT/probes_flagless"
 "$BINARY" "$PROBE" "$OUT/probes"
