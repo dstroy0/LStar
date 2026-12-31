@@ -16,7 +16,7 @@ PYTHON="$(command -v python3 || command -v python)"
 SUITES=("$@")
 [ "${#SUITES[@]}" -gt 0 ] ||
     SUITES=(krs_words krs_words_test cubin_safe vendor interface chain concept_product record_vhdl vhdl_construction_set
-        monolith_emit monolith_forms monolith_scheduler sass_krs sass_lane_needs)
+        monolith_emit monolith_forms monolith_scheduler sass_krs sass_lane_needs measuring_stick)
 export ORIOR_COVERAGE=1
 export ORIOR_GCOV_STREAMS="$TOP/build/coverage_streams"
 export COMPILE_CACHE_DIR="$TOP/build/compile_cache"

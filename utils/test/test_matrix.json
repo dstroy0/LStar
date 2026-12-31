@@ -194,6 +194,14 @@
       ],
       "tests": []
     },
+    "measuring_stick": {
+      "desc": "The stick through the engine, the listing of the vendor and the reader.",
+      "script": "utils/test/src/cu/transpiler/vendor_bin_layouts/nvidia/measuring_stick_check.sh",
+      "src": [
+        "+<cu/transpiler/vendor_bin_layouts/nvidia/*>"
+      ],
+      "tests": []
+    },
     "sass_lane_needs": {
       "desc": "The forms that a lane requests and that sass.krs gives as an error.",
       "script": "src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/sass_lane_needs.sh",
