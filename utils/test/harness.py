@@ -42,6 +42,8 @@ tessera_run, which admits it on the device's daemon, and the daemon decides what
     `harness.py push`                     main rebased onto origin/main, the source table joined, and pushed (harness_push.py).
 
     `harness.py sonarqube ...`            the server's project, scan and duplications (harness_sonarqube.py).
+    `harness.py verify`                   each module built by every toolchain on this host, its behavior, its IR and its
+                                          instructions compared (harness_verify.py).
     `harness.py wsl ...`                  the ext4 test volume under WSL, the tree copied onto it, commands run there (harness_wsl.py).
 
 Every invocation is a line of build/harness/harness.log: when it began, the command line, its exit code, its
@@ -106,6 +108,7 @@ import harness_cu  # noqa: E402
 import harness_docs  # noqa: E402
 import harness_exact_types  # noqa: E402
 import harness_mirror  # noqa: E402
+import harness_verify  # noqa: E402
 import harness_wsl  # noqa: E402
 import harness_push  # noqa: E402
 import harness_seal  # noqa: E402
@@ -929,7 +932,7 @@ def build_parser():
     place.add_argument("--host", action="store_true", help="run each job on the host; a suite that measures the device is left out")
     place.add_argument("--device", action="store_true", help="run each job on the device, which the machine must have")
     p.set_defaults(fn=cmd_run)
-    for module in (harness_arith, harness_build, harness_cli, harness_cu, harness_docs, harness_exact_types, harness_mirror, harness_push, harness_seal, harness_sonarqube, harness_wsl):
+    for module in (harness_arith, harness_build, harness_cli, harness_cu, harness_docs, harness_exact_types, harness_mirror, harness_push, harness_seal, harness_sonarqube, harness_verify, harness_wsl):
         module.register(sub)
     return ap
 

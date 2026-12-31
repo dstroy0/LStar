@@ -278,8 +278,9 @@ def suite_dirs(root, names, suites=None, extension=".c"):
 
 
 def plain_words(root):
-    """The compile and link flags of a suite, as the library is bitcode that a suite links through LTO."""
-    return ["-O1", "-g", "-flto=thin", *link_words(root)]
+    """The compile and link flags of a suite, as the library is bitcode that a suite links through LTO. The check of the
+    calls of MMgr is off there, as lto_words.sh has it."""
+    return ["-O1", "-g", "-flto=thin", "-DMMGR_CALL_CHECKS=0", *link_words(root)]
 
 
 def sanitize_words(root, sanitize):
@@ -310,7 +311,7 @@ def sanitize_env(sanitize, report_path, env):
 def coverage_words(root):
     """The compile and link flags of a suite built for coverage, matching ORIOR_COVERAGE in ui/cli/build.sh. The library
     of a tree with no command line is bitcode, and lld links it."""
-    words = ["-O0", "-g", "--coverage", "-fprofile-update=atomic"]
+    words = ["-O0", "-g", "--coverage", "-fprofile-update=atomic", "-DMMGR_CALL_CHECKS=0"]
     if sys.platform == "win32":
         return words + ["-fuse-ld=lld"]
     return words + [word for word in link_words(root) if word.startswith("-fuse-ld=")]
