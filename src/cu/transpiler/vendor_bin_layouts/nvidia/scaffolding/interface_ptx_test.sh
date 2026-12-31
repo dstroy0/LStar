@@ -70,7 +70,7 @@ for source in "$INTERFACE/lstar_interface.c" "${PLATFORM_PROBE[@]}" "$INTERFACE/
     OBJECTS+=("$object")
 done
 EXACT_TYPES_PROGRAM_FLAGS=()
-exact_types_split_link "$BINARY" "${OBJECTS[@]}" "${PLATFORM_LINK[@]}"
+EXACT_TYPES_DRIVER=1 exact_types_split_link "$BINARY" "${OBJECTS[@]}" "${PLATFORM_LINK[@]}"
 [ -f "$BINARY" ] || { echo "  build failed: the interface's PTX test did not link"; exit 1; }
 # The probe reads rulesets and writes forms. The record machine runs the code generator's assembly printer
 # (asm_printer_*.cu) and the code generator on the device (codegen*.cu). The probe does not link the record machine
@@ -97,7 +97,7 @@ for source in "${FILE_DEFS_FORMATS[@]}"; do
     FORMAT_OBJECTS+=("$object")
 done
 EXACT_TYPES_PROGRAM_FLAGS=(-I "$TOP/deps/orior/src/cu/engine" -I "$TOP/deps/orior/src/cu/engine" "${FILE_DEFS_MMGR_FLAGS[@]}")
-exact_types_split_link "$PROBE" "$TEST_CU"/interface_ptx_probe_{questions,runs,main}.cu "$TEST_CU/ptx_target.cu" "${CODEGEN_SOURCES[@]}" "${FORMAT_OBJECTS[@]}" "${PLATFORM_LINK[@]}"
+EXACT_TYPES_DRIVER=1 exact_types_split_link "$PROBE" "$TEST_CU"/interface_ptx_probe_{questions,runs,main}.cu "$TEST_CU/ptx_target.cu" "${CODEGEN_SOURCES[@]}" "${FORMAT_OBJECTS[@]}" "${PLATFORM_LINK[@]}"
 [ -f "$PROBE" ] || { echo "  build failed: the PTX probe did not build"; exit 1; }
 
 mkdir -p "$OUT/probes" "$OUT/probes_flagless"

@@ -92,7 +92,7 @@ for source in "$INTERFACE/lstar_interface.c" "${PLATFORM_PROBE[@]}" "$INTERFACE/
 done
 # the SASS probe is a program of the platform too, and takes MMgr's line with the platform from PLATFORM_LINK
 EXACT_TYPES_PROGRAM_FLAGS=()
-exact_types_split_link "$BINARY" "${OBJECTS[@]}" "${PLATFORM_LINK[@]}"
+EXACT_TYPES_DRIVER=1 exact_types_split_link "$BINARY" "${OBJECTS[@]}" "${PLATFORM_LINK[@]}"
 [ -f "$BINARY" ] || { echo "  build failed: the interface's SASS probe did not link"; exit 1; }
 # The probe reads rulesets and writes forms. The record machine runs the code generator's assembly printer
 # (asm_printer_*.cu) and the code generator on the device (codegen*.cu). The probe does not link the record machine
@@ -104,7 +104,7 @@ for source in "$CODEGEN_CU"/*.cu "$TOP/deps/base/includes/file_defs/krs/ruleset_
     esac
 done
 EXACT_TYPES_PROGRAM_FLAGS=(-I "$TOP/deps/orior/src/cu/engine" -I "$TOP/deps/orior/src/cu/engine" "${FILE_DEFS_MMGR_FLAGS[@]}")
-exact_types_split_link "$PROBE" "$TEST_CU"/interface_ptx_probe_{questions,runs,main}.cu "$TEST_CU/ptx_target.cu" "${CODEGEN_SOURCES[@]}" "${FORMAT_OBJECTS[@]}" "${PLATFORM_LINK[@]}"
+EXACT_TYPES_DRIVER=1 exact_types_split_link "$PROBE" "$TEST_CU"/interface_ptx_probe_{questions,runs,main}.cu "$TEST_CU/ptx_target.cu" "${CODEGEN_SOURCES[@]}" "${FORMAT_OBJECTS[@]}" "${PLATFORM_LINK[@]}"
 [ -f "$PROBE" ] || { echo "  build failed: the PTX probe did not build"; exit 1; }
 
 # The carrier of the run channel and the cross of its airlock, from the sources that includes/develop/tools/tools.c names for
@@ -114,7 +114,7 @@ NVIDIA="$TOP/src/cu/transpiler/vendor_bin_layouts/nvidia"
 LAYOUTS="$TOP/src/cu/transpiler/vendor_bin_layouts"
 TESSERA="$TOP/deps/tessera/includes/compute/tessera"
 EXACT_TYPES_PROGRAM_FLAGS=("${FILE_DEFS_MMGR_FLAGS[@]}")
-exact_types_device_program "$OUT/orior_cubin_run" "$NVIDIA/cubin_run.c" "$NVIDIA"/cubin_run/*.c \
+EXACT_TYPES_DRIVER=1 exact_types_device_program "$OUT/orior_cubin_run" "$NVIDIA/cubin_run.c" "$NVIDIA"/cubin_run/*.c \
     "$TOP/includes/platform/windows/windows_mmio_read.c" "$TOP/includes/platform/windows/windows_driver_events.c" \
     "$TOP/includes/platform/posix/linux/linux_mmio_read.c" "$TOP/includes/platform/posix/posix_driver_events.c" "$TOP/src/cu/transpiler/vendor_bin_layouts/nvidia/cubin_safe"/*.c "$TOP/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/nvidia_read.c" \
     "$TOP/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/choices.c" "$TOP/src/cu/transpiler/vendor_bin_layouts/nvidia/cubin_write.c" "$TOP/src/cu/transpiler/vendor_bin_layouts/container_write.c" "$TOP/src/cu/transpiler/vendor_bin_layouts/container_pattern.c" \
@@ -122,7 +122,7 @@ exact_types_device_program "$OUT/orior_cubin_run" "$NVIDIA/cubin_run.c" "$NVIDIA
     "$TESSERA"/tessera_client_{socket,jobs}.c "$TESSERA"/tessera_{paths,frame,self}.c "${PLATFORM_TESSERA_LINK[@]}" \
     "${PLATFORM_PROGRAMS[@]}" "$TOP/deps/base/includes/codecs/obsignatio/obsignatio_hash.cu" "$TOP/deps/tessera/includes/compute/tessera/obsignatio_seal.cu" ||
     { echo "  build failed: the carrier did not build"; exit 1; }
-cc -std=c11 "${FILE_DEFS_LTO_CC[@]}" "${PLATFORM_LINUX_WORDS[@]+"${PLATFORM_LINUX_WORDS[@]}"}" -O2 -Wall -Wextra -pthread \
+cc -std=c11 "${FILE_DEFS_LTO_CC[@]}" "${PLATFORM_LINUX_WORDS[@]+"${PLATFORM_LINUX_WORDS[@]}"}" -O2 -Wall -Wextra \
     -I "$TOP/deps/orior/src/cu/engine" "${FILE_DEFS_MMGR_FLAGS[@]}" -o "$OUT/orior_measuring_stick_query" \
     "$NVIDIA/measuring_stick_query.c" "$NVIDIA"/measuring_stick_query/*.c "$TOP/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/nvidia_read.c" \
     "$TOP/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/choices.c" "$TOP/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/nvidia_print.c" "$INTERFACE/lstar_interface.c" "${PLATFORM_PROBE[@]}" \

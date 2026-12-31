@@ -44,8 +44,9 @@ nvcc "${PLATFORM_LINUX_NVCC_WORDS[@]+"${PLATFORM_LINUX_NVCC_WORDS[@]}"}" "${HOST
 
 # the runner is host code that loads the cubin and takes its entries from the platform. It is a program of the
 # platform, and reaches the part through platform_device.h
+# the runner names the driver of the GPU in its link (exact_types_split_link)
 GENCODE=(-gencode "arch=compute_${ARCH#sm_},code=${ARCH}")
-exact_types_device_program "$OUT/monolith_run" "$HERE/monolith_run.c" || {
+EXACT_TYPES_DRIVER=1 exact_types_device_program "$OUT/monolith_run" "$HERE/monolith_run.c" || {
     echo "  the runner did not link against the platform of the device"
     exit 1
 }

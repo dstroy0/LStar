@@ -31,13 +31,31 @@ static const char *const s_query_device_cellblock[] = {"deps/export/includes/pla
 // The words that the link of each program ends with, after the words of the tool. Then the link words of a static
 // program with threads, which the tool's own words hold
 #if defined(_WIN32)
-// the library that the address wait is in. The system gives the threads and has no POSIX threads library
-static const char *const s_mmgr_link[] = {"-lsynchronization", EMBED_NULL};
+// An image with no C runtime, whose entry is in windows_runtime.c. An object or a library can name a C runtime as one
+// that it needs, and -NODEFAULTLIB keeps that out. The rest are libraries of the system
+static const char *const s_mmgr_link[] = {"-nostdlib",         "-Xlinker",  "-NODEFAULTLIB", "-lkernel32", "-lws2_32",
+                                          "-lsynchronization", "-lsecur32", "-lcrypt32",     "-lshell32",  "-ladvapi32",
+                                          "-luser32",          "-lole32",   "-luuid",        EMBED_NULL};
 static const char *const s_threads_link[] = {EMBED_NULL};
 #elif defined(__linux__)
 // a static image with no C library, as the build of the library links it
 static const char *const s_mmgr_link[] = {"-nostdlib", "-static", EMBED_NULL};
 static const char *const s_threads_link[] = {"-static", EMBED_NULL};
+// The driver of the GPU, or the stub of it that the CUDA toolkit has, in the order that base looks for it (platform.sh)
+static const char *const s_driver_paths[] = {
+    "/usr/lib/wsl/lib/libcuda.so.1",           "/usr/lib/x86_64-linux-gnu/libcuda.so.1",
+    "/usr/lib/aarch64-linux-gnu/libcuda.so.1", "/usr/lib64/libcuda.so.1",
+    "/usr/local/cuda/lib64/stubs/libcuda.so",  EMBED_NULL};
+// The words of a program of the device, whose last word is the path of the driver. The program names that library and
+// no other. It gives the driver the string shim of MMgr, which works on a word at a time where the text permits it. The
+// driver loads the C library for itself, and the link leaves the names of that need alone
+static const char *s_driver_link[] = {"-nostdlib", "-no-pie",
+                                      "-Xlinker",  "--export-dynamic",
+                                      "-Xlinker",  "--undefined=memcpy",
+                                      "-Xlinker",  "--allow-shlib-undefined",
+                                      "-Xlinker",  "--no-as-needed",
+                                      EMBED_NULL,  EMBED_NULL};
+#define QUERY_DRIVER_WORD ((EMBED_SIZEOF(s_driver_link) / EMBED_SIZEOF(s_driver_link[0])) - 2u)
 #else
 // each link of macOS has the library of the system, and no program names another
 static const char *const s_mmgr_link[] = {EMBED_NULL};
@@ -103,10 +121,15 @@ static const char *const s_query_mmgr[] = {
     "deps/export/includes/platform/posix/linux/linux_process_calls.c",
     "deps/export/includes/platform/posix/linux/linux_terminal_calls.c",
     "deps/export/includes/platform/posix/linux/linux_runtime.c",
+    "deps/export/includes/platform/posix/linux/linux_loader.c",
     "deps/export/includes/platform/posix/macos/macos_calls.c",
-#if defined(__linux__)
-    // the four calls of memory that the compiler emits, from MMgr, since a program of Linux links no C library
+#if defined(__linux__) || defined(_WIN32)
+    // the calls of memory that the compiler emits, from MMgr, since a program of Linux or of Windows links no C library
     "deps/mmgr/src/config/mmgr_string_shim.c",
+#endif
+#if defined(_WIN32)
+    // the entry of the image, its thread storage and the probe of a large frame
+    "deps/export/includes/platform/windows/windows_runtime.c",
 #endif
     EMBED_NULL};
 
@@ -147,11 +170,14 @@ static const char *const s_codegen_skipped[] = {"asm_printer_", "codegen", EMBED
 
 // The words that compile a program of Linux with no C library, as platform.sh of base gives them. No math call sets
 // errno, no exception unwinds, and no function has a stack protector. Each of those calls into a library. An atomic on
-// aarch64 is the processor's own instruction. The list is empty on another system
+// aarch64 is the processor's own instruction. A program of Windows has no C runtime, and no exception unwinds there. The
+// list is empty on another system
 #if defined(__linux__) && defined(__aarch64__)
 #define QUERY_SYSTEM_WORDS "-fno-math-errno", "-fno-exceptions", "-fno-stack-protector", "-mno-outline-atomics",
 #elif defined(__linux__)
 #define QUERY_SYSTEM_WORDS "-fno-math-errno", "-fno-exceptions", "-fno-stack-protector",
+#elif defined(_WIN32)
+#define QUERY_SYSTEM_WORDS "-fno-exceptions",
 #else
 #define QUERY_SYSTEM_WORDS
 #endif
@@ -261,11 +287,6 @@ static const char *const s_stick_query[] = {"src/cu/transpiler/vendor_bin_layout
                                             "src/cu/transpiler/vendor_bin_layouts/nvidia/tables/choices.c",
                                             "src/cu/transpiler/vendor_bin_layouts/nvidia/tables/nvidia_print.c",
                                             EMBED_NULL};
-
-static const char *const s_pthread_c[] = {
-    QUERY_SYSTEM_WORDS "-std=c11", "-O2", "-Wall", "-Wextra", "-pthread", EMBED_NULL};
-
-static const char *const s_pthread[] = {"-pthread", EMBED_NULL};
 
 static const char *const s_khw_learn[] = {"src/cu/transpiler/lstar/protocol/khw_learn/*.c",
                                           "includes/file_defs/khw/khw_write/*.c",
@@ -517,9 +538,9 @@ static const QueryTool s_query_tools[] = {{"orior_bus_clock",
                                            1,
                                            s_none,
                                            s_engine,
-                                           s_pthread_c,
+                                           s_c11,
                                            s_none,
-                                           s_pthread,
+                                           s_none,
                                            s_none},
                                           {"orior_khw_learn",
                                            {s_khw_learn, s_interface, EMBED_NULL},
@@ -1397,7 +1418,7 @@ static char s_arch_word[16];
 // the words of a host pass of a .cu file, and those of a device pass, after nvcc and its host compiler's words
 #if defined(_WIN32)
 static const char *const s_device_host_pass[] = {
-    "-Xcompiler", "/Zc:preprocessor", "-x", "c++", "-Xcompiler", "/std:c++20 /Zc:__cplusplus /EHsc /O2", EMBED_NULL};
+    "-Xcompiler", "/Zc:preprocessor", "-x", "c++", "-Xcompiler", "/std:c++20 /Zc:__cplusplus /GS- /O2", EMBED_NULL};
 static const char *const s_device_pass[] = {"-Xcompiler", "/Zc:preprocessor", "-x",  "cu",      "-rdc=true",
                                             "-dlto",      "-std=c++20",       "-O2", EMBED_NULL};
 #else
@@ -1941,6 +1962,25 @@ EMBED_INLINE int query_device_built(const ToolsBuildCtx *args)
     return built;
 }
 
+// The words that the link of `tool` ends with [BORROWS]. A program of the device on Linux takes those of the driver. A
+// machine with neither the driver nor its stub gives that program the words of each other one, and it opens no driver
+static const char *const *query_link_shared(const QueryTool *tool)
+{
+#if defined(__linux__)
+    for (unsigned int at = 0u; (tool->device != EMBED_NULL) && (s_driver_paths[at] != EMBED_NULL); at += 1u)
+    {
+        if (EMBED_CALL(query_path_seconds_internal.is_file, QueryPathSecondsCtx, .path = s_driver_paths[at]))
+        {
+            s_driver_link[QUERY_DRIVER_WORD] = s_driver_paths[at];
+            return s_driver_link;
+        }
+    }
+#else
+    (void)tool;
+#endif
+    return s_mmgr_link;
+}
+
 // the stale tool `tool`, compiled and linked into `binary` as query_tool_built_into builds it. Its C compiler is
 // `c_compiler`. Where a source needs a C++ compiler, the call finds it into `cxx_compiler`, sized for
 // QUERY_PATH_MAX_LEN. 1, or 0 with why
@@ -1994,9 +2034,9 @@ int query_tool_built_into(const QueryNameCapacityCtx *args)
     mmgr_line_ch(&stamp, '\n');
     mmgr_line_put(&stamp, s_cxx);
     mmgr_line_ch(&stamp, '\n');
-    const char *const *const lists[10] = {tool->c_flags,   tool->cxx_flags, query_mmgr_settings, query_mmgr_includes,
-                                          s_tree_includes, tool->includes,  tool->link,          s_mmgr_link,
-                                          tool->device,    EMBED_NULL};
+    const char *const *const lists[10] = {
+        tool->c_flags,  tool->cxx_flags, query_mmgr_settings,     query_mmgr_includes, s_tree_includes,
+        tool->includes, tool->link,      query_link_shared(tool), tool->device,        EMBED_NULL};
     for (unsigned int list = 0u; lists[list] != EMBED_NULL; list += 1u)
     {
         EMBED_CALL(query_stamp_words, ToolsBuildCtx, .words = lists[list], .line = &stamp);
@@ -2118,7 +2158,8 @@ EMBED_INLINE int query_tool_compile(const ToolsBuildCtx *args)
     }
     unsigned int link_words = tool_link_words;
     unsigned int shared_link_words = 0u;
-    while (s_mmgr_link[shared_link_words] != EMBED_NULL)
+    const char *const *const shared_link = query_link_shared(tool);
+    while (shared_link[shared_link_words] != EMBED_NULL)
     {
         shared_link_words += 1u;
     }
@@ -2216,7 +2257,7 @@ EMBED_INLINE int query_tool_compile(const ToolsBuildCtx *args)
     }
     for (unsigned int at = 0u; at < shared_link_words; at += 1u)
     {
-        link[word_text++] = s_mmgr_link[at];
+        link[word_text++] = shared_link[at];
     }
     link[word_text] = EMBED_NULL;
     const int built = query_linked(link, name, args->err_msg);

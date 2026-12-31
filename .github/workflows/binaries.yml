@@ -61,7 +61,12 @@ jobs:
           wget -q -O build/cuda-keyring.deb https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64/cuda-keyring_1.1-1_all.deb
           sudo dpkg -i build/cuda-keyring.deb
           sudo apt-get update
-          sudo apt-get install -y build-essential clang lld llvm "cuda-nvcc-${CUDA_RELEASE/./-}" "cuda-cudart-dev-${CUDA_RELEASE/./-}"
+          sudo apt-get install -y build-essential clang lld llvm "cuda-nvcc-${CUDA_RELEASE/./-}" "cuda-cudart-dev-${CUDA_RELEASE/./-}" "cuda-driver-dev-${CUDA_RELEASE/./-}"
+          # orior_cubin_run names libcuda.so.1, and the runner has no driver. The stub of the toolkit takes its place
+          # for the link and for the start of the program
+          [ -e /usr/local/cuda ] || sudo ln -s "cuda-$CUDA_RELEASE" /usr/local/cuda
+          mkdir -p build/driver_stub
+          ln -s /usr/local/cuda/lib64/stubs/libcuda.so build/driver_stub/libcuda.so.1
           echo "/usr/local/cuda-$CUDA_RELEASE/bin" >> "$GITHUB_PATH"
 
       # The installer of the network gets only the parts that its words name
@@ -84,7 +89,7 @@ jobs:
 
       # A program with no word prints the words that it takes, or why it cannot run, and it ends by itself
       - name: Each program starts
-        run: python utils/maint/engine/programs_build.py --started
+        run: LD_LIBRARY_PATH="$PWD/build/driver_stub" python utils/maint/engine/programs_build.py --started
 
       - name: The archive
         run: |
