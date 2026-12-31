@@ -59,6 +59,7 @@
     "pairs.trace-too-long": "the --trace folder is longer than a path impero holds",
     "programs.not-on-path": "{program} was not found on the PATH",
     "query.usage": "imp protocol takes one of course, tables, decode, query, learn, cross, write, pairs, stick, retention, sweep",
+    "query.word-past-room": "{word} is past the words that a command takes",
     "retention-part.no-nvidia-smi-part": "no nvidia-smi: the part is not read",
     "retention-part.nvidia-smi-did-not": "nvidia-smi did not answer",
     "retention-part.part-s-use-not": "the part's use was not read",

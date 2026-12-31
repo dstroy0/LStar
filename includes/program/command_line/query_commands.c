@@ -5,8 +5,8 @@
 // programs
 #include "base/callback_cfg/callback_cfg.h"
 #include "develop/runs/query_runs.h"
-#include "program/command_line/query_loops.h"
 #include "file_defs/qry/writer/qry_member.h"
+#include "program/command_line/query_loops.h"
 #include "text/messages/messages.h"
 #include "text/text.h"
 
@@ -57,8 +57,9 @@ int query_context_start(const QueryLoopsContextRunCfg *args)
     char path[QUERY_PATH_MAX_LEN];
     EMBED_CALL(query_context_under_internal.at, QueryContextUnderCtx, .context_read = context, .under = folder,
                .path_out = path);
-    return EMBED_CALL(query_folder_context_run_internal.run_start, QueryFolderContextCtx, .run = run, .root = context->root,
-                      .folder = path, .programs = context->programs, .context = context, .err_msg = err_msg);
+    return EMBED_CALL(query_folder_context_run_internal.run_start, QueryFolderContextCtx, .run = run,
+                      .root = context->root, .folder = path, .programs = context->programs, .context = context,
+                      .err_msg = err_msg);
 }
 
 int query_context_tool(const QueryLoopsErrMsgContextCfg *args)
@@ -279,14 +280,23 @@ int query_run(const QueryCfg *args)
     s_context.programs = programs;
     s_context.sink = sink;
     s_context.prompter = query_terminal();
-    unsigned int word_count = (count < QUERY_WORDS_MAX) ? count : QUERY_WORDS_MAX;
+    const int whole = count <= QUERY_WORDS_MAX;
+    unsigned int word_count = whole ? count : 0u;
     memor.cpy(&(MemoriaCfg){.dst = s_words, .src = words, .bytes = (embed_word)word_count * EMBED_SIZEOF(words[0])});
     int supplied = 0;
     QueryLeave leave = QUERY_LEAVE_ALL;
     int code = -1;
-    if (!EMBED_CALL(query_loops_err_msg_words_count_input.leave_alloc, QueryLoopsErrMsgWordsCountInputCfg,
-                    .words_read = s_words, .count_pointer = &word_count, .supplied = &supplied, .leave = &leave,
-                    .err_msg = &err_msg))
+    if (!whole)
+    {
+        command_line_message_put(&(MessageCfg){.id = "query.word-past-room",
+                                               .out = &err_msg,
+                                               .names = (const char *const[]){"word"},
+                                               .values = (const char *const[]){words[QUERY_WORDS_MAX]},
+                                               .count = 1u});
+    }
+    else if (!EMBED_CALL(query_loops_err_msg_words_count_input.leave_alloc, QueryLoopsErrMsgWordsCountInputCfg,
+                         .words_read = s_words, .count_pointer = &word_count, .supplied = &supplied, .leave = &leave,
+                         .err_msg = &err_msg))
     {
         // nothing to run
     }

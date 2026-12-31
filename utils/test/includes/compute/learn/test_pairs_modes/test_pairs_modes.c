@@ -8,9 +8,9 @@
 // the bridge's files, the carrier's words, the identity and the host's answers. Each stand-in is a step by a name, and
 // the step named in s_refused fails. The tree of the case, its folders, its paths and its words stay the tree's own
 #include "base/callback_cfg/callback_cfg.h"
+#include "compute/learn/pairs_internal.h"
 #include "develop/runs/query_runs.h"
 #include "program/command_line/query_loops.h"
-#include "compute/learn/pairs_internal.h"
 #include "text/messages/messages.h"
 #include "text/text.h"
 #include "utils/test/support/suite.h"
@@ -316,7 +316,7 @@ void test_the_identity_runs_teed_with_its_words_after_its_program(void)
     TEST_ASSERT_FALSE(identity_ran(s_words, 2u, &code));
 }
 
-void test_the_identity_takes_its_room_of_words_and_drops_the_rest(void)
+void test_the_identity_takes_its_room_of_words_and_refuses_one_more(void)
 {
     static const char *s_many[QUERY_WORDS_MAX + 2u];
     for (unsigned int at = 0u; at < (QUERY_WORDS_MAX + 2u); at += 1u)
@@ -324,7 +324,8 @@ void test_the_identity_takes_its_room_of_words_and_drops_the_rest(void)
         s_many[at] = (at < QUERY_WORDS_MAX) ? "w" : "past";
     }
     long long code = -1LL;
-    TEST_ASSERT_TRUE(identity_ran(s_many, QUERY_WORDS_MAX + 2u, &code));
+    TEST_ASSERT_FALSE(identity_ran(s_many, QUERY_WORDS_MAX + 1u, &code));
+    TEST_ASSERT_TRUE(identity_ran(s_many, QUERY_WORDS_MAX, &code));
     TEST_ASSERT_NULL(cellul.find(&(CatenaFinitaCfg){
         .src = s_ran, .cap = EMBED_SIZEOF(s_ran), .other = "past", .other_cap = EMBED_SIZEOF("past")}));
 }

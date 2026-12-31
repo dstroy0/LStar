@@ -2,9 +2,9 @@
 
 /*=======Automagically Detected Files To Include=====*/
 #include "unity.h"
+#include "compute/learn/pairs_internal.h"
 #include "develop/runs/query_runs.h"
 #include "program/command_line/query_loops.h"
-#include "compute/learn/pairs_internal.h"
 #include "text/messages/messages.h"
 #include "text/text.h"
 #include "utils/test/support/suite.h"
@@ -27,7 +27,7 @@ extern void test_an_unknown_mode_is_refused(void);
 extern void test_a_flag_with_no_value_is_refused(void);
 extern void test_no_words_are_refused(void);
 extern void test_a_trace_folder_past_a_paths_room_is_refused_before_the_run_reads_its_tree(void);
-extern void test_words_past_a_modes_room_are_dropped(void);
+extern void test_a_word_past_a_modes_room_is_refused(void);
 extern void test_the_carriers_words_name_its_tools_and_the_parts_files(void);
 extern void test_the_carriers_words_are_not_given_where_a_tool_is_missing(void);
 extern void test_a_run_reads_the_parts_files_the_faulted_table_the_bridge_the_rulesets_and_the_sticks_manifest(void);
@@ -140,7 +140,7 @@ static void run_test(UnityTestFunction func, const char* name, UNITY_LINE_TYPE l
       UNITY_PRINT_EOL();
       UnityPrint("  test_a_trace_folder_past_a_paths_room_is_refused_before_the_run_reads_its_tree");
       UNITY_PRINT_EOL();
-      UnityPrint("  test_words_past_a_modes_room_are_dropped");
+      UnityPrint("  test_a_word_past_a_modes_room_is_refused");
       UNITY_PRINT_EOL();
       UnityPrint("  test_the_carriers_words_name_its_tools_and_the_parts_files");
       UNITY_PRINT_EOL();
@@ -189,7 +189,7 @@ static void run_test(UnityTestFunction func, const char* name, UNITY_LINE_TYPE l
   run_test(test_a_flag_with_no_value_is_refused, "test_a_flag_with_no_value_is_refused", 169);
   run_test(test_no_words_are_refused, "test_no_words_are_refused", 175);
   run_test(test_a_trace_folder_past_a_paths_room_is_refused_before_the_run_reads_its_tree, "test_a_trace_folder_past_a_paths_room_is_refused_before_the_run_reads_its_tree", 180);
-  run_test(test_words_past_a_modes_room_are_dropped, "test_words_past_a_modes_room_are_dropped", 194);
+  run_test(test_a_word_past_a_modes_room_is_refused, "test_a_word_past_a_modes_room_is_refused", 194);
   run_test(test_the_carriers_words_name_its_tools_and_the_parts_files, "test_the_carriers_words_name_its_tools_and_the_parts_files", 477);
   run_test(test_the_carriers_words_are_not_given_where_a_tool_is_missing, "test_the_carriers_words_are_not_given_where_a_tool_is_missing", 493);
   run_test(test_a_run_reads_the_parts_files_the_faulted_table_the_bridge_the_rulesets_and_the_sticks_manifest, "test_a_run_reads_the_parts_files_the_faulted_table_the_bridge_the_rulesets_and_the_sticks_manifest", 509);

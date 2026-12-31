@@ -14,10 +14,10 @@
 // The readings of a table differ from a pull. nvcc gives the version and the architectures. The query reads its words
 // and reports a file that is not there. The writers read their words
 #include "base/callback_cfg/callback_cfg.h"
-#include "develop/runs/query_runs.h"
-#include "program/command_line/query_loops.h"
 #include "compute/learn/tables_internal.h"
+#include "develop/runs/query_runs.h"
 #include "file_defs/qry/writer/qry_member.h"
+#include "program/command_line/query_loops.h"
 #include "text/messages/messages.h"
 #include "text/text.h"
 #include "utils/test/support/suite.h"
@@ -658,7 +658,7 @@ void test_words_that_name_no_loop_print_why(void)
     TEST_ASSERT_EQUAL_STRING("", s_calls);
 }
 
-void test_words_past_the_room_are_dropped(void)
+void test_a_word_past_the_room_is_refused(void)
 {
     static const char *s_many[QUERY_WORDS_MAX + 2u];
     for (unsigned int at = 0u; at < (QUERY_WORDS_MAX + 2u); at += 1u)
@@ -668,6 +668,11 @@ void test_words_past_the_room_are_dropped(void)
     s_loop_given = 1;
     const QuerySink sink = {line_recorded, EMBED_NULL};
     TEST_ASSERT_EQUAL_INT(0, EMBED_CALL(query_table.run, QueryCfg, .root = "/tree", .programs = EMBED_NULL,
-                                        .words = s_many, .count = QUERY_WORDS_MAX + 2u, .sink = sink));
+                                        .words = s_many, .count = QUERY_WORDS_MAX, .sink = sink));
     TEST_ASSERT_EQUAL_STRING(" loop learn all", s_calls);
+    s_calls[0] = '\0';
+    TEST_ASSERT_EQUAL_INT(-1, EMBED_CALL(query_table.run, QueryCfg, .root = "/tree", .programs = EMBED_NULL,
+                                         .words = s_many, .count = QUERY_WORDS_MAX + 1u, .sink = sink));
+    TEST_ASSERT_EQUAL_STRING("learn is past the words that a command takes", s_printed);
+    TEST_ASSERT_EQUAL_STRING("", s_calls);
 }

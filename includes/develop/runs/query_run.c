@@ -67,6 +67,16 @@ EMBED_INLINE int query_run_writer(const RunCtx *args)
     const QueryPrograms *programs = args->programs;
     VerbaLinea *err_msg = args->err_msg;
     memor.set(&(MemoriaCfg){.dst = args->run, .val = 0, .bytes = EMBED_SIZEOF(*args->run)});
+    // the path can come from the environment, and the writer names its run in a room of a path
+    if (cellul.len(&(CatenaFinitaCfg){.src = args->qry, .cap = QUERY_PATH_MAX_LEN}) == QUERY_PATH_MAX_LEN)
+    {
+        command_line_message_put(&(MessageCfg){.id = "run.path-too-long",
+                                               .out = err_msg,
+                                               .names = (const char *const[]){"path"},
+                                               .values = (const char *const[]){args->qry},
+                                               .count = 1u});
+        return 0;
+    }
     if (!EMBED_CALL(query_name_capacity_internal.tool_build, QueryNameCapacityCtx, .root = root, .programs = programs,
                     .name = "orior_qry_writer", .binary = args->run->writer.binary,
                     .capacity = EMBED_SIZEOF(args->run->writer.binary), .err_msg = err_msg))

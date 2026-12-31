@@ -13,7 +13,7 @@ extern void tearDown(void);
 extern void test_the_decoder_runs_with_its_words_and_each_line_it_passed_is_printed(void);
 extern void test_a_decoder_that_passed_nothing_prints_nothing(void);
 extern void test_a_line_past_its_room_is_not_printed(void);
-extern void test_the_decoder_takes_its_room_of_words_and_drops_the_rest(void);
+extern void test_the_decoder_takes_its_room_of_words_and_refuses_one_more(void);
 extern void test_the_decode_takes_words_and_stops_where_a_step_fails(void);
 
 
@@ -90,7 +90,7 @@ static void run_test(UnityTestFunction func, const char* name, UNITY_LINE_TYPE l
       UNITY_PRINT_EOL();
       UnityPrint("  test_a_line_past_its_room_is_not_printed");
       UNITY_PRINT_EOL();
-      UnityPrint("  test_the_decoder_takes_its_room_of_words_and_drops_the_rest");
+      UnityPrint("  test_the_decoder_takes_its_room_of_words_and_refuses_one_more");
       UNITY_PRINT_EOL();
       UnityPrint("  test_the_decode_takes_words_and_stops_where_a_step_fails");
       UNITY_PRINT_EOL();
@@ -103,8 +103,8 @@ static void run_test(UnityTestFunction func, const char* name, UNITY_LINE_TYPE l
   run_test(test_the_decoder_runs_with_its_words_and_each_line_it_passed_is_printed, "test_the_decoder_runs_with_its_words_and_each_line_it_passed_is_printed", 157);
   run_test(test_a_decoder_that_passed_nothing_prints_nothing, "test_a_decoder_that_passed_nothing_prints_nothing", 169);
   run_test(test_a_line_past_its_room_is_not_printed, "test_a_line_past_its_room_is_not_printed", 176);
-  run_test(test_the_decoder_takes_its_room_of_words_and_drops_the_rest, "test_the_decoder_takes_its_room_of_words_and_drops_the_rest", 187);
-  run_test(test_the_decode_takes_words_and_stops_where_a_step_fails, "test_the_decode_takes_words_and_stops_where_a_step_fails", 198);
+  run_test(test_the_decoder_takes_its_room_of_words_and_refuses_one_more, "test_the_decoder_takes_its_room_of_words_and_refuses_one_more", 187);
+  run_test(test_the_decode_takes_words_and_stops_where_a_step_fails, "test_the_decode_takes_words_and_stops_where_a_step_fails", 202);
 
   return UNITY_END();
 }

@@ -3,10 +3,10 @@
 /*=======Automagically Detected Files To Include=====*/
 #include "unity.h"
 #include "base/callback_cfg/callback_cfg.h"
-#include "develop/runs/query_runs.h"
-#include "program/command_line/query_loops.h"
 #include "compute/learn/tables_internal.h"
+#include "develop/runs/query_runs.h"
 #include "file_defs/qry/writer/qry_member.h"
+#include "program/command_line/query_loops.h"
 #include "text/messages/messages.h"
 #include "text/text.h"
 #include "utils/test/support/suite.h"
@@ -32,7 +32,7 @@ extern void test_each_leave_is_read_and_a_leave_with_no_word_is_refused(void);
 extern void test_the_words_name_a_loop_with_its_leave_and_its_console(void);
 extern void test_a_loop_that_fails_prints_its_why_whole_or_as_much_as_fits(void);
 extern void test_words_that_name_no_loop_print_why(void);
-extern void test_words_past_the_room_are_dropped(void);
+extern void test_a_word_past_the_room_is_refused(void);
 
 
 /*=======Mock Management=====*/
@@ -138,7 +138,7 @@ static void run_test(UnityTestFunction func, const char* name, UNITY_LINE_TYPE l
       UNITY_PRINT_EOL();
       UnityPrint("  test_words_that_name_no_loop_print_why");
       UNITY_PRINT_EOL();
-      UnityPrint("  test_words_past_the_room_are_dropped");
+      UnityPrint("  test_a_word_past_the_room_is_refused");
       UNITY_PRINT_EOL();
       return 0;
     }
@@ -164,7 +164,7 @@ static void run_test(UnityTestFunction func, const char* name, UNITY_LINE_TYPE l
   run_test(test_the_words_name_a_loop_with_its_leave_and_its_console, "test_the_words_name_a_loop_with_its_leave_and_its_console", 612);
   run_test(test_a_loop_that_fails_prints_its_why_whole_or_as_much_as_fits, "test_a_loop_that_fails_prints_its_why_whole_or_as_much_as_fits", 631);
   run_test(test_words_that_name_no_loop_print_why, "test_words_that_name_no_loop_print_why", 651);
-  run_test(test_words_past_the_room_are_dropped, "test_words_past_the_room_are_dropped", 661);
+  run_test(test_a_word_past_the_room_is_refused, "test_a_word_past_the_room_is_refused", 661);
 
   return UNITY_END();
 }

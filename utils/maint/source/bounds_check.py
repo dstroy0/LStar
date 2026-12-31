@@ -114,7 +114,7 @@ def candidates():
             for name in sorted(names):
                 if not name.endswith(".c"):
                     continue
-                path = os.path.relpath(os.path.join(folder, name), ROOT)
+                path = os.path.relpath(os.path.join(folder, name), ROOT).replace(os.sep, "/")
                 text = open(os.path.join(ROOT, path), encoding="utf-8", errors="replace").read()
                 seen = {}
                 for match in START.finditer(text):
@@ -165,7 +165,7 @@ def database():
     for entry in json.load(open(DATABASE, encoding="utf-8")):
         words = entry.get("arguments") or entry["command"].split()
         path = os.path.normpath(os.path.join(entry["directory"], entry["file"]))
-        flags[os.path.relpath(path, ROOT)] = [word for word in words[1:] if not word.endswith((".c", ".o"))
+        flags[os.path.relpath(path, ROOT).replace(os.sep, "/")] = [word for word in words[1:] if not word.endswith((".c", ".o"))
                                               and word not in ("-c", "-o")]
     return flags
 
@@ -196,7 +196,7 @@ def typed(job):
     done = set()
     for cursor in unit.cursor.walk_preorder():
         start = cursor.extent.start
-        if (start.file is None) or (os.path.normpath(start.file.name) != os.path.join(ROOT, path)):
+        if (start.file is None) or (os.path.normpath(start.file.name) != os.path.normpath(os.path.join(ROOT, path))):
             continue
         copy = lines.get(start.line)
         if (copy is None) or (cursor.kind != cindex.CursorKind.CALL_EXPR) or (start.line in done):

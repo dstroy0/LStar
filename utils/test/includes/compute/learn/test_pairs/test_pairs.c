@@ -9,9 +9,9 @@
 // test_query_pairs.c: the pairs' modes. The cases hold the part's name for the vendor's reader, and the modes and their
 // targets. The dry carrier's flags come first, as the carrier reads them. The kernel goes before the frame and the
 // pairs. The pairs read their words
+#include "compute/learn/pairs_internal.h"
 #include "develop/runs/query_runs.h"
 #include "program/command_line/query_loops.h"
-#include "compute/learn/pairs_internal.h"
 #include "text/messages/messages.h"
 #include "text/text.h"
 #include "utils/test/support/suite.h"
@@ -191,7 +191,7 @@ void test_a_trace_folder_past_a_paths_room_is_refused_before_the_run_reads_its_t
     TEST_ASSERT_EQUAL_STRING(command_line_message("pairs.trace-too-long"), why);
 }
 
-void test_words_past_a_modes_room_are_dropped(void)
+void test_a_word_past_a_modes_room_is_refused(void)
 {
     static const char *s_many[QUERY_WORDS_MAX + 3u];
     s_many[0] = "curve";
@@ -199,7 +199,7 @@ void test_words_past_a_modes_room_are_dropped(void)
     {
         s_many[at] = "1006";
     }
-    TEST_ASSERT_TRUE(mode_read(s_many, QUERY_WORDS_MAX + 3u));
+    TEST_ASSERT_FALSE(mode_read(s_many, QUERY_WORDS_MAX + 3u));
     TEST_ASSERT_EQUAL_UINT(QUERY_WORDS_MAX, s_mode.word_count);
 }
 

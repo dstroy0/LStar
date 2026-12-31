@@ -184,15 +184,19 @@ void test_a_line_past_its_room_is_not_printed(void)
     TEST_ASSERT_EQUAL_STRING(" tool build/engine/kdecode/qry start run orior_kdecode end", s_calls);
 }
 
-void test_the_decoder_takes_its_room_of_words_and_drops_the_rest(void)
+void test_the_decoder_takes_its_room_of_words_and_refuses_one_more(void)
 {
     static const char *s_many[QUERY_WORDS_MAX + 3u];
     for (unsigned int at = 0u; at < (QUERY_WORDS_MAX + 3u); at += 1u)
     {
         s_many[at] = "w";
     }
-    TEST_ASSERT_EQUAL_INT(0, decoded(s_many, QUERY_WORDS_MAX + 3u));
+    TEST_ASSERT_EQUAL_INT(0, decoded(s_many, QUERY_WORDS_MAX));
     TEST_ASSERT_EQUAL_UINT(QUERY_WORDS_MAX + 1u, s_word_count);
+    s_many[QUERY_WORDS_MAX] = "past";
+    TEST_ASSERT_EQUAL_INT(-1, decoded(s_many, QUERY_WORDS_MAX + 1u));
+    (void)mmgr_line_finish(&s_err);
+    TEST_ASSERT_EQUAL_STRING("past is past the words that a command takes", s_err.out);
 }
 
 void test_the_decode_takes_words_and_stops_where_a_step_fails(void)

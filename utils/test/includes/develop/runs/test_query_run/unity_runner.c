@@ -17,6 +17,7 @@ extern void test_a_writer_that_ends_with_1_makes_the_stop_say_so_and_give_0(void
 extern void test_a_step_joins_a_run_left_open(void);
 extern void test_a_steps_end_leaves_the_writer_running_with_its_line(void);
 extern void test_no_step_joins_a_run_whose_writer_has_stopped(void);
+extern void test_no_step_joins_a_run_whose_path_is_longer_than_a_writer_holds(void);
 extern void test_transferred_reads_a_name_from_the_latest_run_else_the_disk_and_none_from_nowhere(void);
 extern void test_a_file_read_is_written_under_its_path_and_recorded_as_a_leaf(void);
 extern void test_a_file_whose_path_passes_the_room_of_a_record_is_refused(void);
@@ -104,6 +105,8 @@ static void run_test(UnityTestFunction func, const char* name, UNITY_LINE_TYPE l
       UNITY_PRINT_EOL();
       UnityPrint("  test_no_step_joins_a_run_whose_writer_has_stopped");
       UNITY_PRINT_EOL();
+      UnityPrint("  test_no_step_joins_a_run_whose_path_is_longer_than_a_writer_holds");
+      UNITY_PRINT_EOL();
       UnityPrint("  test_transferred_reads_a_name_from_the_latest_run_else_the_disk_and_none_from_nowhere");
       UNITY_PRINT_EOL();
       UnityPrint("  test_a_file_read_is_written_under_its_path_and_recorded_as_a_leaf");
@@ -128,12 +131,13 @@ static void run_test(UnityTestFunction func, const char* name, UNITY_LINE_TYPE l
   run_test(test_a_step_joins_a_run_left_open, "test_a_step_joins_a_run_left_open", 200);
   run_test(test_a_steps_end_leaves_the_writer_running_with_its_line, "test_a_steps_end_leaves_the_writer_running_with_its_line", 214);
   run_test(test_no_step_joins_a_run_whose_writer_has_stopped, "test_no_step_joins_a_run_whose_writer_has_stopped", 236);
-  run_test(test_transferred_reads_a_name_from_the_latest_run_else_the_disk_and_none_from_nowhere, "test_transferred_reads_a_name_from_the_latest_run_else_the_disk_and_none_from_nowhere", 250);
-  run_test(test_a_file_read_is_written_under_its_path_and_recorded_as_a_leaf, "test_a_file_read_is_written_under_its_path_and_recorded_as_a_leaf", 297);
-  run_test(test_a_file_whose_path_passes_the_room_of_a_record_is_refused, "test_a_file_whose_path_passes_the_room_of_a_record_is_refused", 324);
-  run_test(test_a_file_written_is_recorded_as_a_leaf, "test_a_file_written_is_recorded_as_a_leaf", 376);
-  run_test(test_a_later_step_reads_the_runs_own_not_the_disks_older_copy, "test_a_later_step_reads_the_runs_own_not_the_disks_older_copy", 400);
-  run_test(test_a_runs_end_releases_the_cells_of_its_leaves, "test_a_runs_end_releases_the_cells_of_its_leaves", 430);
+  run_test(test_no_step_joins_a_run_whose_path_is_longer_than_a_writer_holds, "test_no_step_joins_a_run_whose_path_is_longer_than_a_writer_holds", 250);
+  run_test(test_transferred_reads_a_name_from_the_latest_run_else_the_disk_and_none_from_nowhere, "test_transferred_reads_a_name_from_the_latest_run_else_the_disk_and_none_from_nowhere", 270);
+  run_test(test_a_file_read_is_written_under_its_path_and_recorded_as_a_leaf, "test_a_file_read_is_written_under_its_path_and_recorded_as_a_leaf", 317);
+  run_test(test_a_file_whose_path_passes_the_room_of_a_record_is_refused, "test_a_file_whose_path_passes_the_room_of_a_record_is_refused", 344);
+  run_test(test_a_file_written_is_recorded_as_a_leaf, "test_a_file_written_is_recorded_as_a_leaf", 396);
+  run_test(test_a_later_step_reads_the_runs_own_not_the_disks_older_copy, "test_a_later_step_reads_the_runs_own_not_the_disks_older_copy", 420);
+  run_test(test_a_runs_end_releases_the_cells_of_its_leaves, "test_a_runs_end_releases_the_cells_of_its_leaves", 450);
 
   return UNITY_END();
 }

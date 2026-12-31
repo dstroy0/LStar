@@ -19,6 +19,15 @@ int query_decode_run(const QueryLoopCfg *args)
         mmgr_line_put(err_msg, command_line_message("decode.decode-takes-decoder-s"));
         return -1;
     }
+    if (args->count > QUERY_WORDS_MAX)
+    {
+        command_line_message_put(&(MessageCfg){.id = "query.word-past-room",
+                                               .out = err_msg,
+                                               .names = (const char *const[]){"word"},
+                                               .values = (const char *const[]){words[QUERY_WORDS_MAX]},
+                                               .count = 1u});
+        return -1;
+    }
     static char s_decoder[QUERY_PATH_MAX_LEN];
     if (!EMBED_CALL(query_loops_err_msg_context.context_tool, QueryLoopsErrMsgContextCfg, .context_read = context,
                     .name = "orior_kdecode", .binary = s_decoder, .err_msg = err_msg))
@@ -33,11 +42,11 @@ int query_decode_run(const QueryLoopCfg *args)
     }
     static const char *s_words[QUERY_WORDS_MAX + 2u];
     s_words[0] = s_decoder;
-    for (unsigned int at = 0u; (at < args->count) && (at < QUERY_WORDS_MAX); at += 1u)
+    for (unsigned int at = 0u; at < args->count; at += 1u)
     {
         s_words[at + 1u] = words[at];
     }
-    s_words[((args->count < QUERY_WORDS_MAX) ? args->count : QUERY_WORDS_MAX) + 1u] = EMBED_NULL;
+    s_words[args->count + 1u] = EMBED_NULL;
     long long code = -1LL;
     if (!EMBED_CALL(query_loops_context_err_msg_name_run.context_run, QueryLoopsContextErrMsgNameRunCfg,
                     .context = context, .run = &s_run, .words = s_words, .code = &code, .err_msg = err_msg))

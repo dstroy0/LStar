@@ -3,10 +3,10 @@
 // pairs_modes.c: each mode of the identity run. That is every identity between texts in `Lstar.klq`, each side a kernel
 // of a stick of its own. Also the modes over the stick's questions and the host's answers. Each goes to the part
 // through the airlock, and the decoder reads a pair run's log back. Last, the stick's questions sliced into identities
-#include "text/messages/messages.h"
-#include "text/text.h"
 #include "learn_internal.h"
 #include "pairs_internal.h"
+#include "text/messages/messages.h"
+#include "text/text.h"
 
 // `folder`/`name` into `path`
 void query_pairs_in(const QueryPairsFolderCtx *args)
@@ -41,12 +41,20 @@ int query_identity_run(const QueryPairsContextErrMsgRunCtx *args)
     const char *const *words = args->words_characters;
     long long *code = args->code;
     VerbaLinea *err_msg = args->err_msg;
+    if (args->count > QUERY_WORDS_MAX)
+    {
+        command_line_message_put(&(MessageCfg){.id = "query.word-past-room",
+                                               .out = err_msg,
+                                               .names = (const char *const[]){"word"},
+                                               .values = (const char *const[]){words[QUERY_WORDS_MAX]},
+                                               .count = 1u});
+        return 0;
+    }
     static const char *s_words[QUERY_WORDS_MAX + 2u];
     s_words[0] = args->identity;
-    const unsigned int word_count = (args->count < QUERY_WORDS_MAX) ? args->count : QUERY_WORDS_MAX;
     memor.cpy(
-        &(MemoriaCfg){.dst = &s_words[1], .src = words, .bytes = (embed_word)word_count * EMBED_SIZEOF(words[0])});
-    s_words[word_count + 1u] = EMBED_NULL;
+        &(MemoriaCfg){.dst = &s_words[1], .src = words, .bytes = (embed_word)args->count * EMBED_SIZEOF(words[0])});
+    s_words[args->count + 1u] = EMBED_NULL;
     return EMBED_CALL(query_loops_context_err_msg_name_run.context_teed, QueryLoopsContextErrMsgNameRunCfg,
                       .context = context, .run = run, .name = "orior_klq_identity", .words = s_words, .code = code,
                       .err_msg = err_msg);
@@ -75,7 +83,6 @@ int query_text_identity(const QueryPairsContextErrMsgCtx *args)
     {
         return -1;
     }
-    char run_folder[QUERY_PATH_MAX_LEN];
     char work[QUERY_PATH_MAX_LEN];
     char sides[QUERY_PATH_MAX_LEN];
     char engine_out[QUERY_PATH_MAX_LEN];
@@ -103,12 +110,9 @@ int query_text_identity(const QueryPairsContextErrMsgCtx *args)
                .under = QUERY_STICK "/measuring_stick.py", .path_out = generator);
     EMBED_CALL(query_context_under_internal.at, QueryContextUnderCtx, .context_read = context,
                .under = QUERY_TABLE "/Lstar.klq", .path_out = klq);
-    memor.cpy(&(MemoriaCfg){.dst = run_folder,
-                            .src = folder,
-                            .bytes = cellul.len(&(CatenaFinitaCfg){.src = folder, .cap = POOL_BYTES}) + 1u});
     static QueryRun s_run;
     if (!EMBED_CALL(query_loops_context_run.context_start, QueryLoopsContextRunCfg, .context = context,
-                    .run_out = &s_run, .folder = run_folder, .err_msg = err_msg))
+                    .run_out = &s_run, .folder = folder, .err_msg = err_msg))
     {
         return -1;
     }

@@ -247,6 +247,26 @@ void test_no_step_joins_a_run_whose_writer_has_stopped(void)
                                  .err_msg = &err_msg));
 }
 
+void test_no_step_joins_a_run_whose_path_is_longer_than_a_writer_holds(void)
+{
+    static char s_long[QUERY_PATH_MAX_LEN + 1u];
+    static char s_expected[2u * QUERY_PATH_MAX_LEN];
+    static char s_why[2u * QUERY_PATH_MAX_LEN];
+    VerbaLinea err_msg = {s_why, EMBED_SIZEOF(s_why), 0ULL};
+    VerbaLinea said = {s_expected, EMBED_SIZEOF(s_expected), 0ULL};
+    memor.set(&(MemoriaCfg){.dst = s_long, .val = 'q', .bytes = QUERY_PATH_MAX_LEN});
+    TEST_ASSERT_FALSE(EMBED_CALL(query_err_msg_root_internal.run_joining, QueryErrMsgRootCtx, .run = &s_step,
+                                 .root = s_root, .qry = s_long, .programs = &s_programs, .err_msg = &err_msg));
+    (void)mmgr_line_finish(&err_msg);
+    command_line_message_put(&(MessageCfg){.id = "run.path-too-long",
+                                           .out = &said,
+                                           .names = (const char *const[]){"path"},
+                                           .values = (const char *const[]){s_long},
+                                           .count = 1u});
+    (void)mmgr_line_finish(&said);
+    TEST_ASSERT_EQUAL_STRING(s_expected, s_why);
+}
+
 void test_transferred_reads_a_name_from_the_latest_run_else_the_disk_and_none_from_nowhere(void)
 {
     static const char *const s_names[3] = {"carried_check_forms.txt", "carried_check_faulted.txt",

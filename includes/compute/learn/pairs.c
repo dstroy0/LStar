@@ -8,11 +8,11 @@
 //
 // Every mode that puts questions runs them through the airlock, and the decoder reads a pair run's log back into the
 // bridge. This file reads the words and gives the settings, and pairs_modes.c runs the modes
+#include "cellularum_laboro/cellularum_laboro.h"
+#include "learn_internal.h"
+#include "pairs_internal.h"
 #include "text/messages/messages.h"
 #include "text/text.h"
-#include "learn_internal.h"
-#include "cellularum_laboro/cellularum_laboro.h"
-#include "pairs_internal.h"
 
 static const char *const s_modes[12] = {"frame", "past",  "pair",  "cost",          "stall", "register",
                                         "queue", "curve", "fixed", "text_identity", "stick", "writings"};
@@ -87,6 +87,15 @@ int query_pairs_read(const QueryPairsErrMsgCtx *args)
         {
             mode->words[mode->word_count] = word_text;
             mode->word_count += 1u;
+        }
+        else
+        {
+            command_line_message_put(&(MessageCfg){.id = "query.word-past-room",
+                                                   .out = args->err_msg,
+                                                   .names = (const char *const[]){"word"},
+                                                   .values = (const char *const[]){word_text},
+                                                   .count = 1u});
+            return 0;
         }
     }
     if (!cellul.eq(&(CatenaFinitaCfg){.src = mode->to, .other = "sass", .cap = POOL_BYTES}))

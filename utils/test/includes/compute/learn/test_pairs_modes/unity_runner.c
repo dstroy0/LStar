@@ -3,9 +3,9 @@
 /*=======Automagically Detected Files To Include=====*/
 #include "unity.h"
 #include "base/callback_cfg/callback_cfg.h"
+#include "compute/learn/pairs_internal.h"
 #include "develop/runs/query_runs.h"
 #include "program/command_line/query_loops.h"
-#include "compute/learn/pairs_internal.h"
 #include "text/messages/messages.h"
 #include "text/text.h"
 #include "utils/test/support/suite.h"
@@ -16,7 +16,7 @@ extern void tearDown(void);
 extern void test_a_folder_and_a_name_join_with_a_slash(void);
 extern void test_a_parts_file_is_beside_the_bridge(void);
 extern void test_the_identity_runs_teed_with_its_words_after_its_program(void);
-extern void test_the_identity_takes_its_room_of_words_and_drops_the_rest(void);
+extern void test_the_identity_takes_its_room_of_words_and_refuses_one_more(void);
 extern void test_the_text_identity_writes_compiles_lists_and_slices_its_sides_then_runs_the_identity(void);
 extern void test_the_sides_compile_for_the_modes_part(void);
 extern void test_the_text_identity_answers_the_identitys_code(void);
@@ -99,7 +99,7 @@ static void run_test(UnityTestFunction func, const char* name, UNITY_LINE_TYPE l
       UNITY_PRINT_EOL();
       UnityPrint("  test_the_identity_runs_teed_with_its_words_after_its_program");
       UNITY_PRINT_EOL();
-      UnityPrint("  test_the_identity_takes_its_room_of_words_and_drops_the_rest");
+      UnityPrint("  test_the_identity_takes_its_room_of_words_and_refuses_one_more");
       UNITY_PRINT_EOL();
       UnityPrint("  test_the_text_identity_writes_compiles_lists_and_slices_its_sides_then_runs_the_identity");
       UNITY_PRINT_EOL();
@@ -124,14 +124,14 @@ static void run_test(UnityTestFunction func, const char* name, UNITY_LINE_TYPE l
   run_test(test_a_folder_and_a_name_join_with_a_slash, "test_a_folder_and_a_name_join_with_a_slash", 279);
   run_test(test_a_parts_file_is_beside_the_bridge, "test_a_parts_file_is_beside_the_bridge", 287);
   run_test(test_the_identity_runs_teed_with_its_words_after_its_program, "test_the_identity_runs_teed_with_its_words_after_its_program", 306);
-  run_test(test_the_identity_takes_its_room_of_words_and_drops_the_rest, "test_the_identity_takes_its_room_of_words_and_drops_the_rest", 319);
-  run_test(test_the_text_identity_writes_compiles_lists_and_slices_its_sides_then_runs_the_identity, "test_the_text_identity_writes_compiles_lists_and_slices_its_sides_then_runs_the_identity", 332);
-  run_test(test_the_sides_compile_for_the_modes_part, "test_the_sides_compile_for_the_modes_part", 368);
-  run_test(test_the_text_identity_answers_the_identitys_code, "test_the_text_identity_answers_the_identitys_code", 378);
-  run_test(test_the_text_identity_stops_where_a_tool_or_program_is_missing, "test_the_text_identity_stops_where_a_tool_or_program_is_missing", 387);
-  run_test(test_the_text_identity_stops_where_a_step_of_its_sides_fails, "test_the_text_identity_stops_where_a_step_of_its_sides_fails", 401);
-  run_test(test_a_step_of_the_sides_that_does_not_end_clean_says_which, "test_a_step_of_the_sides_that_does_not_end_clean_says_which", 421);
-  run_test(test_a_sides_folder_whose_engine_cannot_be_made_writes_nothing, "test_a_sides_folder_whose_engine_cannot_be_made_writes_nothing", 439);
+  run_test(test_the_identity_takes_its_room_of_words_and_refuses_one_more, "test_the_identity_takes_its_room_of_words_and_refuses_one_more", 319);
+  run_test(test_the_text_identity_writes_compiles_lists_and_slices_its_sides_then_runs_the_identity, "test_the_text_identity_writes_compiles_lists_and_slices_its_sides_then_runs_the_identity", 333);
+  run_test(test_the_sides_compile_for_the_modes_part, "test_the_sides_compile_for_the_modes_part", 369);
+  run_test(test_the_text_identity_answers_the_identitys_code, "test_the_text_identity_answers_the_identitys_code", 379);
+  run_test(test_the_text_identity_stops_where_a_tool_or_program_is_missing, "test_the_text_identity_stops_where_a_tool_or_program_is_missing", 388);
+  run_test(test_the_text_identity_stops_where_a_step_of_its_sides_fails, "test_the_text_identity_stops_where_a_step_of_its_sides_fails", 402);
+  run_test(test_a_step_of_the_sides_that_does_not_end_clean_says_which, "test_a_step_of_the_sides_that_does_not_end_clean_says_which", 422);
+  run_test(test_a_sides_folder_whose_engine_cannot_be_made_writes_nothing, "test_a_sides_folder_whose_engine_cannot_be_made_writes_nothing", 440);
 
   return UNITY_END();
 }
