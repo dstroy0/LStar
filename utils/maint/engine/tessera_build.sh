@@ -41,6 +41,20 @@ tessera_words()
     esac
 }
 
+# tessera_runtime_free PROGRAM: 0 where the program has no C runtime. The map of the linker names the library of each
+# object in the program. The table of imports names no runtime that the link put inside the program, and thus the map is
+# the check. A program of another system, and one whose caller keeps the C runtime, passes with no check
+tessera_runtime_free()
+{
+    [[ "${#PLATFORM_WINDOWS_PROGRAM[@]}" -gt 0 ]] || return 0
+    [ -s "$1.map" ] || { echo "  build failed: the linker wrote no map of $1"; return 1; }
+    if grep -iE 'libcmt|libcpmt|libucrt|libvcruntime|msvcrt|msvcprt|vcruntime|ucrtbase|oldnames|api-ms-win-crt' "$1.map" | head -20 | grep .; then
+        echo "  build failed: $1 has the objects above of a C runtime"
+        return 1
+    fi
+    echo "  $(basename "$1") has no C runtime"
+}
+
 tessera_build()
 {
     local linea_objects=("$@")
@@ -54,11 +68,11 @@ tessera_build()
         MINGW*|MSYS*|CYGWIN*)
             long_paths=(-Xlinker /MANIFEST:EMBED -Xlinker "/MANIFESTINPUT:$(cygpath -m "$TESSERA_LONG_PATHS")")
             daemon="$OUT/tessera_daemon.exe"
+            long_paths+=(-Xlinker "-MAP:$(cygpath -m "$daemon.map")")
             daemon_libraries=(-lpdh)
             ;;
         *)
             daemon="$OUT/tessera_daemon"
-            # a program of Linux links no C library, EXACT_TYPES_LIBRARIES its static link
             ;;
     esac
     # the two clients, then the three that the clients and the daemon both link, then the daemon's own
@@ -78,6 +92,9 @@ tessera_build()
     daemon_objects+=("${SHARED_OBJECTS[@]}")
     shared_objects_built words "${PLATFORM_TESSERA_SERVE[@]}" || return 1
     daemon_objects+=("${SHARED_OBJECTS[@]}")
+    # the daemon of Linux starts its helper of NVML through the programs of the platform
+    shared_objects_built words "${PLATFORM_PROGRAMS[@]}" || return 1
+    daemon_objects+=("${SHARED_OBJECTS[@]}")
     # the client starts the system's daemon through the programs of the platform, and joins it through its link, which
     # it links
     shared_objects_built words "${PLATFORM_PROGRAMS[@]}" "${PLATFORM_TESSERA_LINK[@]}" || return 1
@@ -95,6 +112,9 @@ tessera_build()
     EXACT_TYPES_PROGRAM_FLAGS=()
     exact_types_split_link "$daemon" "${long_paths[@]}" "${daemon_objects[@]}" "${linea_objects[@]}" "${TESSERA_PLATFORM[@]}" "${TESSERA_SEAL[@]}" "${daemon_libraries[@]}" "${EXACT_TYPES_LIBRARIES[@]}"
     [ -f "$daemon" ] || { echo "  build failed: the tessera daemon did not link"; return 1; }
+    tessera_runtime_free "$daemon" || return 1
+    # tessera_words gives the words of a C source, and the helper lies beside the daemon
+    tessera_nvml_built "$OUT/tessera_nvml" "${words[@]}"
 }
 
 # tessera_run_build builds tessera_run, the host job's wrapper, beside the daemon tessera_build made, from the same
@@ -104,15 +124,14 @@ tessera_run_build()
     local linea_objects=("$@")
     local long_paths=()
     local run
-    local run_libraries=()
     case "$(uname -s)" in
         MINGW*|MSYS*|CYGWIN*)
             long_paths=(-Xlinker /MANIFEST:EMBED -Xlinker "/MANIFESTINPUT:$(cygpath -m "$TESSERA_LONG_PATHS")")
             run="$OUT/tessera_run.exe"
+            long_paths+=(-Xlinker "-MAP:$(cygpath -m "$run.map")")
             ;;
         *)
             run="$OUT/tessera_run"
-            [ "$(uname -s)" = Linux ] || run_libraries=(-ldl -lpthread)
             ;;
     esac
     rm -f "$run"
@@ -121,6 +140,7 @@ tessera_run_build()
     shared_objects_built words "$TESSERA_FOLDER"/tessera_run_{common,child,main}.c \
         "${PLATFORM_TESSERA_RUN_OWN[@]}" || return 1
     EXACT_TYPES_PROGRAM_FLAGS=()
-    exact_types_split_link "$run" "${long_paths[@]}" "${SHARED_OBJECTS[@]}" "${TESSERA_OBJECTS[@]}" "${linea_objects[@]}" "${TESSERA_PLATFORM[@]}" "${TESSERA_SEAL[@]}" "${run_libraries[@]}" "${EXACT_TYPES_LIBRARIES[@]}"
+    exact_types_split_link "$run" "${long_paths[@]}" "${SHARED_OBJECTS[@]}" "${TESSERA_OBJECTS[@]}" "${linea_objects[@]}" "${TESSERA_PLATFORM[@]}" "${TESSERA_SEAL[@]}" "${EXACT_TYPES_LIBRARIES[@]}"
     [ -f "$run" ] || { echo "  build failed: tessera_run did not link"; return 1; }
+    tessera_runtime_free "$run"
 }

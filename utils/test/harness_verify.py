@@ -360,7 +360,15 @@ def behavior(run_root, chains, suites, path):
 def direct(chain, suites, source, folder):
     """the suite, with the module in it, compiled by `chain`: the object, or None and why"""
     obj = os.path.join(folder, "suite.o")
-    built = chain.compile(suites.words(), source, obj, suites.extra())
+    extra = suites.extra()
+    if chain.name == "msvc":
+        # The header of the support of the suites names the attributes of gcc, for calls that no program of Windows makes.
+        # The compiler cl has no such word, and its command line takes no define with a parameter
+        header = os.path.join(folder, "suite_words.h")
+        with open(header, "w", encoding="utf-8", newline="\n") as out:
+            out.write("#define __attribute__(words_)\n")
+        extra = [*extra, "/FI" + header]
+    built = chain.compile(suites.words(), source, obj, extra)
     return (obj, "") if built.returncode == 0 else (None, first_lines(built))
 
 

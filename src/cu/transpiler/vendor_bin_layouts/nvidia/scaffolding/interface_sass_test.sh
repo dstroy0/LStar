@@ -13,6 +13,10 @@
 # The queries go in the kernel of the container that the part accepted (elf64_nvidia.tsv), and the gate (cubin_safe)
 # knows each of its places. The gate blocks a kernel of the toolkit where sm_86.khw has no form for a place. Such a
 # kernel is no check.
+#
+# The carrier is a job of the tessera daemon. Where a Linux has no such daemon, the run starts one of its own. Its
+# endpoint and its state are in the folder of the run. That daemon knows no job of another daemon. Thus no other
+# program can use the part during such a run.
 set -u
 
 TEST="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -136,7 +140,19 @@ command -v cygpath > /dev/null && INTERFACE_PTX_WORK="$(cygpath -m "$INTERFACE_P
 NVIDIA="$TOP/src/cu/transpiler/vendor_bin_layouts/nvidia"
 LAYOUTS="$TOP/src/cu/transpiler/vendor_bin_layouts"
 TESSERA="$TOP/deps/tessera/includes/compute/tessera"
-EXACT_TYPES_PROGRAM_FLAGS=("${FILE_DEFS_MMGR_FLAGS[@]}" -I "$TOP/deps/base/includes/codecs/obsignatio")
+# The daemon of the run, where the system has none. A header of the run names its endpoint to the client and to the
+# daemon. The client asks that the user alone writes the folder of the endpoint and the folder above it
+RUN_ENDPOINT=""
+ENDPOINT_WORDS=()
+if [ "$(uname -s)" = Linux ] && [ ! -S /run/tessera/tessera.sock ]; then
+    RUN_ENDPOINT="$OUT/runtime/tessera/tessera.sock"
+    # the address of a local socket has room for 107 bytes
+    [ "${#RUN_ENDPOINT}" -le 107 ] || { echo "  the path of the endpoint is longer than 107 bytes: $RUN_ENDPOINT"; exit 1; }
+    printf '#define TESSERA_ENDPOINT "%s"\n' "$RUN_ENDPOINT" > "$OUT/tessera_test_endpoint.h"
+    ENDPOINT_WORDS=(-DTESSERA_TEST_ENDPOINT -I "$OUT")
+fi
+EXACT_TYPES_PROGRAM_FLAGS=("${FILE_DEFS_MMGR_FLAGS[@]}" -I "$TOP/deps/base/includes/codecs/obsignatio"
+    "${ENDPOINT_WORDS[@]+"${ENDPOINT_WORDS[@]}"}")
 EXACT_TYPES_DRIVER=1 exact_types_device_program "$OUT/orior_cubin_run" "$NVIDIA/cubin_run.c" "$NVIDIA"/cubin_run/*.c \
     "$TOP/includes/platform/windows/windows_mmio_read.c" "$TOP/includes/platform/windows/windows_driver_events.c" \
     "$TOP/includes/platform/posix/linux/linux_mmio_read.c" "$TOP/includes/platform/posix/posix_driver_events.c" "$TOP/src/cu/transpiler/vendor_bin_layouts/nvidia/cubin_safe"/*.c "$TOP/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/nvidia_read.c" \
@@ -152,6 +168,12 @@ cc -std=c11 "${FILE_DEFS_LTO_CC[@]}" "${PLATFORM_LINUX_WORDS[@]+"${PLATFORM_LINU
     "$INTERFACE/interface_names.c" "${FILE_DEFS_FORMATS[@]}" "${FILE_DEFS_LINEA[@]}" "${EXACT_TYPES_PLATFORM[@]}" \
     "${EXACT_TYPES_CARCER[@]}" "${EXACT_TYPES_LIBRARIES[@]}" ||
     { echo "  build failed: the cross did not build"; exit 1; }
+if [ -n "$RUN_ENDPOINT" ]; then
+    source "$TOP/utils/maint/engine/tessera_build.sh"
+    INCLUDES+=("${ENDPOINT_WORDS[@]}")
+    exact_types_device_line || exit 1
+    tessera_build "${EXACT_TYPES_DEVICE_LINE[@]}" || exit 1
+fi
 CARRIER="$OUT/orior_cubin_run"
 CROSS="$OUT/orior_measuring_stick_query"
 [ -f "$CARRIER.exe" ] && CARRIER="$CARRIER.exe"
@@ -181,6 +203,41 @@ if [ -n "${HARNESS_BUILD_ONLY:-}" ]; then
     exit 0
 fi
 run_started "$OUT/qry"
+
+# The daemon of the run starts here, and ends with the run. Its idle time is one hour, which is longer than the run
+DAEMON_PID=""
+daemon_stopped()
+{
+    [ -n "$DAEMON_PID" ] || return 0
+    kill "$DAEMON_PID" 2> /dev/null
+    wait "$DAEMON_PID" 2> /dev/null
+    DAEMON_PID=""
+    return 0
+}
+# run_started sets an exit step of its own, and a shell has one exit step. Thus this step does both. It ends the
+# daemon, then the run where this script started it, with the exit code of the script
+daemon_and_run_stopped()
+{
+    local code=$?
+    daemon_stopped
+    [ -n "${QRY_WRITER_PROCESS:-}" ] || return 0
+    (exit "$code")
+    run_stopped
+}
+if [ -n "$RUN_ENDPOINT" ]; then
+    # a job that loses its daemon saves its work in the folder of the run
+    export XDG_STATE_HOME="$OUT/state"
+    mkdir -p -m 700 "$XDG_STATE_HOME" "$OUT/runtime" "$OUT/runtime/tessera" "$OUT/daemon_state" || exit 1
+    "$OUT/tessera_daemon" --idle 3600000000 --state "$OUT/daemon_state" > "$OUT/tessera_daemon.log" 2>&1 &
+    DAEMON_PID=$!
+    trap daemon_and_run_stopped EXIT
+    for _ in {1..100}; do
+        [ -S "$RUN_ENDPOINT" ] && break
+        sleep 0.1
+    done
+    [ -S "$RUN_ENDPOINT" ] || { echo "  the daemon of the run made no endpoint at $RUN_ENDPOINT"; cat "$OUT/tessera_daemon.log"; exit 1; }
+    echo "  the daemon of the run answers at $RUN_ENDPOINT"
+fi
 
 # SASS_PATTERN names the sass folder of an earlier run. The probe asks the part how it loops against those cubins and
 # the machine file that the tree holds for the first architecture. The probe learns nothing again
