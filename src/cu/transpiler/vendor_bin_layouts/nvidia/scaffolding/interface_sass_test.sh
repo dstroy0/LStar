@@ -113,7 +113,7 @@ EXACT_TYPES_DRIVER=1 exact_types_split_link "$PROBE" "$TEST_CU"/interface_ptx_pr
 NVIDIA="$TOP/src/cu/transpiler/vendor_bin_layouts/nvidia"
 LAYOUTS="$TOP/src/cu/transpiler/vendor_bin_layouts"
 TESSERA="$TOP/deps/tessera/includes/compute/tessera"
-EXACT_TYPES_PROGRAM_FLAGS=("${FILE_DEFS_MMGR_FLAGS[@]}")
+EXACT_TYPES_PROGRAM_FLAGS=("${FILE_DEFS_MMGR_FLAGS[@]}" -I "$TOP/deps/base/includes/codecs/obsignatio")
 EXACT_TYPES_DRIVER=1 exact_types_device_program "$OUT/orior_cubin_run" "$NVIDIA/cubin_run.c" "$NVIDIA"/cubin_run/*.c \
     "$TOP/includes/platform/windows/windows_mmio_read.c" "$TOP/includes/platform/windows/windows_driver_events.c" \
     "$TOP/includes/platform/posix/linux/linux_mmio_read.c" "$TOP/includes/platform/posix/posix_driver_events.c" "$TOP/src/cu/transpiler/vendor_bin_layouts/nvidia/cubin_safe"/*.c "$TOP/src/cu/transpiler/vendor_bin_layouts/nvidia/tables/nvidia_read.c" \

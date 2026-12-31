@@ -51,4 +51,7 @@ EXACT_TYPES_DRIVER=1 exact_types_device_program "$OUT/monolith_run" "$HERE/monol
     exit 1
 }
 
-"$OUT/monolith_run" "$(cygpath -m "$OUT/monolith.cubin")"
+IMAGE="$OUT/monolith.cubin"
+# a program of Windows takes the path in the form of its system
+command -v cygpath > /dev/null && IMAGE="$(cygpath -m "$IMAGE")"
+"$OUT/monolith_run" "$IMAGE"
