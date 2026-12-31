@@ -240,8 +240,8 @@ Git tracks the rulesets \texttt{c.\allowbreak{}krs}, \texttt{cu.\allowbreak{}krs
 
 \begin{itemize}
 \item the query, in C at \texttt{includes/\allowbreak{}develop} (the section “The query” below);
-\item \texttt{deps/\allowbreak{}tabvla/\allowbreak{}ui/\allowbreak{}cli/\allowbreak{}src/\allowbreak{}runs/\allowbreak{}query\_\allowbreak{}jobs.\allowbreak{}c}, its face on the command line;
-\item an item of the Protocol menu in \texttt{deps/\allowbreak{}tabvla/\allowbreak{}ui/\allowbreak{}cli/\allowbreak{}commands.\allowbreak{}json}, the one list that the command line and the window both read.
+\item \texttt{deps/\allowbreak{}tabvla/\allowbreak{}src/\allowbreak{}cli/\allowbreak{}runs/\allowbreak{}query\_\allowbreak{}jobs.\allowbreak{}c}, its face on the command line;
+\item an item of the Protocol menu in \texttt{deps/\allowbreak{}tabvla/\allowbreak{}share/\allowbreak{}commands.\allowbreak{}json}, the one list that the command line and the window both read.
 \end{itemize}
 
 \texttt{imp protocol query -\allowbreak{}-\allowbreak{}<from> -\allowbreak{}-\allowbreak{}<to> [-\allowbreak{}-\allowbreak{}<part>]} names three things. They are the language of the program, the target language, and the part where it runs. The bridge's folder must hold each whole: a language as its \texttt{.\allowbreak{}klm} and \texttt{.\allowbreak{}krs}, and a part as its \texttt{.\allowbreak{}khw}, \texttt{.\allowbreak{}kqr} and \texttt{.\allowbreak{}ksc}.
@@ -2394,7 +2394,7 @@ The panel lays the pass out as a line of nodes before it runs, one a round, from
 
 It says each step on its console as it begins, \texttt{course: step <k> of <n>: <name>}. It says where it stops, and that it ended.
 
-The app's protocol panel (\texttt{deps/\allowbreak{}tabvla/\allowbreak{}ui/\allowbreak{}README.\allowbreak{}md}, the protocol panel) shows the course as one line.
+The app's protocol panel (\texttt{deps/\allowbreak{}tabvla/\allowbreak{}docs/\allowbreak{}development/\allowbreak{}README.\allowbreak{}md}, the protocol panel) shows the course as one line.
 
 \begin{itemize}
 \item A circle for each step holds its name, with the fuse between them.
@@ -2532,7 +2532,7 @@ The oracles are \texttt{accounts.\allowbreak{}oracle.\allowbreak{}tsv}, \texttt{
 An oracle that a program of the run passed as a current file is in the run, and goes to its place. \texttt{orior\_\allowbreak{}kdecode} reads an oracle as the run holds it, the latest blob of its name. Where the run holds none, it reads it from the tree.
 
 \texttt{kdecode\_\allowbreak{}check.\allowbreak{}sh} runs from \texttt{chain\_\allowbreak{}check.\allowbreak{}sh}, on the run that the checks of R, the who and the rows wrote. It holds the select to what the run holds. It decodes the run through its own oracles, with no tree to read one from (12 checks).
-\item The plan blob of the teacher's passes, and the app's protocol panel (\texttt{deps/\allowbreak{}tabvla/\allowbreak{}ui/\allowbreak{}README.\allowbreak{}md}, the protocol panel). The panel reads a live run through \texttt{qry\_\allowbreak{}read}, from where its last read stopped.
+\item The plan blob of the teacher's passes, and the app's protocol panel (\texttt{deps/\allowbreak{}tabvla/\allowbreak{}docs/\allowbreak{}development/\allowbreak{}README.\allowbreak{}md}, the protocol panel). The panel reads a live run through \texttt{qry\_\allowbreak{}read}, from where its last read stopped.
 
 \begin{itemize}
 \item \textbf{Built}: the plan and the panel.
@@ -2553,7 +2553,7 @@ An oracle that a program of the run passed as a current file is in the run, and 
 
 The query starts, joins, carries into, reads, leaves, stops and keeps a run. It builds each program where its sources are newer. It holds the order that each loop runs its programs in, with the words that it gives them.
 
-\textbf{Where it lives.} \texttt{deps/\allowbreak{}tabvla/\allowbreak{}ui/\allowbreak{}cli/\allowbreak{}build.\allowbreak{}sh} compiles \texttt{includes/\allowbreak{}develop} into \texttt{imp}, the command line, beside \texttt{deps/\allowbreak{}tabvla/\allowbreak{}ui/\allowbreak{}cli/\allowbreak{}src}. \texttt{query.\allowbreak{}h} is its face. \texttt{query\_\allowbreak{}jobs.\allowbreak{}c} (\texttt{deps/\allowbreak{}tabvla/\allowbreak{}ui/\allowbreak{}cli/\allowbreak{}src/\allowbreak{}runs}) reads its command list.
+\textbf{Where it lives.} \texttt{deps/\allowbreak{}tabvla/\allowbreak{}scripts/\allowbreak{}build.\allowbreak{}sh} compiles \texttt{includes/\allowbreak{}develop} into \texttt{imp}, the command line, beside \texttt{deps/\allowbreak{}tabvla/\allowbreak{}src/\allowbreak{}cli}. \texttt{query.\allowbreak{}h} is its face. \texttt{query\_\allowbreak{}jobs.\allowbreak{}c} (\texttt{deps/\allowbreak{}tabvla/\allowbreak{}src/\allowbreak{}cli/\allowbreak{}runs}) reads its command list.
 
 \begin{itemize}
 \item The query gives a plain list of its commands. Each has its id, title, what it is for, its params, and the words that run it (\texttt{commands\_\allowbreak{}list.\allowbreak{}c}).
@@ -2693,7 +2693,7 @@ Then comes the prompt, a file at a time: \texttt{y}, \texttt{n}, \texttt{all} or
 \item its one step \texttt{imp} itself, with the words \texttt{protocol <command> .\allowbreak{}.\allowbreak{}.\allowbreak{}} filled from the form.
 \end{itemize}
 
-The Protocol menu of \texttt{deps/\allowbreak{}tabvla/\allowbreak{}ui/\allowbreak{}cli/\allowbreak{}commands.\allowbreak{}json} lists each.
+The Protocol menu of \texttt{deps/\allowbreak{}tabvla/\allowbreak{}share/\allowbreak{}commands.\allowbreak{}json} lists each.
 
 \textbf{Errors.} A program's exit code is the loop's.
 

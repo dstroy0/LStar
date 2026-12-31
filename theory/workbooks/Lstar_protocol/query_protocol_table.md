@@ -134,8 +134,8 @@ Git tracks the rulesets `c.krs`, `cu.krs`, `pcie.krs`, `vhdl.krs` and `yosys.krs
 
 **The query.** It has three parts:
 - the query, in C at `includes/develop` (the section "The query" below);
-- `deps/tabvla/ui/cli/src/runs/query_jobs.c`, its face on the command line;
-- an item of the Protocol menu in `deps/tabvla/ui/cli/commands.json`, the one list that the command line and the window both read.
+- `deps/tabvla/src/cli/runs/query_jobs.c`, its face on the command line;
+- an item of the Protocol menu in `deps/tabvla/share/commands.json`, the one list that the command line and the window both read.
 
 `imp protocol query --<from> --<to> [--<part>]` names three things. They are the language of the program, the target language, and the part where it runs. The bridge's folder must hold each whole: a language as its `.klm` and `.krs`, and a part as its `.khw`, `.kqr` and `.ksc`.
 
@@ -1608,7 +1608,7 @@ The run as planned:
 
   It says each step on its console as it begins, `course: step <k> of <n>: <name>`. It says where it stops, and that it ended.
 
-  The app's protocol panel (`deps/tabvla/ui/README.md`, the protocol panel) shows the course as one line.
+  The app's protocol panel (`deps/tabvla/docs/development/README.md`, the protocol panel) shows the course as one line.
   - A circle for each step holds its name, with the fuse between them.
   - The fuse is burnt behind the step under way, and afire at it. The fire is part way to the next, by how far the step's own pass got.
   - A step where the course stopped shows in the error's color.
@@ -1699,7 +1699,7 @@ The build goes in this order. The checks that hold the run now verify each step 
    An oracle that a program of the run passed as a current file is in the run, and goes to its place. `orior_kdecode` reads an oracle as the run holds it, the latest blob of its name. Where the run holds none, it reads it from the tree.
 
    `kdecode_check.sh` runs from `chain_check.sh`, on the run that the checks of R, the who and the rows wrote. It holds the select to what the run holds. It decodes the run through its own oracles, with no tree to read one from (12 checks).
-6. The plan blob of the teacher's passes, and the app's protocol panel (`deps/tabvla/ui/README.md`, the protocol panel). The panel reads a live run through `qry_read`, from where its last read stopped.
+6. The plan blob of the teacher's passes, and the app's protocol panel (`deps/tabvla/docs/development/README.md`, the protocol panel). The panel reads a live run through `qry_read`, from where its last read stopped.
    - **Built**: the plan and the panel.
    - **Measured** dry: a register pass passes `registers 7872`, and the panel's reading holds in the app's harness.
    - **Theory**: the panel reads the run through `qry_read` alone. Now the window reads a line that the writer prints for each blob. The run's design has no place for that line.
@@ -1713,7 +1713,7 @@ The build goes in this order. The checks that hold the run now verify each step 
 
 The query starts, joins, carries into, reads, leaves, stops and keeps a run. It builds each program where its sources are newer. It holds the order that each loop runs its programs in, with the words that it gives them.
 
-**Where it lives.** `deps/tabvla/ui/cli/build.sh` compiles `includes/develop` into `imp`, the command line, beside `deps/tabvla/ui/cli/src`. `query.h` is its face. `query_jobs.c` (`deps/tabvla/ui/cli/src/runs`) reads its command list.
+**Where it lives.** `deps/tabvla/scripts/build.sh` compiles `includes/develop` into `imp`, the command line, beside `deps/tabvla/src/cli`. `query.h` is its face. `query_jobs.c` (`deps/tabvla/src/cli/runs`) reads its command list.
 - The query gives a plain list of its commands. Each has its id, title, what it is for, its params, and the words that run it (`commands_list.c`).
 - The catalog makes a job of each, in the protocol group. The job's one step runs `imp` itself with those words.
 - The window runs and streams that job as it runs any job.
@@ -1812,7 +1812,7 @@ Then comes the prompt, a file at a time: `y`, `n`, `all` or `none` at the termin
 - a job a command, with the command's params;
 - its one step `imp` itself, with the words `protocol <command> ...` filled from the form.
 
-The Protocol menu of `deps/tabvla/ui/cli/commands.json` lists each.
+The Protocol menu of `deps/tabvla/share/commands.json` lists each.
 
 **Errors.** A program's exit code is the loop's.
 - A program that the query cannot find gets its name in the message, and nothing starts.
