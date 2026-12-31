@@ -129,6 +129,10 @@ done
 "$FILE_DEFS_CXX" "${FILE_DEFS_LTO_CC[@]}" "${PLATFORM_LINUX_WORDS[@]+"${PLATFORM_LINUX_WORDS[@]}"}" -std=c++20 -O2 -Wall "${INCLUDES[@]}" -c "$TOP/src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/monolith_forms.cpp" -o "$OUT/monolith_forms.o" || exit 1
 "$FILE_DEFS_CXX" "${FILE_DEFS_LTO_CC[@]}" "${PLATFORM_LINUX_WORDS[@]+"${PLATFORM_LINUX_WORDS[@]}"}" -o "$OUT/monolith_forms" "$OUT/monolith_forms.o" "${OBJECTS[@]}" "${EXACT_TYPES_LIBRARIES[@]}" || exit 1
 
+# The tool starts nvcc and cuobjdump itself, and no function of this shell reaches it. Thus the folder of the toolkit
+# goes on the PATH where it is not there
+type -P nvcc > /dev/null || export PATH="$PATH:$(toolchain_folder cuda nvcc)"
+
 # the paths of the rulesets start at the top of the tree, which is where the generator reads them from
 cd "$TOP" || exit 1
 run_started "$OUT/qry"
