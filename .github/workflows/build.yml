@@ -75,7 +75,7 @@ jobs:
       - name: Headers of the kernel
         run: |
           sudo apt-get update
-          sudo apt-get install -y "linux-headers-$(uname -r)"
+          sudo apt-get install -y "linux-headers-$(uname -r)" dkms
       - name: The module, loaded and read
         run: bash utils/test/src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/bar0_module_check.sh
 

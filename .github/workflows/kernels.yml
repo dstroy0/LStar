@@ -1,0 +1,87 @@
+# LStar - Copyright (C) 2026 Douglas Quigg (dstroy0) <dquigg123@gmail.com>
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Commercial OR LicenseRef-Educational
+#
+# The BAR0 module of Linux compiled for the kernel of each distribution that LStar supports. It runs on each push that
+# changes the module, and one time a week for the kernels that the distributions release. Each job runs in the image of its distribution
+# and takes the headers from its packages. No job loads the module: build.yml does that on the kernel of the runner.
+#
+# No module leaves a job. A module fits one build of a kernel, and each machine builds its own (install_bar0.sh).
+
+name: kernels
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/*bar0*"
+      - "includes/compute/transpiler/transpiler_mmio/**"
+      - ".github/workflows/kernels.yml"
+  schedule:
+    - cron: "41 5 * * 2"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kernels-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  module:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    container: ${{ matrix.image }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: ubuntu-22.04
+            image: ubuntu:22.04
+            headers: linux-headers-generic
+          - name: ubuntu-22.04-hwe
+            image: ubuntu:22.04
+            headers: linux-headers-generic-hwe-22.04
+          - name: ubuntu-24.04
+            image: ubuntu:24.04
+            headers: linux-headers-generic
+          - name: ubuntu-24.04-hwe
+            image: ubuntu:24.04
+            headers: linux-headers-generic-hwe-24.04
+          - name: debian-12
+            image: debian:12
+            headers: linux-headers-amd64
+          - name: debian-13
+            image: debian:13
+            headers: linux-headers-amd64
+          # Rocky and Alma build the kernel of RHEL from its sources
+          - name: rhel-9
+            image: rockylinux/rockylinux:9
+            headers: kernel-devel
+          - name: rhel-10
+            image: rockylinux/rockylinux:10
+            headers: kernel-devel
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: The headers of the kernel
+        run: |
+          if command -v apt-get > /dev/null; then
+            apt-get update
+            DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends build-essential kmod ${{ matrix.headers }}
+          else
+            dnf install -y gcc make kmod elfutils-libelf-devel ${{ matrix.headers }}
+          fi
+
+      - name: The module
+        shell: bash
+        run: |
+          found=0
+          for kernel in /lib/modules/*/build /usr/src/kernels/*; do
+            [ -f "$kernel/Makefile" ] || continue
+            found=1
+            bash src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/build_bar0.sh "$kernel"
+            modinfo -F vermagic build/harness/mmio/linux/bar0_driver_linux.ko
+          done
+          [ "$found" -eq 1 ] || { echo "::error::the package gave no headers"; exit 1; }

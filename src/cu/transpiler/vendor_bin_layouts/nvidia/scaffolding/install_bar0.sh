@@ -5,11 +5,15 @@
 # as root. The script finds BAR0 on the PCI bus, unless the caller gives a base and a size. Nothing here or in the
 # module writes the part.
 #
-#     install_bar0.sh [--module <path to the .ko>] [--base <hex>] [--size <hex>] [--sign] [--remove]
+#     install_bar0.sh [--module <path to the .ko>] [--base <hex>] [--size <hex>] [--dkms] [--sign] [--remove]
+#
+# The option --dkms gives the source to DKMS, which builds the module now and again for each later kernel. It needs the
+# package dkms and the headers of the kernel, and no run of build_bar0.sh. DKMS signs the module with a key of its own.
+# After a boot, run the script with --dkms again: it finds BAR0 and loads the module that DKMS keeps.
 #
 # A machine with Secure Boot loads only a module that an enrolled key signed. The option --sign makes a key once, signs
 # the module with it, and requests its enrollment. The firmware asks for that enrollment at the next boot. The option
-# --remove unloads the module.
+# --remove unloads the module, and takes it out of DKMS where DKMS has it.
 set -eu
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TOP="$(cd "$HERE/../../../../../.." && pwd)"
@@ -19,6 +23,7 @@ KEYS=/var/lib/bar0_driver
 BASE=""
 SIZE=""
 SIGN=0
+DKMS=0
 REMOVE=0
 while [ "$#" -gt 0 ]; do
     case "$1" in
@@ -26,6 +31,7 @@ while [ "$#" -gt 0 ]; do
         --base) BASE="0x${2#0x}"; shift 2 ;;
         --size) SIZE="0x${2#0x}"; shift 2 ;;
         --sign) SIGN=1; shift ;;
+        --dkms) DKMS=1; shift ;;
         --remove) REMOVE=1; shift ;;
         *) echo "install_bar0.sh does not take $1"; exit 1 ;;
     esac
@@ -34,12 +40,35 @@ if [ "$(id -u)" -ne 0 ]; then
     echo "run this as root: it loads a kernel module"
     exit 1
 fi
+VERSION="$(sed -n 's/^PACKAGE_VERSION="\(.*\)"$/\1/p' "$HERE/bar0_dkms.conf")"
 if [ "$REMOVE" -eq 1 ]; then
     [ ! -d "/sys/module/$NAME" ] || rmmod "$NAME"
+    if [ -d "/var/lib/dkms/$NAME/$VERSION" ]; then
+        dkms remove "$NAME/$VERSION" --all
+        rm -rf "/usr/src/$NAME-$VERSION"
+    fi
     echo "module $NAME unloaded"
     exit 0
 fi
-if [ ! -f "$MODULE" ]; then
+if [ "$DKMS" -eq 1 ]; then
+    command -v dkms > /dev/null || { echo "no dkms; install it: apt-get install dkms, or dnf install dkms"; exit 1; }
+    if [ ! -d "/var/lib/dkms/$NAME/$VERSION" ]; then
+        TREE="/usr/src/$NAME-$VERSION"
+        MMIO=compute/transpiler/transpiler_mmio
+        mkdir -p "$TREE/includes/$MMIO"
+        cp "$HERE/$NAME.c" "$TREE/"
+        cp "$HERE/bar0_dkms.conf" "$TREE/dkms.conf"
+        cp "$TOP/includes/$MMIO/transpiler_mmio_calls.h" "$TREE/includes/$MMIO/"
+        {
+            echo "obj-m := $NAME.o"
+            # shellcheck disable=SC2016 # make reads the name, and not this shell
+            echo 'ccflags-y := -I$(src)/includes -Werror=discarded-qualifiers -Werror=incompatible-pointer-types'
+        } > "$TREE/Kbuild"
+        dkms add "$NAME/$VERSION"
+    fi
+    # DKMS does nothing where the module for this kernel is there
+    dkms install "$NAME/$VERSION" -k "$(uname -r)"
+elif [ ! -f "$MODULE" ]; then
     echo "no module at $MODULE; build it first with build_bar0.sh"
     exit 1
 fi
@@ -65,7 +94,7 @@ if [ -z "$BASE" ] || [ -z "$SIZE" ]; then
 fi
 echo "BAR0 base $BASE, size $SIZE"
 
-if [ "$SIGN" -eq 1 ]; then
+if [ "$SIGN" -eq 1 ] && [ "$DKMS" -eq 0 ]; then
     if [ ! -f "$KEYS/key.pem" ]; then
         mkdir -p "$KEYS"
         chmod 700 "$KEYS"
@@ -83,7 +112,12 @@ if [ "$SIGN" -eq 1 ]; then
 fi
 
 [ ! -d "/sys/module/$NAME" ] || rmmod "$NAME"
-if ! insmod "$MODULE" "bar0_base=$BASE" "bar0_size=$SIZE"; then
+if [ "$DKMS" -eq 1 ]; then
+    if ! modprobe "$NAME" "bar0_base=$BASE" "bar0_size=$SIZE"; then
+        echo "modprobe failed. If the key was rejected, Secure Boot is on: enroll the key of DKMS with mokutil"
+        exit 1
+    fi
+elif ! insmod "$MODULE" "bar0_base=$BASE" "bar0_size=$SIZE"; then
     echo "insmod failed. If the key was rejected, Secure Boot is on: run install_bar0.sh --sign"
     exit 1
 fi

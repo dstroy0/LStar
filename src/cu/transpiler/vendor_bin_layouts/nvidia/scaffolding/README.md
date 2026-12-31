@@ -81,6 +81,20 @@ The build of the module needs the headers of the kernel that runs, make and a C 
    sudo ./install_bar0.sh
    ```
 
+A kernel update needs the module built again. With the package `dkms` on the machine, DKMS does that:
+
+```
+sudo ./install_bar0.sh --dkms
+```
+
+It needs no run of `build_bar0.sh`. After a boot, run the same command to find BAR0 and load the module.
+
+The workflow `kernels.yml` compiles the module for each of these distributions:
+
+- Ubuntu 22.04 and 24.04, each with its first kernel and its newest one;
+- Debian 12 and 13;
+- RHEL 9 and 10, with Rocky and Alma.
+
 Linux has no `testsigning` mode. A machine with Secure Boot loads only a module that an enrolled key signed. There, run
 `sudo ./install_bar0.sh --sign`, reboot, enroll the key in the screen of the firmware, and run it again.
 
