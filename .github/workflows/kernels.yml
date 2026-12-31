@@ -2,8 +2,9 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Commercial OR LicenseRef-Educational
 #
 # The BAR0 module of Linux compiled for the kernel of each distribution that LStar supports. It runs on each push that
-# changes the module, and one time a week for the kernels that the distributions release. Each job runs in the image of its distribution
-# and takes the headers from its packages. No job loads the module: build.yml does that on the kernel of the runner.
+# changes the module, and one time a week for the kernels that the distributions release. Each job runs in the image of
+# its distribution and takes the headers from its packages. No job loads the module: build.yml does that on the kernel
+# of the runner.
 #
 # No module leaves a job. A module fits one build of a kernel, and each machine builds its own (install_bar0.sh).
 
@@ -42,7 +43,8 @@ jobs:
             headers: linux-headers-generic
           - name: ubuntu-22.04-hwe
             image: ubuntu:22.04
-            headers: linux-headers-generic-hwe-22.04
+            # the headers of this kernel call gcc-12 by name, and build-essential gives gcc-11
+            headers: linux-headers-generic-hwe-22.04 gcc-12
           - name: ubuntu-24.04
             image: ubuntu:24.04
             headers: linux-headers-generic

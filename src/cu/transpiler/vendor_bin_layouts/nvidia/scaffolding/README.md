@@ -67,7 +67,8 @@ To remove the service: `pwsh -File install_bar0.ps1 -Remove`.
 
 ## Build and load on Linux
 
-The build of the module needs the headers of the kernel that runs, make and a C compiler.
+The build of the module needs the headers of the kernel that runs, make and a C compiler. The headers of some kernels
+call the compiler by its version. If the build says `gcc-12: not found`, install the package `gcc-12`.
 
 1. Build the module:
 
