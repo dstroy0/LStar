@@ -105,7 +105,7 @@ int sass_machine_take(SassMachine *machine, const char *text, unsigned long long
         *taken = &machine->form[found - machine->form];
         return 1;
     }
-    if (machine->forms == SASS_MACHINE_FORMS)
+    if (machine->forms >= SASS_MACHINE_FORMS)
     {
         machine->refused += 1u;
         *taken = EMBED_NULL;
@@ -769,7 +769,7 @@ int sass_machine_bytes_read(SassMachine *machine, const unsigned char *file_byte
             broken = 1;
             continue;
         }
-        if (machine->forms == SASS_MACHINE_FORMS)
+        if (machine->forms >= SASS_MACHINE_FORMS)
         {
             machine->refused += 1u;
             continue;
