@@ -37,22 +37,11 @@ static const char *const s_threads_link[] = {EMBED_NULL};
 #elif defined(__linux__)
 // a static image with no C library, as the build of the library links it
 static const char *const s_mmgr_link[] = {"-nostdlib", "-static", EMBED_NULL};
-// The words of a program of the device. It links the C library for the loader of the system alone, and the platform
-// opens libcuda.so.1 by name (linux_loader.c). The link takes mmgr_string_shim.c and exports its names. Thus the driver
-// takes memcpy, strlen and the rest from MMgr, which works on a word at a time. A machine with no driver starts the
-// program
-static const char *const s_device_link[] = {
-    "-nostartfiles", "-nodefaultlibs", "-no-pie", "-Wl,--export-dynamic", "-Wl,-u,memcpy", "-lc", EMBED_NULL};
-#define QUERY_DEVICE_LINK s_device_link
-static const char *const s_threads_link[] = {"-static", "-lpthread", EMBED_NULL};
+static const char *const s_threads_link[] = {"-static", EMBED_NULL};
 #else
-// the threads and the loader, which the platform calls
-static const char *const s_mmgr_link[] = {"-lpthread", "-ldl", EMBED_NULL};
-static const char *const s_threads_link[] = {"-lpthread", EMBED_NULL};
-#endif
-// on another system a program of the device links as each other program does
-#ifndef QUERY_DEVICE_LINK
-#define QUERY_DEVICE_LINK s_mmgr_link
+// each link of macOS has the library of the system, and no program names another
+static const char *const s_mmgr_link[] = {EMBED_NULL};
+static const char *const s_threads_link[] = {EMBED_NULL};
 #endif
 
 // Every C program that a loop runs, a row each. That is its sources, its includes, its language and
@@ -113,7 +102,6 @@ static const char *const s_query_mmgr[] = {
     "deps/export/includes/platform/posix/linux/linux_socket_calls.c",
     "deps/export/includes/platform/posix/linux/linux_process_calls.c",
     "deps/export/includes/platform/posix/linux/linux_terminal_calls.c",
-    "deps/export/includes/platform/posix/linux/linux_loader.c",
     "deps/export/includes/platform/posix/linux/linux_runtime.c",
     "deps/export/includes/platform/posix/macos/macos_calls.c",
 #if defined(__linux__)
@@ -1953,12 +1941,6 @@ EMBED_INLINE int query_device_built(const ToolsBuildCtx *args)
     return built;
 }
 
-// the words that the link of `tool` ends with [BORROWS]: those of a program of the device, or those of each other
-static const char *const *query_link_shared(const QueryTool *tool)
-{
-    return (tool->device != EMBED_NULL) ? QUERY_DEVICE_LINK : s_mmgr_link;
-}
-
 // the stale tool `tool`, compiled and linked into `binary` as query_tool_built_into builds it. Its C compiler is
 // `c_compiler`. Where a source needs a C++ compiler, the call finds it into `cxx_compiler`, sized for
 // QUERY_PATH_MAX_LEN. 1, or 0 with why
@@ -2012,9 +1994,9 @@ int query_tool_built_into(const QueryNameCapacityCtx *args)
     mmgr_line_ch(&stamp, '\n');
     mmgr_line_put(&stamp, s_cxx);
     mmgr_line_ch(&stamp, '\n');
-    const char *const *const lists[10] = {
-        tool->c_flags,  tool->cxx_flags, query_mmgr_settings,     query_mmgr_includes, s_tree_includes,
-        tool->includes, tool->link,      query_link_shared(tool), tool->device,        EMBED_NULL};
+    const char *const *const lists[10] = {tool->c_flags,   tool->cxx_flags, query_mmgr_settings, query_mmgr_includes,
+                                          s_tree_includes, tool->includes,  tool->link,          s_mmgr_link,
+                                          tool->device,    EMBED_NULL};
     for (unsigned int list = 0u; lists[list] != EMBED_NULL; list += 1u)
     {
         EMBED_CALL(query_stamp_words, ToolsBuildCtx, .words = lists[list], .line = &stamp);
@@ -2136,8 +2118,7 @@ EMBED_INLINE int query_tool_compile(const ToolsBuildCtx *args)
     }
     unsigned int link_words = tool_link_words;
     unsigned int shared_link_words = 0u;
-    const char *const *const shared_link = query_link_shared(tool);
-    while (shared_link[shared_link_words] != EMBED_NULL)
+    while (s_mmgr_link[shared_link_words] != EMBED_NULL)
     {
         shared_link_words += 1u;
     }
@@ -2235,7 +2216,7 @@ EMBED_INLINE int query_tool_compile(const ToolsBuildCtx *args)
     }
     for (unsigned int at = 0u; at < shared_link_words; at += 1u)
     {
-        link[word_text++] = shared_link[at];
+        link[word_text++] = s_mmgr_link[at];
     }
     link[word_text] = EMBED_NULL;
     const int built = query_linked(link, name, args->err_msg);

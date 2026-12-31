@@ -10,7 +10,6 @@
 #define NOMINMAX
 #include <windows.h>
 
-#include <stdint.h>
 #include <winioctl.h>
 
 // the handle that a word holds

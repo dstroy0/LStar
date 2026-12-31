@@ -58,8 +58,7 @@ tessera_build()
             ;;
         *)
             daemon="$OUT/tessera_daemon"
-            # a program of Linux links no C library, EXACT_TYPES_LIBRARIES its static link; macOS keeps its libraries
-            [ "$(uname -s)" = Linux ] || daemon_libraries=(-ldl -lpthread)
+            # a program of Linux links no C library, EXACT_TYPES_LIBRARIES its static link
             ;;
     esac
     # the two clients, then the three that the clients and the daemon both link, then the daemon's own

@@ -5,7 +5,6 @@
 #include "compute/transpiler/transpiler_driver_events/transpiler_driver_events_calls.h"
 
 #if (!defined(_WIN32))
-#include <stddef.h>
 
 int driver_events_subscribed(void)
 {
