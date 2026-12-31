@@ -89,7 +89,7 @@ static int sass_cubin_unrun(const char *path, const char *reason)
 // The two words of the answer go into `answered`. The return is 1, or 0 with the reason printed.
 //
 // The carrier puts the code of one kernel in its container. A cubin with a second code section does not go
-static int sass_cubin_run(const char *path, unsigned int first, char *answered, embed_word room)
+static int sass_cubin_run(const SassProbe *probe, const char *path, unsigned int first, char *answered, embed_word room)
 {
     static RunQuestion s_question;
     // one case of eight words, none of the other seven zero, so that no question divides by zero
@@ -111,7 +111,7 @@ static int sass_cubin_run(const char *path, unsigned int first, char *answered, 
     EMBED_CALL(memor.set, MemoriaCfg, .dst = &s_question, .bytes = EMBED_SIZEOF(s_question), .val = 0);
     s_question.code = &s_safe_image[offset[0]];
     s_question.code_size = length[0];
-    s_question.registers = cubin_registers_read(s_safe_image, size, "interface_probe");
+    s_question.registers = cubin_registers_read(s_safe_image, size, probe->kernel);
     s_question.place = RUN_PLACE_NONE;
     s_question.word = s_case;
     s_question.cases = 1u;
@@ -152,7 +152,7 @@ unsigned long long sass_cubin_nanoseconds(void)
 int sass_cubin_answer_first(const SassProbe *probe, const char *path, unsigned int first, char *answered,
                             embed_word room)
 {
-    return sass_cubin_safe(probe, path) && sass_cubin_run(path, first, answered, room);
+    return sass_cubin_safe(probe, path) && sass_cubin_run(probe, path, first, answered, room);
 }
 
 int sass_cubin_answer(const SassProbe *probe, const char *path, char *answered, embed_word room)
@@ -162,8 +162,7 @@ int sass_cubin_answer(const SassProbe *probe, const char *path, char *answered, 
 
 int sass_cubin_answer_toolchain(const SassProbe *probe, const char *path, char *answered, embed_word room)
 {
-    (void)probe;
-    return sass_cubin_run(path, 0x0000000bu, answered, room);
+    return sass_cubin_run(probe, path, 0x0000000bu, answered, room);
 }
 
 // form_0's text with the line that begins `IADD3 ` replaced by `instruction`, into `text`: 1, or 0 where the text

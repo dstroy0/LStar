@@ -9,6 +9,7 @@
 #include "transpiler/vendor_bin_layouts/nvidia/cubin_write.h"
 #include "transpiler/vendor_bin_layouts/nvidia/sass_assemble.h"
 #include "interface_sass_probe.h"
+#include "endian/endian.h"
 #include "memoria_operor/memoria_operor.h"
 
 // the max bytes a cubin, its code and its text take
@@ -139,6 +140,72 @@ int sass_cubin_code(const SassMachine *machine, const char *folder, const char *
         (void)mmgr_line_finish(&buffer_line);
     }
     return sass_file_write(path, s_cubin, size);
+}
+
+// the reason `reason` that the container of the layout at `layout` is no kernel for a question, printed: 0
+static int sass_accepted_refused(const char *layout, const char *reason)
+{
+    VerbaLinea *const output_line = platform_line_out();
+    mmgr_line_put(output_line, "  cubin: the container of ");
+    mmgr_line_put(output_line, layout);
+    mmgr_line_put(output_line, reason);
+    mmgr_line_ch(output_line, '\n');
+    platform_line_out_ended();
+    return 0;
+}
+
+int sass_cubin_accepted(SassMachine *machine, const char *folder, const char *layout, SassListing *listing,
+                        char *kernel, unsigned int room)
+{
+    const unsigned long long size = cubin_pattern_read(layout, s_pattern, EMBED_SIZEOF(s_pattern), kernel, room);
+    unsigned long long offset[2];
+    unsigned long long length[2];
+    if ((size == 0ULL) || (cubin_code_sections(s_pattern, size, offset, length, 2u) != 1u))
+    {
+        return sass_accepted_refused(layout, " does not hold the code of one kernel alone");
+    }
+    if (((length[0] % 16ULL) != 0ULL) || ((length[0] / 16ULL) > SASS_LISTING_LIMIT))
+    {
+        return sass_accepted_refused(layout, " holds a kernel whose size does not go in a listing");
+    }
+    const unsigned char *const code = &s_pattern[offset[0]];
+    // Explicit cast keeps the count that the check above holds to the limit of a listing
+    listing->count = (unsigned int)(length[0] / 16ULL);
+    for (unsigned int number = 0u; number < listing->count; number += 1u)
+    {
+        SassInstruction *const instruction = &listing->instructions[number];
+        instruction->address = 16ULL * number;
+        instruction->text[0] = '\0';
+        instruction->low =
+            EMBED_CALL(parva_extremitas.rd, EndianCfg, .src = &code[16u * number], .width = MMGR_ENDIAN_64);
+        instruction->high =
+            EMBED_CALL(parva_extremitas.rd, EndianCfg, .src = &code[(16u * number) + 8u], .width = MMGR_ENDIAN_64);
+    }
+    const unsigned int endings = cubin_exits_read(s_pattern, size, kernel, s_exits, SASS_EXITS);
+    if (sass_machine_places_take(machine, code, listing->count, s_exits, endings, "EXIT") != listing->count)
+    {
+        return sass_accepted_refused(layout, " holds more places than the machine has room for");
+    }
+    char path[1024];
+    {
+        VerbaLinea buffer_line = mmgr_line_over(path, EMBED_SIZEOF(path));
+        mmgr_line_put(&buffer_line, folder);
+        mmgr_line_put(&buffer_line, "/" SASS_ACCEPTED ".cubin");
+        (void)mmgr_line_finish(&buffer_line);
+    }
+    if (!sass_file_write(path, s_pattern, size))
+    {
+        return 0;
+    }
+    {
+        VerbaLinea buffer_line = mmgr_line_over(path, EMBED_SIZEOF(path));
+        mmgr_line_put(&buffer_line, folder);
+        mmgr_line_put(&buffer_line, "/gate/");
+        mmgr_line_put(&buffer_line, machine->part);
+        mmgr_line_put(&buffer_line, ".khw");
+        (void)mmgr_line_finish(&buffer_line);
+    }
+    return sass_machine_write(machine, path);
 }
 
 int sass_cubin_kernel(const SassMachine *machine, const char *folder, const char *pattern, const char *text,

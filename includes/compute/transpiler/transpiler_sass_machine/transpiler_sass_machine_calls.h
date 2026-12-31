@@ -187,6 +187,15 @@ extern "C"
     int sass_machine_take(SassMachine *machine, const char *text, unsigned long long low, unsigned long long high,
                           SassForm **taken);
 
+    // Each of the `places` instructions at `code`, a kernel that the part ran, stored in `machine` as a form. The gate
+    // then reads a question against what the part ran before (cubin_safe.h, its rules 2 and 3). A place whose offset
+    // in bytes is one of the `endings` offsets at `exits` goes in as `ends`, the name of the end of a thread. The gate
+    // reads it to find where the code stops. Where `ends` is EMBED_NULL, no place has a name.
+    //
+    // Each other place goes in whole, as its own encoding. The return is the count stored
+    unsigned int sass_machine_places_take(SassMachine *machine, const unsigned char *code, unsigned int places,
+                                          const unsigned int *exits, unsigned int endings, const char *ends);
+
     // an instruction that the part answered `relation` for, stored in `machine` as a form. It goes in the form of its
     // shape that answers no relation yet or answers `relation`. Where every form of its shape answers another relation,
     // it goes in a form of its own. Two relations of one shape are two forms of the protocol.

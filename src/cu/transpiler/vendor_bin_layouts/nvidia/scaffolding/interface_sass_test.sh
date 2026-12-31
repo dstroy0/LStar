@@ -10,8 +10,9 @@
 # The SASS probe runs in one query run, query<n>-<datetime>.qry in the qry folder of the build (qry_run.sh). Its
 # writer writes each machine file that it learns in its place.
 #
-# The suite does not pass for sm_86. Each kernel starts with an IMAD that has a constant operand (key a24 or 624), and
-# sm_86.khw has no form for it. The gate (cubin_safe) blocks each kernel, and no question gets to the part.
+# The queries go in the kernel of the container that the part accepted (elf64_nvidia.tsv), and the gate (cubin_safe)
+# knows each of its places. The gate blocks a kernel of the toolkit where sm_86.khw has no form for a place. Such a
+# kernel is no check.
 set -u
 
 TEST="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -158,9 +159,18 @@ CROSS="$OUT/orior_measuring_stick_query"
 TABLE="$TOP/deps/base/includes/file_defs/table"
 FIRST="${ARCHES%% *}"
 # the words of the carrier, of its pop and of its cross, as includes/compute/learn/pairs.c puts them (query_pairs_words_add)
-CARRIED=(--carrier "$CARRIER" --faulted "$TABLE/$FIRST.faulted.txt" --gated gated.txt "$TABLE/$FIRST.khw"
+#
+# The queries read a machine file of the run: that of the tree with the places of the accepted kernel. The probe writes
+# it, and the answers of the part (.ksc) go beside it
+MACHINE="$TABLE/$FIRST.khw"
+if [ -z "${SASS_PATTERN:-}" ] && [ -z "${SASS_LEARN:-}" ]; then
+    mkdir -p "$OUT/sass/gate"
+    cp "$TABLE/$FIRST.ksc" "$TABLE/$FIRST.ksc.ksg" "$OUT/sass/gate/" || exit 1
+    MACHINE="$OUT/sass/gate/$FIRST.khw"
+fi
+CARRIED=(--carrier "$CARRIER" --faulted "$TABLE/$FIRST.faulted.txt" --gated gated.txt "$MACHINE"
     "$TOP/src/cu/transpiler/vendor_bin_layouts/nvidia/elf64_nvidia.tsv"
-    --pop "$CARRIER" --dry --diff-output-against-vendor --faulted "$TABLE/$FIRST.faulted.txt" "$TABLE/$FIRST.khw"
+    --pop "$CARRIER" --dry --diff-output-against-vendor --faulted "$TABLE/$FIRST.faulted.txt" "$MACHINE"
     "$TOP/src/cu/transpiler/vendor_bin_layouts/nvidia/elf64_nvidia.tsv"
     --cross "$CROSS" "$(type -P nvdisasm)" "SM${FIRST#sm_}" airlock.md gated.txt)
 source "$TOP/src/cu/transpiler/lstar/protocol/qry_run.sh"
@@ -185,7 +195,8 @@ mkdir -p "$OUT/sass"
 # With SASS_LEARN set, the probe learns the machine again through the disassembler, bit by bit, past half an hour.
 # With it unset, the probe puts the queries against the machine file that the tree holds for the first architecture
 if [ -z "${SASS_LEARN:-}" ]; then
-    "$BINARY" "$PROBE" "$OUT/sass" queries "$TOP/deps/base/includes/file_defs/table/$FIRST.khw" "${CARRIED[@]}"
+    "$BINARY" "$PROBE" "$OUT/sass" queries "$TABLE/$FIRST.khw" \
+        "$NVIDIA/elf64_nvidia.tsv" "${CARRIED[@]}"
     STATUS=$?
     echo "  interface sass queries exit $STATUS"
     exit "$STATUS"

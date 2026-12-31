@@ -45,9 +45,9 @@ typedef struct
     char place[SASS_MACHINE_OPERANDS][SASS_MACHINE_TOKEN];
 } SassRelationLine;
 
-// The questions. The kernel of form_0 holds the first word of the case in R0 and the second in R7. R2 is the address of
-// the case, R4 is the address of the answer, and the kernel stores R7 after the question. R2, R3 and R6 are free
-// after the loads
+// The questions. The kernel of SASS_ACCEPTED holds the first word of the case in R0 and the second in R7. R2 is the
+// address of the case, R4 is the address of the answer, and the kernel stores R7 after the question. R2, R3 and R6 are
+// free after the loads
 static const SassRelated s_related[] = {
     {"ladder.add R0 R7 R7", 0x00000012u},
     {"ladder.take R0 R7 R7", 0x00000004u},
@@ -368,17 +368,18 @@ int sass_cubin_related(const SassProbe *probe, const SassMachine *machine, const
         platform_line_out_ended();
         return 0;
     }
-    return sass_cubin_code(machine, probe->folder, name, s_code, size, into, "interface_probe");
+    return sass_cubin_code(machine, probe->folder, name, s_code, size, into, probe->kernel);
 }
 
-// the question `text` put to the part in the kernel of `listing`, form_0. 1 where the word that it answers is `answer`
+// the question `text` put to the part in the kernel of `listing`, SASS_ACCEPTED. 1 where the word that it answers is
+// `answer`
 static int relation_answered(const SassProbe *probe, const SassMachine *machine, const SassListing *listing,
                              const char *text, unsigned int answer)
 {
     char path[1024];
     char answered[256];
     unsigned int named = 0u;
-    if (!sass_cubin_related(probe, machine, listing, "form_0", text, "queried", &named))
+    if (!sass_cubin_related(probe, machine, listing, SASS_ACCEPTED, text, "queried", &named))
     {
         sass_class_take(SASS_CHANNEL_RUN, SASS_CLASS_ILLEGAL, text, 0u);
         VerbaLinea *const output_line = platform_line_out();

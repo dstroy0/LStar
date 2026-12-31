@@ -814,61 +814,14 @@ int khw_kernel_read(const char *path)
     return 1;
 }
 
-// Each place of the kernel, stored in the machine as a form. The gate then reads a question against what the part ran
-// before (cubin_safe.h, its rules 2 and 3).
-// A place that the container records as an end carries the name of the table for the end of the thread. The gate
-// reads it to find where the code stops.
-//
-// Each other place carries its own encoding whole. The gate then stores it as the system wrote it, until the part names
-// it. The result is the count stored
+// Each place of the kernel, stored in the machine as a form (sass_machine_places_take). A place that the container
+// records as an end carries the name of the table for the end of the thread. The result is the count stored
 static unsigned int khw_kernel_forms_store(void)
 {
     unsigned int exits[KHW_EXITS];
     const unsigned int endings = cubin_exits_read(s_pattern, s_pattern_size, s_kernel, exits, KHW_EXITS);
-    const char *const ends = khw_piece_reading("operation", "control_coherence");
-    unsigned int stored_count = 0u;
-    for (unsigned int place = 0u; place < s_kernel_places; place += 1u)
-    {
-        const unsigned long long low = EMBED_CALL(
-            parva_extremitas.rd, EndianCfg, .src = &s_kernel_text[place * KHW_INSTRUCTION], .width = MMGR_ENDIAN_64);
-        const unsigned long long high =
-            EMBED_CALL(parva_extremitas.rd, EndianCfg, .src = &s_kernel_text[place * KHW_INSTRUCTION] + 8u,
-                       .width = MMGR_ENDIAN_64);
-        int ending = 0;
-        for (unsigned int at = 0u; at < endings; at += 1u)
-        {
-            ending = ending || (exits[at] == (place * KHW_INSTRUCTION));
-        }
-        char text[KHW_NAME];
-        if ((ending != 0) && (ends != EMBED_NULL))
-        {
-            VerbaLinea buffer_line = mmgr_line_over(text, EMBED_SIZEOF(text));
-            mmgr_line_put(&buffer_line, ends);
-            (void)mmgr_line_finish(&buffer_line);
-        }
-        else
-        {
-            VerbaLinea buffer_line = mmgr_line_over(text, EMBED_SIZEOF(text));
-            mmgr_line_put(&buffer_line, "0x");
-            mmgr_line_hex(&buffer_line, low, 16u);
-            mmgr_line_hex(&buffer_line, high, 16u);
-            (void)mmgr_line_finish(&buffer_line);
-        }
-        SassForm *taken = EMBED_NULL;
-        const int took = sass_machine_take(&s_machine, text, low, high, &taken);
-        // the code stores an end whose encoding differs from the one under its name whole beside it. The gate then
-        // stores each end as the system wrote it
-        if (took && (taken != EMBED_NULL) && ((taken->low != low) || (taken->high != high)) &&
-            (s_machine.forms < SASS_MACHINE_FORMS))
-        {
-            s_machine.form[s_machine.forms] = *taken;
-            s_machine.form[s_machine.forms].low = low;
-            s_machine.form[s_machine.forms].high = high;
-            s_machine.forms += 1u;
-        }
-        stored_count += took ? 1u : 0u;
-    }
-    return stored_count;
+    return sass_machine_places_take(&s_machine, s_kernel_text, s_kernel_places, exits, endings,
+                                    khw_piece_reading("operation", "control_coherence"));
 }
 
 // the bits `first` to `last` of the instruction that `low` and `high` make, set to `value`

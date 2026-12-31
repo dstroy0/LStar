@@ -19,6 +19,10 @@
 //   stalls   A result takes the count of the pair of its writer and its reader. A pair that the part did not answer
 //            takes the longest stall, over the lines between the two. So does the last line of a text.
 //
+//   places   Each place of a kernel goes into the machine whole, one time. An end goes in under its name, and an end of
+//            another encoding goes in beside it. That copy holds no relation, because the part answered the first
+//            alone.
+//
 //     assemble_check <the .khw of the part>
 #include "platform/platform.h"
 #include "../../../../../../../src/cu/transpiler/vendor_bin_layouts/nvidia/sass_assemble.h"
@@ -52,6 +56,18 @@ static const char s_special_text[] =
     "R37\n"
     "form S2R register,register 0x0000000000077919 0x000e280000002100 8:12-14:-;8:15-15:-;0:16-23:0;1:73-76:- "
     "frame.lane 0 S2R R7, R0\n";
+
+// the learned form of an exit of sm_86
+static const char s_exit_text[] =
+    "forms 2\n"
+    "part sm_86\n"
+    "form EXIT none 0x000000000000794d 0x000fea0003800000 8:12-15:0;8:87-90:0 frame.exit 0 EXIT\n";
+
+// A kernel of four places, low word first: a product two times, and two exits. The first exit has a schedule of its
+// own. The second has the encoding of the learned form
+static const unsigned long long s_places[8] = {0x0000000002027a24ULL, 0x001fca00078e0203ULL, 0x0000000002027a24ULL,
+                                               0x001fca00078e0203ULL, 0x000000000000794dULL, 0x03ffea0003800000ULL,
+                                               0x000000000000794dULL, 0x000fea0003800000ULL};
 
 static SassMachine s_machine;
 static SassMachine s_special;
@@ -209,6 +225,33 @@ static void part_checked(const char *path)
     stalls_checked(&s_part);
 }
 
+// the places of a kernel, in a machine that holds the learned exit
+static void places_checked(void)
+{
+    static SassMachine s_kernel;
+    const int read = sass_machine_bytes_read(&s_kernel, (const unsigned char *)s_exit_text,
+                                             (unsigned long long)(EMBED_SIZEOF(s_exit_text) - 1u), "assemble_check");
+    check_that(read && (s_kernel.forms == 1u), "places: the machine of the learned exit is read");
+    unsigned char code[EMBED_SIZEOF(s_places)];
+    for (unsigned int at = 0u; at < 8u; at += 1u)
+    {
+        (void)EMBED_CALL(parva_extremitas.wr, EndianCfg, .dst = &code[at * 8u], .val = s_places[at],
+                         .width = MMGR_ENDIAN_64);
+    }
+    char text[256];
+    check_that(!sass_encoding_read(&s_kernel, s_places[0], s_places[1], 0ULL, text, EMBED_SIZEOF(text)),
+               "places: no form holds the product before the kernel goes in");
+    const unsigned int exits[2] = {32u, 48u};
+    check_that(sass_machine_places_take(&s_kernel, code, 4u, exits, 2u, "EXIT") == 4u, "places: all four go in");
+    check_that(s_kernel.forms == 3u, "places: the product goes in one time, and the exit of another encoding beside");
+    check_that(sass_encoding_read(&s_kernel, s_places[0], s_places[1], 0ULL, text, EMBED_SIZEOF(text)) != 0,
+               "places: the product reads as a form");
+    check_that(EMBED_CALL(cellul.eq, CatenaFinitaCfg, .src = s_kernel.form[0].relation,
+                          .cap = PLATFORM_TEXT_TO_TERMINATOR, .other = "frame.exit", .ci = EMBED_FALSE) &&
+                   (s_kernel.form[2].high == s_places[5]) && (s_kernel.form[2].relation[0] == '\0'),
+               "places: the learned exit alone holds the relation");
+}
+
 int program_main(int count, char **words)
 {
     const int read = sass_machine_bytes_read(&s_machine, (const unsigned char *)s_machine_text,
@@ -223,6 +266,7 @@ int program_main(int count, char **words)
         check_that(check_refused("S2R R10, R37"), "fits: R10 does not fit the one bit of the destination run");
     }
     part_checked((count >= 2) ? words[1] : "");
+    places_checked();
     const int special =
         sass_machine_bytes_read(&s_special, (const unsigned char *)s_special_text,
                                 (unsigned long long)(EMBED_SIZEOF(s_special_text) - 1u), "assemble_check");

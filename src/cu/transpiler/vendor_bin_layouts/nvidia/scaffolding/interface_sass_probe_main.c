@@ -7,8 +7,8 @@
 //
 // Given `loop` and a machine file after those two, the folder holds the cubins of an earlier run. The probe then puts
 // the loop query alone. Exit 0 where a form came back on every count, 1 where none did, and 2 where the probe could not
-// read the machine file. Given `queries` and a machine file, the probe compiles the questions and puts the queries
-// alone (sass_queries_main)
+// read the machine file. Given `queries`, a machine file and a layout, the probe compiles the questions and puts the
+// queries alone (sass_queries_main)
 #include "base/error_frame/error_note.h"
 #include "file_defs/qry/writer/qry_member.h"
 #include "platform/platform.h"
@@ -32,7 +32,7 @@ static int sass_cubin_same(const SassProbe *probe, const char *name, unsigned in
 static int sass_lane_written(const SassProbe *probe);
 static int sass_loop_main(const SassProbe *probe, const char *path);
 static int sass_questions_compile(SassProbe *probe);
-static int sass_queries_main(SassProbe *probe, const char *path);
+static int sass_queries_main(SassProbe *probe, const char *path, const char *layout);
 
 static SassProbe s_sass_probe;
 
@@ -52,7 +52,7 @@ static int sass_probe_main(int count, char **arguments)
             EngineNote engine_note;
             engine_note_begun(&engine_note);
             mmgr_line_put(&engine_note.line, "  interface_sass_probe: <interface_ptx_probe> <output folder> "
-                                             "[<machines> | loop <machine file> | queries <machine file>] "
+                                             "[<machines> | loop <machine file> | queries <machine file> <layout>] "
                                              "--carrier <words>");
             mmgr_line_ch(&engine_note.line, '\n');
             engine_note_written(&engine_note);
@@ -63,15 +63,17 @@ static int sass_probe_main(int count, char **arguments)
     probe->folder = arguments[2];
     probe->prober = arguments[1];
     probe->machine = &s_sass_machine;
+    // the name of the kernel in each cubin that the prober writes
+    probe->kernel = "interface_probe";
     if ((count > 4) && (EMBED_CALL(cellul.eq, CatenaFinitaCfg, .src = arguments[3], .cap = PLATFORM_TEXT_TO_TERMINATOR,
                                    .other = "loop", .ci = EMBED_FALSE)))
     {
         return sass_loop_main(probe, arguments[4]);
     }
-    if ((count > 4) && (EMBED_CALL(cellul.eq, CatenaFinitaCfg, .src = arguments[3], .cap = PLATFORM_TEXT_TO_TERMINATOR,
+    if ((count > 5) && (EMBED_CALL(cellul.eq, CatenaFinitaCfg, .src = arguments[3], .cap = PLATFORM_TEXT_TO_TERMINATOR,
                                    .other = "queries", .ci = EMBED_FALSE)))
     {
-        return sass_queries_main(probe, arguments[4]);
+        return sass_queries_main(probe, arguments[4], arguments[5]);
     }
     if (!sass_questions_compile(probe))
     {
@@ -1018,7 +1020,8 @@ static int sass_questions_compile(SassProbe *probe)
     return 1;
 }
 
-// The queries alone, against the machine file at `path`. The call compiles every question.
+// The queries alone, against the machine file at `path`, in the kernel of the container that the layout at `layout`
+// holds. The call compiles every question.
 //
 // Our assembler writes again each place of a kernel that the machine file names. The call runs that kernel beside the
 // kernel of the toolchain. The questions of the relations then run in every form that the part answered for
@@ -1027,7 +1030,7 @@ static int sass_questions_compile(SassProbe *probe)
 //
 // Exit 0 where every kernel and every question answered as it specifies, and 1 where one did not. Exit 2 where the
 // machine file did not read, or nothing compiled
-static int sass_queries_main(SassProbe *probe, const char *path)
+static int sass_queries_main(SassProbe *probe, const char *path, const char *layout)
 {
     if (!sass_machine_read(&s_sass_machine, path) || !sass_questions_compile(probe))
     {
@@ -1090,8 +1093,12 @@ static int sass_queries_main(SassProbe *probe, const char *path)
         mmgr_line_ch(output_line, '\n');
         platform_line_out_ended();
     }
-    // the kernel of form_0 carries each question. A file that did not list leaves no question put, which is a failure
-    const int carried = sass_list(probe, "form_0", &s_sass_form);
+    // The kernel that the part accepted carries each question. The gate knows each of its places, and blocks the kernel
+    // of form_0 where a place has no form. A layout that did not read leaves no question put, which is a failure
+    static char s_accepted_kernel[128];
+    const int carried = sass_cubin_accepted(&s_sass_machine, probe->folder, layout, &s_sass_form, s_accepted_kernel,
+                                            EMBED_SIZEOF(s_accepted_kernel));
+    probe->kernel = carried ? s_accepted_kernel : probe->kernel;
     unsigned int queried = 0u;
     const unsigned int answered = carried ? sass_cubin_relations(probe, &s_sass_machine, &s_sass_form, &queried) : 0u;
     {

@@ -4,6 +4,7 @@
 // transfer control or wait, and the barrier. It takes the machine from text, writes and reads the runs, the types and
 // the answers, and writes and reads the file. The schedule is in schedule.c.
 #include "cellularum_laboro/cellularum_laboro.h"
+#include "endian/endian.h"
 #include "file_defs/qry/writer/qry_member.h"
 #include "memoria_operor/memoria_operor.h"
 #include "platform/platform.h"
@@ -11,6 +12,10 @@
 #include "text/parsers/line_read.h"
 #include "text/text_order.h"
 #include "verba_scribo/verba_linea.h"
+
+// the bytes of an instruction, and the room for the text of a place: the name of an end, or an encoding in hex
+#define MACHINE_INSTRUCTION 16u
+#define MACHINE_PLACE_TEXT 128u
 
 const SassForm *sass_machine_form_before(const SassMachine *machine, const SassInstructionParts *parts,
                                          const SassForm *before)
@@ -111,6 +116,64 @@ int sass_machine_take(SassMachine *machine, const char *text, unsigned long long
     machine->forms += 1u;
     *taken = form;
     return 1;
+}
+
+// 1 where a form of `machine` has the encoding `low` and `high`
+static int machine_encoding_held(const SassMachine *machine, unsigned long long low, unsigned long long high)
+{
+    int held = 0;
+    for (unsigned int at = 0u; !held && (at < machine->forms); at += 1u)
+    {
+        held = (machine->form[at].low == low) && (machine->form[at].high == high);
+    }
+    return held;
+}
+
+unsigned int sass_machine_places_take(SassMachine *machine, const unsigned char *code, unsigned int places,
+                                      const unsigned int *exits, unsigned int endings, const char *ends)
+{
+    unsigned int stored_count = 0u;
+    for (unsigned int place = 0u; place < places; place += 1u)
+    {
+        const unsigned char *const instruction = &code[place * MACHINE_INSTRUCTION];
+        const unsigned long long low =
+            EMBED_CALL(parva_extremitas.rd, EndianCfg, .src = instruction, .width = MMGR_ENDIAN_64);
+        const unsigned long long high =
+            EMBED_CALL(parva_extremitas.rd, EndianCfg, .src = instruction + 8u, .width = MMGR_ENDIAN_64);
+        int ending = 0;
+        for (unsigned int at = 0u; at < endings; at += 1u)
+        {
+            ending = ending || (exits[at] == (place * MACHINE_INSTRUCTION));
+        }
+        char text[MACHINE_PLACE_TEXT];
+        VerbaLinea line = mmgr_line_over(text, EMBED_SIZEOF(text));
+        if (ending && (ends != EMBED_NULL))
+        {
+            mmgr_line_put(&line, ends);
+        }
+        else
+        {
+            mmgr_line_put(&line, "0x");
+            mmgr_line_hex(&line, low, 16u);
+            mmgr_line_hex(&line, high, 16u);
+        }
+        (void)mmgr_line_finish(&line);
+        SassForm *taken = EMBED_NULL;
+        const int took = sass_machine_take(machine, text, low, high, &taken);
+        // the code stores an end whose encoding differs from the one under its name whole beside it. The gate then
+        // stores each end as the system wrote it
+        if (took && !machine_encoding_held(machine, low, high) && (machine->forms < SASS_MACHINE_FORMS))
+        {
+            machine->form[machine->forms] = *taken;
+            machine->form[machine->forms].low = low;
+            machine->form[machine->forms].high = high;
+            // the part answered the relation for the encoding under the name alone
+            machine->form[machine->forms].relation[0] = '\0';
+            machine->forms += 1u;
+        }
+        stored_count += took ? 1u : 0u;
+    }
+    return stored_count;
 }
 
 // the place of the form of `machine` at the encoding `low` and `high` that answers `relation`, or machine->forms where

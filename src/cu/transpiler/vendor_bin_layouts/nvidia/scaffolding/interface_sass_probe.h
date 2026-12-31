@@ -187,6 +187,8 @@ typedef struct
     const char *prober;
     // the machine that the host checks each cubin of our assembler against, before the cubin runs (cubin_safe.h)
     const SassMachine *machine;
+    // the name of the kernel in the cubins that the probe writes and runs
+    const char *kernel;
     char architecture[16];
     unsigned int questions;
     char names[SASS_QUESTIONS][SASS_NAME];
@@ -224,9 +226,19 @@ unsigned int sass_cubin_queries(const SassProbe *probe, const SassMachine *machi
 int sass_cubin_related(const SassProbe *probe, const SassMachine *machine, const SassListing *listing, const char *name,
                        const char *question, const char *into, unsigned int *named);
 
-// The questions of the relations that the part answered, each put in every form of `machine` that writes it, in the
-// kernel of `listing`, form_0. `queried` counts them. The return is how many the part answered as the question
-// specifies (interface_sass_probe_query/relations.c)
+// the cubin that holds the container of the layout, in the folder of the probe
+#define SASS_ACCEPTED "accepted"
+
+// The container that the part accepted, read from the layout at `layout` and written as SASS_ACCEPTED into `folder`.
+// Its code goes into `listing`, with no texts. Each place of its kernel goes into `machine` as a form, because the
+// part ran it. The machine goes to `<folder>/gate/<part>.khw` for the gate of the carrier. The name of the kernel goes
+// into `kernel`, which has room for `room`. The return is 1, or 0 with the reason printed
+int sass_cubin_accepted(SassMachine *machine, const char *folder, const char *layout, SassListing *listing,
+                        char *kernel, unsigned int room);
+
+// The questions of the relations that the part answered. Each goes in every form of `machine` that writes it, in the
+// kernel of `listing`, the one of SASS_ACCEPTED. `queried` counts them. The return is how many the part answered as the
+// question specifies (interface_sass_probe_query/relations.c)
 unsigned int sass_cubin_relations(const SassProbe *probe, const SassMachine *machine, const SassListing *listing,
                                   unsigned int *queried);
 
