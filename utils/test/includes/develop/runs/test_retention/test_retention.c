@@ -109,17 +109,18 @@ void test_the_writers_account_is_read_from_its_record(void)
                                 .size = EMBED_SIZEOF(s_blob), .account = &s_account));
     TEST_ASSERT_EQUAL_UINT64(3ULL, s_account.records);
     TEST_ASSERT_EQUAL_UINT64(1234567ULL, s_account.bytes);
-    TEST_ASSERT_EQUAL_DOUBLE(2.25, s_account.ms);
+    TEST_ASSERT_EQUAL_UINT64(2250000ULL, s_account.nanoseconds);
     TEST_ASSERT_EQUAL_UINT64(0ULL, s_account.panics);
 }
 
-void test_an_accounts_rate_is_in_mebibytes_a_second(void)
+void test_an_accounts_rate_is_its_bytes_over_its_time(void)
 {
     TEST_ASSERT_TRUE(EMBED_CALL(query_retention_blob_internal.account_read, QueryRetentionBlobCtx, .blob = s_blob,
                                 .size = EMBED_SIZEOF(s_blob), .account = &s_account));
-    TEST_ASSERT_DOUBLE_WITHIN(
-        1e-6, (1234567.0 / 1048576.0) / (2.25 / 1000.0),
-        EMBED_CALL(query_retention_internal.account_rate, QueryRetentionCtx, .account_read = &s_account));
+    const QueryRate rate =
+        EMBED_CALL(query_retention_internal.account_rate, QueryRetentionCtx, .account_read = &s_account);
+    TEST_ASSERT_EQUAL_UINT64(1234567ULL, rate.bytes);
+    TEST_ASSERT_EQUAL_UINT64(2250000ULL, rate.nanoseconds);
 }
 
 void test_bytes_that_are_no_account_are_refused(void)
@@ -133,8 +134,10 @@ void test_no_time_writing_is_no_rate(void)
     memor.set(&(MemoriaCfg){.dst = s_blob + 40u, .val = 0, .bytes = 8u});
     TEST_ASSERT_TRUE(EMBED_CALL(query_retention_blob_internal.account_read, QueryRetentionBlobCtx, .blob = s_blob,
                                 .size = EMBED_SIZEOF(s_blob), .account = &s_account));
-    TEST_ASSERT_EQUAL_DOUBLE(
-        0.0, EMBED_CALL(query_retention_internal.account_rate, QueryRetentionCtx, .account_read = &s_account));
+    const QueryRate rate =
+        EMBED_CALL(query_retention_internal.account_rate, QueryRetentionCtx, .account_read = &s_account);
+    TEST_ASSERT_EQUAL_UINT64(0ULL, rate.bytes);
+    TEST_ASSERT_EQUAL_UINT64(1ULL, rate.nanoseconds);
 }
 
 void test_folders_with_runs_skip_gits_and_the_restored(void)
@@ -192,10 +195,13 @@ void test_nothing_is_printed_where_the_crystal_is_built(void)
     TEST_ASSERT_EQUAL_UINT(0u, s_line_count);
 }
 
+// a rate of `mebibytes` whole MiB in one second
+#define MIB_A_SECOND(mebibytes) {(mebibytes) * 1048576ULL, 1000000000ULL}
+
 void test_the_median_rate_is_printed(void)
 {
     static char s_names[3][QUERY_PATH_MAX_LEN] = {"query1-a.qry", "query2-b.qry", "query3-c.qry"};
-    static const double s_rates[3] = {10.0, 4.0, 12.0};
+    static const QueryRate s_rates[3] = {MIB_A_SECOND(10), MIB_A_SECOND(4), MIB_A_SECOND(12)};
     EMBED_CALL(query_retention_context_folder_internal.median_print, QueryRetentionContextFolderCtx,
                .context = &s_context, .folder = "x/qry", .names = s_names, .rates = s_rates, .count = 3u);
     TEST_ASSERT_GREATER_THAN_UINT(0u, s_line_count);
@@ -205,16 +211,31 @@ void test_the_median_rate_is_printed(void)
 void test_the_runs_under_half_the_median_are_named(void)
 {
     static char s_names[3][QUERY_PATH_MAX_LEN] = {"query1-a.qry", "query2-b.qry", "query3-c.qry"};
-    static const double s_rates[3] = {10.0, 4.0, 12.0};
+    static const QueryRate s_rates[3] = {MIB_A_SECOND(10), MIB_A_SECOND(4), MIB_A_SECOND(12)};
     EMBED_CALL(query_retention_context_folder_internal.median_print, QueryRetentionContextFolderCtx,
                .context = &s_context, .folder = "x/qry", .names = s_names, .rates = s_rates, .count = 3u);
+    TEST_ASSERT_TRUE(printed_contains("query2-b.qry wrote at under half the median"));
+}
+
+// Three rates near 2^64 bytes, which no double tells apart. The run at half the median is not under it, and the run one
+// byte lower is
+void test_a_rate_one_byte_under_half_the_median_is_named(void)
+{
+    static char s_names[3][QUERY_PATH_MAX_LEN] = {"query1-a.qry", "query2-b.qry", "query3-c.qry"};
+    QueryRate rates[3] = {{0xfffffffffffffffeULL, 7ULL}, {0x7fffffffffffffffULL, 7ULL}, {~0ULL, 7ULL}};
+    EMBED_CALL(query_retention_context_folder_internal.median_print, QueryRetentionContextFolderCtx,
+               .context = &s_context, .folder = "x/qry", .names = s_names, .rates = rates, .count = 3u);
+    TEST_ASSERT_FALSE(printed_contains("under half the median"));
+    rates[1].bytes -= 1ULL;
+    EMBED_CALL(query_retention_context_folder_internal.median_print, QueryRetentionContextFolderCtx,
+               .context = &s_context, .folder = "x/qry", .names = s_names, .rates = rates, .count = 3u);
     TEST_ASSERT_TRUE(printed_contains("query2-b.qry wrote at under half the median"));
 }
 
 void test_no_runs_print_nothing(void)
 {
     static char s_names[1][QUERY_PATH_MAX_LEN] = {""};
-    static const double s_rates[1] = {0.0};
+    static const QueryRate s_rates[1] = {MIB_A_SECOND(0)};
     EMBED_CALL(query_retention_context_folder_internal.median_print, QueryRetentionContextFolderCtx,
                .context = &s_context, .folder = "x/qry", .names = s_names, .rates = s_rates, .count = 0u);
     TEST_ASSERT_EQUAL_UINT(0u, s_line_count);
@@ -670,7 +691,7 @@ void test_a_median_line_past_its_room_is_not_printed(void)
     memor.set(&(MemoriaCfg){.dst = s_folder, .val = 'x', .bytes = EMBED_SIZEOF(s_folder) - 1u});
     s_folder[EMBED_SIZEOF(s_folder) - 1u] = '\0';
     static char s_names[1][QUERY_PATH_MAX_LEN] = {"query1-a.qry"};
-    static const double s_rates[1] = {10.0};
+    static const QueryRate s_rates[1] = {MIB_A_SECOND(10)};
     EMBED_CALL(query_retention_context_folder_internal.median_print, QueryRetentionContextFolderCtx, .context = &s_kept,
                .folder = s_folder, .names = s_names, .rates = s_rates, .count = 1u);
     TEST_ASSERT_EQUAL_STRING("", s_calls);

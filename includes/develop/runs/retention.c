@@ -7,12 +7,13 @@
 // reports the folder's median rate beside every run that wrote at under half of it. Where the part is free, it stores
 // each run but the newest as its crystal. The folder keeps only its newest QRY_RETAINED runs. The file retention_part.c
 // tells whether the part is free, and gives the crystal's program.
-#include "base/callback_cfg/callback_cfg.h"
-#include "text/messages/messages.h"
-#include "text/text.h"
 #include "ascii_persona_bitorum/ascii_persona_bitorum.h"
+#include "base/callback_cfg/callback_cfg.h"
+#include "base/exact_types/integers/exact_integer.h"
 #include "embed_types.h"
 #include "retention_internal.h"
+#include "text/messages/messages.h"
+#include "text/text.h"
 
 // The folders found that contain runs: where they are, in order, EMBED_NULL for a walk that counts them. Also their
 // count and capacity
@@ -42,16 +43,46 @@ int query_account_read(const QueryRetentionBlobCtx *args)
     args->account->corrupt = word_text[2];
     args->account->unplaced = word_text[3];
     args->account->panics = word_text[4];
-    // the writer counts nanoseconds, and a run's are far below where a double loses a millisecond
-    args->account->ms = (double)word_text[5] / 1000000.0;
+    args->account->nanoseconds = word_text[5];
     return 1;
 }
 
-double query_account_rate(const QueryRetentionCtx *args)
+QueryRate query_account_rate(const QueryRetentionCtx *args)
 {
-    return (args->account_read->ms > 0.0)
-               ? (((double)args->account_read->bytes / 1048576.0) / (args->account_read->ms / 1000.0))
-               : 0.0;
+    return (args->account_read->nanoseconds != 0ULL)
+               ? (QueryRate){args->account_read->bytes, args->account_read->nanoseconds}
+               : (QueryRate){0ULL, 1ULL};
+}
+
+// `number` as an exact integer, each of its bits a bit of the magnitude
+static OriorExactInteger query_exact(unsigned long long number)
+{
+    OriorExactInteger value;
+    orior_exact_zero(&value);
+    // Explicit casts keep the low and the high half
+    value.limb[0] = (embed_u32)(number & 0xffffffffULL);
+    value.limb[1] = (embed_u32)(number >> 32u);
+    value.sign = (number != 0ULL) ? 1 : 0;
+    return value;
+}
+
+// the order of `times` of the rate `one` and the rate `other`: below 0, 0 or above 0. Each side takes the time of
+// the other side as a factor, and thus the compare rounds no quotient. The three factors take 160 bits at most, and
+// they fit
+static int query_rates_compared(const QueryRate *one, unsigned int times, const QueryRate *other)
+{
+    const OriorExactInteger factor = query_exact(times);
+    const OriorExactInteger one_bytes = query_exact(one->bytes);
+    const OriorExactInteger one_time = query_exact(one->nanoseconds);
+    const OriorExactInteger other_bytes = query_exact(other->bytes);
+    const OriorExactInteger other_time = query_exact(other->nanoseconds);
+    OriorExactInteger product;
+    OriorExactInteger left;
+    OriorExactInteger right;
+    (void)orior_exact_multiply(&one_bytes, &other_time, &product);
+    (void)orior_exact_multiply(&product, &factor, &left);
+    (void)orior_exact_multiply(&other_bytes, &one_time, &right);
+    return orior_exact_compare(&left, &right);
 }
 
 typedef struct
@@ -76,9 +107,7 @@ EMBED_INLINE void query_retention_print(const RetentionCtx *args)
 // the order of two rates: below 0, 0 or above 0
 static int query_rate_order(const void *left, const void *right)
 {
-    const double one = *(const double *)left;
-    const double other = *(const double *)right;
-    return (one < other) ? -1 : ((one > other) ? 1 : 0);
+    return query_rates_compared((const QueryRate *)left, 1u, (const QueryRate *)right);
 }
 
 // The folder's median rate over the runs' rates, `count` of them, and every run under half of it, as lines
@@ -91,20 +120,20 @@ void query_median_print(const QueryRetentionContextFolderCtx *args)
     }
     // the rates sorted in one cell of twice their count, the second half the room of the sort (settle.c). The cell ends
     // with this call: the temporary tier
-    double *const sorted = g_platform_guard->temporary_buf_alloc(
-        2ULL * (unsigned long long)args->count * EMBED_SIZEOF(double), g_query_owner);
+    QueryRate *const sorted = g_platform_guard->temporary_buf_alloc(
+        2ULL * (unsigned long long)args->count * EMBED_SIZEOF(QueryRate), g_query_owner);
     if (sorted == EMBED_NULL)
     {
         return;
     }
     memor.cpy(
-        &(MemoriaCfg){.dst = sorted, .src = args->rates, .bytes = (embed_word)args->count * EMBED_SIZEOF(double)});
+        &(MemoriaCfg){.dst = sorted, .src = args->rates, .bytes = (embed_word)args->count * EMBED_SIZEOF(QueryRate)});
     (void)memor.sort(&(MemoriaCfg){.dst = sorted,
-                                   .bytes = EMBED_SIZEOF(double),
+                                   .bytes = EMBED_SIZEOF(QueryRate),
                                    .scratch = sorted + args->count,
                                    .count = args->count,
                                    .order = query_rate_order});
-    const double median = sorted[((args->count + 1u) / 2u) - 1u];
+    const QueryRate median = sorted[((args->count + 1u) / 2u) - 1u];
     g_platform_guard->buf_release(sorted, g_query_owner);
     char text[QUERY_PATH_MAX_LEN + 128u];
     VerbaLinea line = {text, EMBED_SIZEOF(text), 0ULL};
@@ -113,14 +142,15 @@ void query_median_print(const QueryRetentionContextFolderCtx *args)
     mmgr_line_put(&line, ": ");
     mmgr_line_decimal(&line, args->count, 0u);
     mmgr_line_put(&line, " runs read, the median ");
-    // a rate rounded to the whole MiB a second, far below what an unsigned long long represents
-    mmgr_line_decimal(&line, (unsigned long long)(median + 0.5), 0u);
+    // the text alone rounds the rate, to the whole MiB a second
+    mmgr_line_fixed(&line, ((double)median.bytes * 1000000000.0) / ((double)median.nanoseconds * 1048576.0), 0u, 0u,
+                    EMBED_FALSE);
     mmgr_line_put(&line, " MiB/s");
     mmgr_line_finish(&line);
     EMBED_CALL(query_retention_print, RetentionCtx, .context = context, .line = &line);
     for (unsigned int at = 0u; at < args->count; at += 1u)
     {
-        if (args->rates[at] < (median / 2.0))
+        if (query_rates_compared(&args->rates[at], 2u, &median) < 0)
         {
             line.at = 0ULL;
             mmgr_line_put(&line, "    ");
@@ -244,9 +274,9 @@ EMBED_INLINE void query_writers_read(const RetentionCtx *args)
         (runs > 0u)
             ? g_platform_guard->temporary_buf_alloc((unsigned long long)runs * QUERY_PATH_MAX_LEN, g_query_owner)
             : EMBED_NULL;
-    double *const rates_of =
+    QueryRate *const rates_of =
         (names != EMBED_NULL)
-            ? g_platform_guard->temporary_buf_alloc((unsigned long long)runs * EMBED_SIZEOF(double), g_query_owner)
+            ? g_platform_guard->temporary_buf_alloc((unsigned long long)runs * EMBED_SIZEOF(QueryRate), g_query_owner)
             : EMBED_NULL;
     unsigned int rates = 0u;
     for (unsigned int at = 0u; (rates_of != EMBED_NULL) && (at < runs); at += 1u)
@@ -290,8 +320,7 @@ EMBED_INLINE void query_writers_read(const RetentionCtx *args)
         mmgr_line_put(&line, " MiB in ");
         mmgr_line_decimal(&line, account.records, 0u);
         mmgr_line_put(&line, " records, ");
-        // a run's milliseconds are far below what an unsigned long long represents
-        mmgr_line_decimal(&line, (unsigned long long)account.ms, 0u);
+        mmgr_line_decimal(&line, account.nanoseconds / 1000000ULL, 0u);
         mmgr_line_put(&line, " ms; ");
         mmgr_line_decimal(&line, account.corrupt, 0u);
         mmgr_line_put(&line, " corrupt, ");

@@ -28,9 +28,11 @@
 #define MONOLITH_COST_RIGHT 0x9e3779b9u
 
 // a pair costs about the dearer of its two alone, past this share of the cheaper, where the part runs them side by
-// side. It costs about both together, past the share below it, where the part runs them one after the other
-#define MONOLITH_SIDE_BY_SIDE 0.25
-#define MONOLITH_ONE_AFTER 0.75
+// side. It costs about both together, past the share below it, where the part runs them one after the other. Each share
+// is a count of quarters
+#define MONOLITH_SIDE_BY_SIDE 1
+#define MONOLITH_ONE_AFTER 3
+#define MONOLITH_QUARTERS 4
 
 #define MONOLITH_NAMED(name_, text_, arity_) text_,
 
@@ -180,6 +182,12 @@ static int monolith_answers(void *entry, void *in, void *out, unsigned int runs,
     return 1;
 }
 
+// `counts` cycles over `steps` steps, for a text alone
+static double monolith_step(long long counts, unsigned long long steps)
+{
+    return (double)counts / (double)steps;
+}
+
 // every costed chain run alone and interleaved, `cost_runs` times, each its mean a step, and every last word checked
 // against the host's
 static int monolith_costs(void *entry, unsigned int turns, unsigned int cost_runs)
@@ -203,7 +211,7 @@ static int monolith_costs(void *entry, unsigned int turns, unsigned int cost_run
         return 0;
     }
     // each section's counts over the runs: their sum, the least and the max
-    static double s_spent[MONOLITH_SECTIONS];
+    static unsigned long long s_spent[MONOLITH_SECTIONS];
     static unsigned long long s_least[MONOLITH_SECTIONS];
     static unsigned long long s_max[MONOLITH_SECTIONS];
     for (unsigned int section = 0u; section < MONOLITH_SECTIONS; section += 1u)
@@ -236,7 +244,7 @@ static int monolith_costs(void *entry, unsigned int turns, unsigned int cost_run
         }
         for (unsigned int section = 0u; section < MONOLITH_SECTIONS; section += 1u)
         {
-            s_spent[section] += (double)counted[section];
+            s_spent[section] += counted[section];
             s_least[section] = (counted[section] < s_least[section]) ? counted[section] : s_least[section];
             s_max[section] = (counted[section] > s_max[section]) ? counted[section] : s_max[section];
         }
@@ -266,18 +274,19 @@ static int monolith_costs(void *entry, unsigned int turns, unsigned int cost_run
     }
 
     // every section read for each step, past the turns of NOP read the same way. That is its mean, its least m, and its
-    // spread s, the max less the least, over the runs (P6 in query_protocol_table.md)
-    const double chain = (double)steps;
-    const double bare_mean = (s_spent[0] / (double)cost_runs) / chain;
-    const double bare_least = (double)s_least[0] / chain;
-    static double s_mean[MONOLITH_SECTIONS];
-    static double s_m[MONOLITH_SECTIONS];
-    static double s_s[MONOLITH_SECTIONS];
+    // spread s, the max less the least, over the runs (P6 in query_protocol_table.md).
+    // The three are counts of cycles, m and s over the steps of a chain and the mean over the steps of all the runs.
+    // Thus a compare of two of a kind rounds nothing
+    const unsigned long long steps_all = steps * (unsigned long long)cost_runs;
+    static long long s_mean[MONOLITH_SECTIONS];
+    static long long s_m[MONOLITH_SECTIONS];
+    static long long s_s[MONOLITH_SECTIONS];
     for (unsigned int section = 0u; section < MONOLITH_SECTIONS; section += 1u)
     {
-        s_mean[section] = ((s_spent[section] / (double)cost_runs) / chain) - bare_mean;
-        s_m[section] = ((double)s_least[section] / chain) - bare_least;
-        s_s[section] = (double)(s_max[section] - s_least[section]) / chain;
+        // Explicit casts take the counts signed, since a section can cost less than the turns of NOP
+        s_mean[section] = (long long)s_spent[section] - (long long)s_spent[0];
+        s_m[section] = (long long)s_least[section] - (long long)s_least[0];
+        s_s[section] = (long long)(s_max[section] - s_least[section]);
     }
     {
         VerbaLinea *const output_line = platform_line_out();
@@ -296,7 +305,7 @@ static int monolith_costs(void *entry, unsigned int turns, unsigned int cost_run
     {
         VerbaLinea *const output_line = platform_line_out();
         mmgr_line_put(output_line, "  NOP's turns cost ");
-        mmgr_line_fixed(output_line, (double)(bare_mean), 4u, 0u, EMBED_FALSE);
+        mmgr_line_fixed(output_line, monolith_step((long long)s_spent[0], steps_all), 4u, 0u, EMBED_FALSE);
         mmgr_line_put(output_line, " cycles a step with nothing in them, and every figure below is past that");
         mmgr_line_ch(output_line, '\n');
         platform_line_out_ended();
@@ -307,7 +316,7 @@ static int monolith_costs(void *entry, unsigned int turns, unsigned int cost_run
         mmgr_line_ch(output_line, '\n');
         platform_line_out_ended();
     }
-    double spread_alone = 0.0;
+    long long spread_alone = 0LL;
     for (unsigned int place = 0u; place < MONOLITH_COSTED_COUNT; place += 1u)
     {
         {
@@ -315,11 +324,11 @@ static int monolith_costs(void *entry, unsigned int turns, unsigned int cost_run
             mmgr_line_put(output_line, "    ");
             mmgr_line_put_columns(output_line, s_names[MONOLITH_COSTED(place)], 5u);
             mmgr_line_put(output_line, "           ");
-            mmgr_line_fixed(output_line, (double)(s_mean[place]), 4u, 8u, EMBED_FALSE);
+            mmgr_line_fixed(output_line, monolith_step(s_mean[place], steps_all), 4u, 8u, EMBED_FALSE);
             mmgr_line_put(output_line, "  ");
-            mmgr_line_fixed(output_line, (double)(s_m[place]), 4u, 8u, EMBED_FALSE);
+            mmgr_line_fixed(output_line, monolith_step(s_m[place], steps), 4u, 8u, EMBED_FALSE);
             mmgr_line_put(output_line, "  ");
-            mmgr_line_fixed(output_line, (double)(s_s[place]), 4u, 8u, EMBED_FALSE);
+            mmgr_line_fixed(output_line, monolith_step(s_s[place], steps), 4u, 8u, EMBED_FALSE);
             mmgr_line_ch(output_line, '\n');
             platform_line_out_ended();
         }
@@ -328,7 +337,7 @@ static int monolith_costs(void *entry, unsigned int turns, unsigned int cost_run
     {
         VerbaLinea *const output_line = platform_line_out();
         mmgr_line_put(output_line, "  s alone, the largest spread of the singles: ");
-        mmgr_line_fixed(output_line, (double)(spread_alone), 4u, 0u, EMBED_FALSE);
+        mmgr_line_fixed(output_line, monolith_step(spread_alone, steps), 4u, 0u, EMBED_FALSE);
         mmgr_line_ch(output_line, '\n');
         platform_line_out_ended();
     }
@@ -365,22 +374,22 @@ static int monolith_costs(void *entry, unsigned int turns, unsigned int cost_run
                 mmgr_line_put(output_line, "    ");
                 mmgr_line_put_columns(output_line, s_names[MONOLITH_COSTED(place)], 5u);
                 mmgr_line_put(output_line, " ");
-                mmgr_line_fixed(output_line, (double)(s_m[place]), 4u, 8u, EMBED_FALSE);
+                mmgr_line_fixed(output_line, monolith_step(s_m[place], steps), 4u, 8u, EMBED_FALSE);
                 mmgr_line_ch(output_line, '\n');
                 platform_line_out_ended();
             }
             continue;
         }
         const unsigned int next = order[rank + 1u];
-        const double delta = s_m[next] - s_m[place];
+        const long long delta = s_m[next] - s_m[place];
         {
             VerbaLinea *const output_line = platform_line_out();
             mmgr_line_put(output_line, "    ");
             mmgr_line_put_columns(output_line, s_names[MONOLITH_COSTED(place)], 5u);
             mmgr_line_put(output_line, " ");
-            mmgr_line_fixed(output_line, (double)(s_m[place]), 4u, 8u, EMBED_FALSE);
+            mmgr_line_fixed(output_line, monolith_step(s_m[place], steps), 4u, 8u, EMBED_FALSE);
             mmgr_line_put(output_line, "  +");
-            mmgr_line_fixed(output_line, (double)(delta), 4u, 0u, EMBED_FALSE);
+            mmgr_line_fixed(output_line, monolith_step(delta, steps), 4u, 0u, EMBED_FALSE);
             mmgr_line_put(output_line, " to ");
             mmgr_line_put_columns(output_line, s_names[MONOLITH_COSTED(next)], 5u);
             mmgr_line_put(output_line, " ");
@@ -391,8 +400,8 @@ static int monolith_costs(void *entry, unsigned int turns, unsigned int cost_run
     }
 
     // the pairs by their least, against the singles' least
-    const double *const alone = s_m;
-    double spread_pairs = 0.0;
+    const long long *const alone = s_m;
+    long long spread_pairs = 0LL;
     {
         VerbaLinea *const output_line = platform_line_out();
         mmgr_line_put(output_line,
@@ -435,23 +444,26 @@ static int monolith_costs(void *entry, unsigned int turns, unsigned int cost_run
                 continue;
             }
             const unsigned int section = MONOLITH_PAIR_SECTION(first, second);
-            const double paired = s_m[section];
+            const long long paired = s_m[section];
             spread_pairs = (s_s[section] > spread_pairs) ? s_s[section] : spread_pairs;
             {
                 VerbaLinea *const output_line = platform_line_out();
                 mmgr_line_put(output_line, " ");
-                mmgr_line_fixed(output_line, (double)(paired), 2u, 6u, EMBED_FALSE);
+                mmgr_line_fixed(output_line, monolith_step(paired, steps), 2u, 6u, EMBED_FALSE);
                 platform_line_out_ended();
             }
-            const double dearer = (alone[first] > alone[second]) ? alone[first] : alone[second];
-            const double cheaper = (alone[first] > alone[second]) ? alone[second] : alone[first];
+            const long long dearer = (alone[first] > alone[second]) ? alone[first] : alone[second];
+            const long long cheaper = (alone[first] > alone[second]) ? alone[second] : alone[first];
             // the program reads a pair only where both its precepts cost one cycle or more for each step alone
-            if (cheaper >= 1.0)
+            if (cheaper >= (long long)steps)
             {
-                const double share = (paired - dearer) / cheaper;
-                side_by_side += (share < MONOLITH_SIDE_BY_SIDE) ? 1u : 0u;
-                one_after += (share > MONOLITH_ONE_AFTER) ? 1u : 0u;
-                between += ((share >= MONOLITH_SIDE_BY_SIDE) && (share <= MONOLITH_ONE_AFTER)) ? 1u : 0u;
+                // what the pair costs past the dearer, in quarters, against the quarters of the cheaper
+                const long long past = (paired - dearer) * MONOLITH_QUARTERS;
+                const int beside = past < (cheaper * MONOLITH_SIDE_BY_SIDE);
+                const int after = past > (cheaper * MONOLITH_ONE_AFTER);
+                side_by_side += beside ? 1u : 0u;
+                one_after += after ? 1u : 0u;
+                between += (!beside && !after) ? 1u : 0u;
             }
         }
         {
@@ -475,7 +487,7 @@ static int monolith_costs(void *entry, unsigned int turns, unsigned int cost_run
     {
         VerbaLinea *const output_line = platform_line_out();
         mmgr_line_put(output_line, "  s interleaved, the largest spread of the pairs: ");
-        mmgr_line_fixed(output_line, (double)(spread_pairs), 4u, 0u, EMBED_FALSE);
+        mmgr_line_fixed(output_line, monolith_step(spread_pairs, steps), 4u, 0u, EMBED_FALSE);
         mmgr_line_ch(output_line, '\n');
         platform_line_out_ended();
     }

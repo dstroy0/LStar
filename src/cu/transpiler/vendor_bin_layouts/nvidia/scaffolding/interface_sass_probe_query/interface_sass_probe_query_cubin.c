@@ -24,10 +24,10 @@ typedef struct
 
 static unsigned char s_safe_image[SASS_SAFE_CUBIN];
 
-// how many times the carrier launches a cubin again after its answer, 0 for no time, and the time of one of those
+// how many times the carrier launches a cubin again after its answer, 0 for no time, and the time of all those
 // launches in nanoseconds
 static unsigned int s_launches;
-static double s_nanoseconds;
+static unsigned long long s_nanoseconds;
 
 // the cubin at `path` read into s_safe_image, where the run holds it as a stream, or from the disk
 // (qry_member_tool_path). The return is its size, 0 where it did not read
@@ -119,7 +119,7 @@ static int sass_cubin_run(const char *path, unsigned int first, char *answered, 
     s_question.threads = SASS_RELATION_THREADS;
     s_question.blocks = 1u;
     s_question.answered = s_answer;
-    s_nanoseconds = 0.0;
+    s_nanoseconds = 0ULL;
     if (s_question.registers == 0u)
     {
         return sass_cubin_unrun(path, "it gives no count of registers");
@@ -128,7 +128,7 @@ static int sass_cubin_run(const char *path, unsigned int first, char *answered, 
     {
         return sass_cubin_unrun(path, s_question.refused);
     }
-    s_nanoseconds = (s_launches != 0u) ? ((double)s_question.nanoseconds / (double)s_launches) : 0.0;
+    s_nanoseconds = (s_launches != 0u) ? s_question.nanoseconds : 0ULL;
     VerbaLinea line = mmgr_line_over(answered, room);
     mmgr_line_put(&line, "answered ");
     mmgr_line_hex(&line, s_answer[0] & 0xffffffffULL, 8u);
@@ -143,7 +143,7 @@ void sass_cubin_launches(unsigned int launches)
     s_launches = launches;
 }
 
-double sass_cubin_nanoseconds(void)
+unsigned long long sass_cubin_nanoseconds(void)
 {
     return s_nanoseconds;
 }
@@ -239,8 +239,8 @@ static int sass_prefer_loop(const char *coding, char *text, embed_word room)
 
 // one coding written into a cubin, run, and timed; its answer through `answered` and its nanoseconds returned, 0
 // where it did not assemble or did not run
-static double sass_prefer_time(const SassProbe *probe, const SassMachine *machine, const char *was, const char *coding,
-                               char *answered, embed_word room)
+static unsigned long long sass_prefer_time(const SassProbe *probe, const SassMachine *machine, const char *was,
+                                           const char *coding, char *answered, embed_word room)
 {
     static char s_looped[8192];
     static char s_query_text[65536];
@@ -256,7 +256,7 @@ static double sass_prefer_time(const SassProbe *probe, const SassMachine *machin
         !sass_query_text(was, s_looped, s_query_text, EMBED_SIZEOF(s_query_text)) ||
         !sass_cubin_from_text(machine, probe->folder, "form_0", s_query_text, "queried"))
     {
-        return 0.0;
+        return 0ULL;
     }
     {
         VerbaLinea buffer_line = mmgr_line_over(path, EMBED_SIZEOF(path));
@@ -266,7 +266,7 @@ static double sass_prefer_time(const SassProbe *probe, const SassMachine *machin
     }
     sass_cubin_launches(SASS_PREFER_RUNS);
     const int ran = sass_cubin_answer(probe, path, answered, room);
-    const double nanoseconds = ran ? sass_cubin_nanoseconds() : 0.0;
+    const unsigned long long nanoseconds = ran ? sass_cubin_nanoseconds() : 0ULL;
     sass_cubin_launches(0u);
     return nanoseconds;
 }
@@ -302,17 +302,18 @@ unsigned int sass_cubin_prefers(const SassProbe *probe, const SassMachine *machi
     {
         const SassPrefer *const prefer = &s_prefers[number];
         *queried += 1u;
-        double least[2] = {0.0, 0.0};
-        double spread = 0.0;
+        unsigned long long least[2] = {0ULL, 0ULL};
+        unsigned long long spread = 0ULL;
         int written_ok = 1;
         for (unsigned int side = 0u; written_ok && (side < 2u); side += 1u)
         {
             const char *const coding = (side == 0u) ? prefer->one : prefer->other;
-            double max = 0.0;
+            unsigned long long max = 0ULL;
             for (unsigned int take = 0u; written_ok && (take < SASS_PREFER_TAKES); take += 1u)
             {
                 char answer[256];
-                const double taken = sass_prefer_time(probe, machine, s_was, coding, answer, EMBED_SIZEOF(answer));
+                const unsigned long long taken =
+                    sass_prefer_time(probe, machine, s_was, coding, answer, EMBED_SIZEOF(answer));
                 // the answer reads "answered <word> ..." where it ran, and "refused" where it did not assemble
                 const unsigned int word =
                     (EMBED_CALL(cellul.starts, CatenaFinitaCfg, .src = answer, .cap = PLATFORM_TEXT_TO_TERMINATOR,
@@ -320,7 +321,7 @@ unsigned int sass_cubin_prefers(const SassProbe *probe, const SassMachine *machi
                         ? (unsigned int)EMBED_CALL(cellul.to_ulong_in, TransfiguroCfg, .src = answer + 9,
                                                    .end = EMBED_NULL, .base = 16)
                         : 0u;
-                if ((taken == 0.0) ||
+                if ((taken == 0ULL) ||
                     (!EMBED_CALL(cellul.starts, CatenaFinitaCfg, .src = answer, .cap = PLATFORM_TEXT_TO_TERMINATOR,
                                  .other = "answered ", .ci = EMBED_FALSE)) ||
                     (word != prefer->answer))
@@ -332,15 +333,15 @@ unsigned int sass_cubin_prefers(const SassProbe *probe, const SassMachine *machi
                         mmgr_line_put(output_line, " no reading: the ");
                         mmgr_line_put(output_line, (side == 0u) ? "first" : "second");
                         mmgr_line_put(output_line, " coding ");
-                        mmgr_line_put(output_line, (taken == 0.0) ? "did not assemble"
-                                                                  : "answers what the question does not specify");
+                        mmgr_line_put(output_line, (taken == 0ULL) ? "did not assemble"
+                                                                   : "answers what the question does not specify");
                         mmgr_line_ch(output_line, '\n');
                         platform_line_out_ended();
                     }
                     written_ok = 0;
                     continue;
                 }
-                least[side] = ((least[side] == 0.0) || (taken < least[side])) ? taken : least[side];
+                least[side] = ((least[side] == 0ULL) || (taken < least[side])) ? taken : least[side];
                 max = (taken > max) ? taken : max;
             }
             spread = ((max - least[side]) > spread) ? (max - least[side]) : spread;
@@ -353,8 +354,9 @@ unsigned int sass_cubin_prefers(const SassProbe *probe, const SassMachine *machi
             continue;
         }
         read += 1u;
-        const double apart = (least[0] > least[1]) ? (least[0] - least[1]) : (least[1] - least[0]);
-        const double each = apart / (double)SASS_PREFER_TURNS;
+        const unsigned long long apart = (least[0] > least[1]) ? (least[0] - least[1]) : (least[1] - least[0]);
+        // the time of one turn, for the text alone
+        const double each = SASS_LAUNCH_TIME(apart) / (double)SASS_PREFER_TURNS;
         // A reading that the part gave, or a pair that it ran and told nothing apart on. The two were closer together
         // than the same coding was to itself across its own runs: a question queried with no answer in it.
         //
@@ -369,13 +371,13 @@ unsigned int sass_cubin_prefers(const SassProbe *probe, const SassMachine *machi
             mmgr_line_put(output_line, "  prefer ");
             mmgr_line_put_columns(output_line, prefer->what, 24u);
             mmgr_line_put(output_line, " first ");
-            mmgr_line_fixed(output_line, (double)(least[0]), 0u, 9u, EMBED_FALSE);
+            mmgr_line_fixed(output_line, SASS_LAUNCH_TIME(least[0]), 0u, 9u, EMBED_FALSE);
             mmgr_line_put(output_line, " ns, second ");
-            mmgr_line_fixed(output_line, (double)(least[1]), 0u, 9u, EMBED_FALSE);
+            mmgr_line_fixed(output_line, SASS_LAUNCH_TIME(least[1]), 0u, 9u, EMBED_FALSE);
             mmgr_line_put(output_line, " ns, ");
-            mmgr_line_fixed(output_line, (double)(apart), 0u, 0u, EMBED_FALSE);
+            mmgr_line_fixed(output_line, SASS_LAUNCH_TIME(apart), 0u, 0u, EMBED_FALSE);
             mmgr_line_put(output_line, " ns apart against a spread of ");
-            mmgr_line_fixed(output_line, (double)(spread), 0u, 0u, EMBED_FALSE);
+            mmgr_line_fixed(output_line, SASS_LAUNCH_TIME(spread), 0u, 0u, EMBED_FALSE);
             mmgr_line_put(output_line, ": ");
             mmgr_line_put(output_line, (apart <= spread) ? "no preference above the floor"
                                                          : ((least[0] < least[1]) ? "the first" : "the second"));
@@ -386,9 +388,9 @@ unsigned int sass_cubin_prefers(const SassProbe *probe, const SassMachine *machi
         {
             VerbaLinea *const output_line = platform_line_out();
             mmgr_line_put(output_line, "    ");
-            mmgr_line_fixed(output_line, (double)(each), 4u, 0u, EMBED_FALSE);
+            mmgr_line_fixed(output_line, each, 4u, 0u, EMBED_FALSE);
             mmgr_line_put(output_line, " ns a turn, ");
-            mmgr_line_fixed(output_line, (double)(each / SASS_PREFER_TICK), 2u, 0u, EMBED_FALSE);
+            mmgr_line_fixed(output_line, each / SASS_PREFER_TICK, 2u, 0u, EMBED_FALSE);
             mmgr_line_put(output_line, " of the part's ticks");
             mmgr_line_ch(output_line, '\n');
             platform_line_out_ended();

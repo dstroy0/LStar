@@ -88,8 +88,10 @@ int sass_cubin_answer_first(const SassProbe *probe, const char *path, unsigned i
 // how many times the carrier launches each cubin again after its answer, to time it. 0 times none
 void sass_cubin_launches(unsigned int launches);
 
-// the time of one of those launches in nanoseconds, 0 where none ran
-double sass_cubin_nanoseconds(void);
+// the time of all those launches in nanoseconds, 0 where none ran. Two times of the same count of launches compare as
+// they are, and SASS_LAUNCH_TIME gives the time of one launch for a text
+unsigned long long sass_cubin_nanoseconds(void);
+#define SASS_LAUNCH_TIME(nanoseconds) ((double)(nanoseconds) / (double)SASS_PREFER_RUNS)
 int sass_query_text(const char *was, const char *instruction, char *text, embed_word room);
 void sass_query_named(const char *instruction, char *named, embed_word room);
 

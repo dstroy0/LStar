@@ -258,23 +258,23 @@ unsigned int sass_cubin_loops(const SassProbe *probe, const SassMachine *machine
     // The forms that came back, each timed over a long count and read at its least. The reason is that only the other
     // work of the host can make a run longer. Each also goes as the instruction that takes a loop back, which the
     // answer of the part checks. The cheapest is the loop_back_if of the part
-    double cheapest = 0.0;
-    double second = 0.0;
-    double spread = 0.0;
+    unsigned long long cheapest = 0ULL;
+    unsigned long long second = 0ULL;
+    unsigned long long spread = 0ULL;
     unsigned int chosen = SASS_LOOPS_MAX;
     for (unsigned int index = 0u; index < retained; index += 1u)
     {
-        double least = 0.0;
-        double max = 0.0;
+        unsigned long long least = 0ULL;
+        unsigned long long max = 0ULL;
         for (unsigned int take = 0u; take < SASS_PREFER_TAKES; take += 1u)
         {
             sass_cubin_launches(SASS_PREFER_RUNS);
             unsigned int word = 0u;
             const int ran = sass_loop_written(probe, machine, s_was, s_retained[index]) &&
                             sass_loop_answer(probe, SASS_LOOP_TIMED, &word) && (word == SASS_LOOP_TIMED);
-            const double taken = ran ? sass_cubin_nanoseconds() : 0.0;
+            const unsigned long long taken = ran ? sass_cubin_nanoseconds() : 0ULL;
             sass_cubin_launches(0u);
-            least = ((taken != 0.0) && ((least == 0.0) || (taken < least))) ? taken : least;
+            least = ((taken != 0ULL) && ((least == 0ULL) || (taken < least))) ? taken : least;
             max = (taken > max) ? taken : max;
         }
         spread = ((max - least) > spread) ? (max - least) : spread;
@@ -291,9 +291,9 @@ unsigned int sass_cubin_loops(const SassProbe *probe, const SassMachine *machine
             mmgr_line_put(output_line, "  loop back ");
             mmgr_line_put_columns(output_line, s_retained[index], 52u);
             mmgr_line_put(output_line, " ");
-            mmgr_line_fixed(output_line, (double)(least / (double)SASS_LOOP_TIMED), 4u, 0u, EMBED_FALSE);
+            mmgr_line_fixed(output_line, SASS_LAUNCH_TIME(least) / (double)SASS_LOOP_TIMED, 4u, 0u, EMBED_FALSE);
             mmgr_line_put(output_line, " ns a turn over a spread of ");
-            mmgr_line_fixed(output_line, (double)((max - least) / (double)SASS_LOOP_TIMED), 4u, 0u, EMBED_FALSE);
+            mmgr_line_fixed(output_line, SASS_LAUNCH_TIME(max - least) / (double)SASS_LOOP_TIMED, 4u, 0u, EMBED_FALSE);
             mmgr_line_put(output_line, ", the walk ");
             mmgr_line_put(output_line, walked ? "agrees" : "differs");
             mmgr_line_put(output_line, " at step ");
@@ -301,7 +301,7 @@ unsigned int sass_cubin_loops(const SassProbe *probe, const SassMachine *machine
             mmgr_line_ch(output_line, '\n');
             platform_line_out_ended();
         }
-        if (least == 0.0)
+        if (least == 0ULL)
         {
             continue;
         }
@@ -312,30 +312,31 @@ unsigned int sass_cubin_loops(const SassProbe *probe, const SassMachine *machine
             chosen = index;
             continue;
         }
-        second = ((second == 0.0) || (least < second)) ? least : second;
+        second = ((second == 0ULL) || (least < second)) ? least : second;
     }
     // The cheapest is the part's loop_back_if where it is apart from the next by more than any form's own runs
     // was apart from each other. A difference under that spread is no reading, and the forms are then one cost
-    if ((chosen != SASS_LOOPS_MAX) && ((second == 0.0) || ((second - cheapest) > spread)))
+    if ((chosen != SASS_LOOPS_MAX) && ((second == 0ULL) || ((second - cheapest) > spread)))
     {
         VerbaLinea *const output_line = platform_line_out();
         mmgr_line_put(output_line, "interface sass loop back: ");
         mmgr_line_put(output_line, s_retained[chosen]);
         mmgr_line_put(output_line, ", ");
-        mmgr_line_fixed(output_line, (double)(cheapest / (double)SASS_LOOP_TIMED), 4u, 0u, EMBED_FALSE);
+        mmgr_line_fixed(output_line, SASS_LAUNCH_TIME(cheapest) / (double)SASS_LOOP_TIMED, 4u, 0u, EMBED_FALSE);
         mmgr_line_put(output_line, " ns a turn");
         mmgr_line_ch(output_line, '\n');
         platform_line_out_ended();
     }
-    if ((chosen != SASS_LOOPS_MAX) && (second != 0.0) && ((second - cheapest) <= spread))
+    if ((chosen != SASS_LOOPS_MAX) && (second != 0ULL) && ((second - cheapest) <= spread))
     {
         VerbaLinea *const output_line = platform_line_out();
         mmgr_line_put(output_line, "interface sass loop back: no form cheaper above the floor, the next ");
-        mmgr_line_fixed(output_line, (double)((second - cheapest) / (double)SASS_LOOP_TIMED), 4u, 0u, EMBED_FALSE);
+        mmgr_line_fixed(output_line, SASS_LAUNCH_TIME(second - cheapest) / (double)SASS_LOOP_TIMED, 4u, 0u,
+                        EMBED_FALSE);
         mmgr_line_put(output_line, " ns a turn above ");
         mmgr_line_put(output_line, s_retained[chosen]);
         mmgr_line_put(output_line, " against a spread of ");
-        mmgr_line_fixed(output_line, (double)(spread / (double)SASS_LOOP_TIMED), 4u, 0u, EMBED_FALSE);
+        mmgr_line_fixed(output_line, SASS_LAUNCH_TIME(spread) / (double)SASS_LOOP_TIMED, 4u, 0u, EMBED_FALSE);
         mmgr_line_ch(output_line, '\n');
         platform_line_out_ended();
     }

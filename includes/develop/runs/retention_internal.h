@@ -20,7 +20,7 @@ typedef struct QueryRetentionCtx QueryRetentionCtx;
 typedef struct QueryRetentionInputCtx QueryRetentionInputCtx;
 
 // A writer's account of its run, its last record (qry_writer.c). That is the records that it put, and their bytes. Also
-// the records that did not match their CRC, those that the run had no capacity for, the panics, and the milliseconds
+// the records that did not match their CRC, those that the run had no capacity for, the panics, and the nanoseconds
 // that it ran
 typedef struct
 {
@@ -29,14 +29,21 @@ typedef struct
     unsigned long long corrupt;
     unsigned long long unplaced;
     unsigned long long panics;
-    double ms;
+    unsigned long long nanoseconds;
 } QueryAccount;
+
+// a rate as the bytes written over the nanoseconds that they took, which no division rounds
+typedef struct
+{
+    unsigned long long bytes;
+    unsigned long long nanoseconds;
+} QueryRate;
 
 // the account that the writer's record `blob` contains, six words of eight bytes, the low byte first. 1, or 0 where it
 // is not one
 int query_account_read(const QueryRetentionBlobCtx *args);
-// MiB written a second, 0 where the writer spent no time on writes
-double query_account_rate(const QueryRetentionCtx *args);
+// the rate of the account's writes, 0 bytes over 1 where the writer spent no time on writes
+QueryRate query_account_rate(const QueryRetentionCtx *args);
 // whether the part is free: no process of the tree on it, and its use at max QRY_PART_USED percent over five readings a
 // second apart. QRY_PART_USED is 10 where it is unset. The code writes why not into `err_msg`
 int query_part_free(const QueryRetentionContextErrMsgCtx *args);
@@ -71,7 +78,7 @@ struct QueryRetentionContextFolderCtx
     QueryContext *context;
     const char *folder;
     char (*names)[QUERY_PATH_MAX_LEN];
-    const double *rates;
+    const QueryRate *rates;
     unsigned int count;
 };
 
@@ -152,7 +159,7 @@ EMBED_TABLE_STORAGE QueryRetentionBlobNs query_retention_blob_internal EMBED_UNU
 
 typedef struct
 {
-    double (*account_rate)(const QueryRetentionCtx *args);
+    QueryRate (*account_rate)(const QueryRetentionCtx *args);
 } QueryRetentionNs;
 EMBED_TABLE_LAYOUT(QueryRetentionNs, account_rate);
 EMBED_TABLE_STORAGE QueryRetentionNs query_retention_internal EMBED_UNUSED = {
