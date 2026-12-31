@@ -20,6 +20,13 @@ INT="$TOP/src/cu/transpiler/lstar/interface"
 OUT="$TOP/build/monolith/scheduler"
 mkdir -p "$OUT/cubins"
 
+# With --host the script asks no part for its architecture, and its record goes into the build folder
+RECORDS="$HERE"
+if [ "${1:-}" = "--host" ]; then
+    set -- sm_86
+    RECORDS="$OUT"
+fi
+
 ARCH="${1:-}"
 if [ -z "$ARCH" ]; then
     CAP="$(nvidia-smi --query-gpu=compute_cap --format=csv,noheader 2>/dev/null | head -1 | tr -d ' .')"
@@ -49,7 +56,7 @@ while IFS= read -r source; do
     name="$(printf '%s' "${source#"$TOP"/}" | tr '/' '_')"
     cubin="$OUT/cubins/${name%.cu}.cubin"
     if { [ ! -f "$cubin" ] || [ "$source" -nt "$cubin" ]; } &&
-        ! nvcc "${PLATFORM_LINUX_NVCC_WORDS[@]+"${PLATFORM_LINUX_NVCC_WORDS[@]}"}" "${HOST_FLAGS[@]}" -cubin -arch="$ARCH" -O3 -I "$TOP/deps/orior/src/cu/engine/analysis" -I "$TOP/deps/orior/src/cu/engine/analysis" \
+        ! nvcc "${PLATFORM_LINUX_NVCC_WORDS[@]+"${PLATFORM_LINUX_NVCC_WORDS[@]}"}" "${HOST_FLAGS[@]}" -std=c++20 "${FILE_DEFS_MMGR_FLAGS[@]}" -cubin -arch="$ARCH" -O3 -I "$TOP/deps/orior/src/cu/engine/analysis" -I "$TOP/deps/orior/src/cu/engine/analysis" \
             -I "$(dirname "$source")" -o "$cubin" "$source" > /dev/null 2>&1; then
         rm -f "$cubin"
         passed=$(( passed + 1 ))
@@ -64,4 +71,4 @@ cc -std=c11 "${FILE_DEFS_LTO_CC[@]}" "${PLATFORM_LINUX_WORDS[@]+"${PLATFORM_LINU
     "$INT/lstar_interface.c" "${PLATFORM_PROBE[@]}" "$INT/interface_names.c" "${EXACT_TYPES_PLATFORM_PROGRAM[@]}" || exit 1
 
 echo "  sources built $built, passed over $passed"
-"$OUT/monolith_scheduler" "$MACHINE" "$TOP/src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/monolith_scheduler.md" "${CUBINS[@]}"
+"$OUT/monolith_scheduler" "$MACHINE" "$RECORDS/monolith_scheduler.md" "${CUBINS[@]}"

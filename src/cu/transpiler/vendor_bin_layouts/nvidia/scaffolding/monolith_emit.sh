@@ -30,6 +30,13 @@ OUT="$TOP/build/monolith/emit"
 OBJECT_OUT="$OUT/objects_$FILE_DEFS_LTO_KEY"
 mkdir -p "$OUT" "$OBJECT_OUT"
 
+# With --host the script asks no part for its architecture, and its record goes into the build folder
+RECORDS="$HERE"
+if [ "${1:-}" = "--host" ]; then
+    set -- sm_86
+    RECORDS="$OUT"
+fi
+
 ARCH="${1:-}"
 if [ -z "$ARCH" ]; then
     CAP="$(nvidia-smi --query-gpu=compute_cap --format=csv,noheader 2>/dev/null | head -1 | tr -d ' .')"
@@ -96,5 +103,5 @@ done
 
 cd "$TOP" || exit 1
 "$OUT/monolith_emit" "build/monolith/emit/monolith_tagged.listing" all \
-    "src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/monolith_differences.md" > "$OUT/monolith_emit.out" || exit 1
+    "${RECORDS#"$TOP"/}/monolith_differences.md" > "$OUT/monolith_emit.out" || exit 1
 tail -1 "$OUT/monolith_emit.out"

@@ -43,6 +43,16 @@ mkdir -p "$OUT" "$OBJECT_OUT"
 source "$TOP/src/cu/transpiler/lstar/protocol/qry_run.sh"
 qry_writer_built "$OUT"
 
+# With --host the script asks no part for its architecture, and its record and the tables that it
+# writes go into the build folder
+RECORDS="$HERE"
+if [ "${1:-}" = "--host" ]; then
+    set -- sm_86
+    RECORDS="$OUT"
+    cp -r "$RULESETS" "$OUT/table"
+    RULESETS="$OUT/table"
+fi
+
 ARCH="${1:-}"
 if [ -z "$ARCH" ]; then
     CAP="$(nvidia-smi --query-gpu=compute_cap --format=csv,noheader 2>/dev/null | head -1 | tr -d ' .')"
@@ -127,5 +137,5 @@ run_started "$OUT/qry"
 "$OUT/monolith_forms" write "$RULESETS/c.krs" "$RULESETS/ptx.krs" "$OUT/monolith_forms.cu" "$OUT/questions.tsv" "$ARCH" \
     nvcc "${PLATFORM_LINUX_NVCC_WORDS[@]+"${PLATFORM_LINUX_NVCC_WORDS[@]}"}" "${HOST_FLAGS[@]+"${HOST_FLAGS[@]}"}" || exit 1
 "$OUT/monolith_forms" read "$OUT/questions.tsv" "$OUT/monolith_forms.sass" "$OUT/monolith_forms.ptx" \
-    "$RULESETS/sass.krs" "$RULESETS/ptx.krs" "$RULESETS/sm_86.khw" "$TOP/src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/monolith_forms.md" \
+    "$RULESETS/sass.krs" "$RULESETS/ptx.krs" "$RULESETS/sm_86.khw" "$RECORDS/monolith_forms.md" \
     $APPLY || exit 1

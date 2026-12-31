@@ -51,6 +51,8 @@ done
 
 # the path of the ruleset starts at the top of the tree, which is where both read it from
 cd "$TOP" || exit 1
+# --host is the word of the test matrix for a run with no part, and each run of this script is one
+[ "${1:-}" = "--host" ] && shift
 if [ "$#" -gt 0 ]; then
     "$OUT/ruleset_read_one" "$@"
     exit "$?"

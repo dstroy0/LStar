@@ -161,6 +161,46 @@
         "+<../deps/base/includes/file_defs/krep/*>"
       ],
       "tests": []
+    },
+    "monolith_emit": {
+      "desc": "Our SASS of the monolith beside that of the compiler of NVIDIA, a block at a time.",
+      "script": "src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/monolith_emit.sh",
+      "src": [
+        "+<cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/*>"
+      ],
+      "tests": []
+    },
+    "monolith_forms": {
+      "desc": "Each form of the lanes read back from the listing and the PTX of the compiler of NVIDIA.",
+      "script": "src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/monolith_forms.sh",
+      "src": [
+        "+<cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/*>"
+      ],
+      "tests": []
+    },
+    "monolith_scheduler": {
+      "desc": "The bits of the scheduler that the compiler of NVIDIA writes over each source, against ours.",
+      "script": "src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/monolith_scheduler.sh",
+      "src": [
+        "+<cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/*>"
+      ],
+      "tests": []
+    },
+    "sass_krs": {
+      "desc": "Each form of sass.krs through our assembler.",
+      "script": "src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/sass_krs_check.sh",
+      "src": [
+        "+<cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/*>"
+      ],
+      "tests": []
+    },
+    "sass_lane_needs": {
+      "desc": "The forms that a lane requests and that sass.krs gives as an error.",
+      "script": "src/cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/sass_lane_needs.sh",
+      "src": [
+        "+<cu/transpiler/vendor_bin_layouts/nvidia/scaffolding/*>"
+      ],
+      "tests": []
     }
   }
 }
