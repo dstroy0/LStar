@@ -17,6 +17,10 @@ for each toolchain that this host has:
 
   ghidra     each object analyzed and decompiled by Ghidra headless, in WSL on Windows: a .c for each function
 
+The rows gcc-ppc64le and gcc-ppc64 build for PowerPC with the cross compilers of GNU, one row for each byte order. Such a
+row is there where a Linux host has the compilers and the emulator of QEMU. These rows have no behavior part, as the
+library of the suites is for the processor of the host.
+
 A run is one folder, build/verify-<stamp>/<module>/<toolchain>/. The functions.tsv of a module holds the count of
 instructions of each function under every toolchain, with the count of Ghidra beside it. A function that one toolchain
 lowers in its own way reads off that table.
@@ -73,8 +77,10 @@ def ran(command, env=None, cwd=ROOT, limit=600):
 class Toolchain:
     """one compiler: how it takes a source, and whether its objects link with the library of the suites"""
 
-    def __init__(self, name, c, cxx, style, links):
+    def __init__(self, name, c, cxx, style, links, extra=(), runners=()):
         self.name = name
+        self.extra = extra
+        self.runners = runners
         self.c = c
         self.cxx = cxx
         self.style = style
@@ -82,7 +88,13 @@ class Toolchain:
         self.env = None
 
     def present(self):
-        return (shutil.which(self.c) is not None) and (self.style != "msvc" or self.env is not None)
+        if None in (shutil.which(self.c), shutil.which(self.cxx)) or (self.style == "msvc" and self.env is None):
+            return False
+        return not self.runners or self.runner() is not None
+
+    def runner(self):
+        """the emulator that runs the programs of another processor, or None where the host has none of its names"""
+        return next((found for found in map(shutil.which, self.runners) if found), None)
 
     def compile(self, words, source, out, extra=()):
         """`source` compiled into `out` with the words of the compile database, less the words of clang alone"""
@@ -101,7 +113,7 @@ class Toolchain:
             command += ["/I" + path for path in folders] + ["/D" + one for one in settings]
             command += list(extra) + ["/Fo" + out]
         else:
-            command = [self.cxx if cxx else self.c, "-c", "-x", "c++" if cxx else "c", "-std=" + standard, "-O2", "-g", "-w"]
+            command = [self.cxx if cxx else self.c, "-c", "-x", "c++" if cxx else "c", "-std=" + standard, "-O2", "-g", "-w", *self.extra]
             command += ["-I" + path for path in folders] + ["-D" + one for one in settings]
             command += list(extra) + ["-o", out, source]
         return ran(command, self.env)
@@ -127,6 +139,13 @@ def msvc_env():
 def toolchains():
     """every toolchain that the harness knows, with the ones of MSVC in the environment of vcvars64"""
     chains = [Toolchain("clang", "clang", "clang++", "gnu", True), Toolchain("gcc", "gcc", "g++", "gnu", not WINDOWS)]
+    if sys.platform == "linux":
+        # The first ABI of ELF names the descriptor of a function and not its code. A section for each function gives the
+        # disassembly its name
+        chains += [Toolchain("gcc-ppc64le", "powerpc64le-linux-gnu-gcc", "powerpc64le-linux-gnu-g++", "gnu", False,
+                             runners=("qemu-ppc64le", "qemu-ppc64le-static")),
+                   Toolchain("gcc-ppc64", "powerpc64-linux-gnu-gcc", "powerpc64-linux-gnu-g++", "gnu", False,
+                             ("-ffunction-sections",), ("qemu-ppc64", "qemu-ppc64-static"))]
     if WINDOWS:
         chains += [Toolchain("clang-cl", "clang-cl", "clang-cl", "msvc", False), Toolchain("msvc", "cl", "cl", "msvc", False)]
         env = msvc_env()
@@ -283,7 +302,7 @@ def module_compiled(run_root, chain, path, words, objdump):
     obj = object_of(run_root, chain, path)
     source = os.path.join(ROOT, path)
     extra = []
-    if chain.name == "gcc":
+    if chain.name.startswith("gcc"):
         os.makedirs(os.path.join(folder, "gimple"), exist_ok=True)
         extra = ["-fdump-tree-optimized", "-dumpdir", os.path.join(folder, "gimple") + os.sep]
     built = chain.compile(words, source, obj, extra)
