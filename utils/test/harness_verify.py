@@ -147,7 +147,7 @@ def toolchains():
                    Toolchain("gcc-ppc64", "powerpc64-linux-gnu-gcc", "powerpc64-linux-gnu-g++", "gnu", False,
                              ("-ffunction-sections",), ("qemu-ppc64", "qemu-ppc64-static"))]
     if WINDOWS:
-        chains += [Toolchain("clang-cl", "clang-cl", "clang-cl", "msvc", False), Toolchain("msvc", "cl", "cl", "msvc", False)]
+        chains += [Toolchain("clang-cl", "clang-cl", "clang-cl", "msvc", True), Toolchain("msvc", "cl", "cl", "msvc", True)]
         env = msvc_env()
         for chain in chains:
             chain.env = env if chain.style == "msvc" else None
@@ -317,14 +317,17 @@ def module_compiled(run_root, chain, path, words, objdump):
 
 def lowered(chain, words, source, folder, name, extra=()):
     """`source` emitted as LLVM IR and lowered with no pass run again: the object, or None and why"""
-    text = os.path.join(folder, name + ".ll")
+    code = os.path.join(folder, name + ".bc")
     obj = os.path.join(folder, name + "_ir.o")
-    # The text keeps the lists of uses, since the code generator breaks ties by them. The IR is what the optimizer gave.
-    # A second run of the passes would make another program than the direct compile
-    emitted = chain.compile(words, source, text, [*extra, "-S", "-emit-llvm", "-Xclang", "-emit-llvm-uselists"])
+    # The bitcode keeps the lists of uses, since the code generator breaks ties by them. Clang 18 does not read each such
+    # list back from the text of the IR. The IR is what the optimizer gave. A second run of the passes would make another
+    # program than the direct compile
+    emitted = chain.compile(words, source, code, [*extra, "-emit-llvm", "-Xclang", "-emit-llvm-uselists"])
     if emitted.returncode != 0:
         return None, first_lines(emitted)
-    made = ran([chain.c, "-c", "-O2", "-g", "-w", "-Xclang", "-disable-llvm-passes", text, "-o", obj])
+    made = ran([chain.c, "-c", "-O2", "-g", "-w", "-Xclang", "-disable-llvm-passes", code, "-o", obj])
+    # the text of the same IR, for a reader
+    ran([chain.c, "-S", "-emit-llvm", "-w", "-Xclang", "-disable-llvm-passes", code, "-o", os.path.join(folder, name + ".ll")])
     return (obj, "") if made.returncode == 0 else (None, first_lines(made))
 
 
@@ -414,10 +417,14 @@ def verify(names, tags, use_ghidra, jobs):
                         counts.setdefault(function, {})[chain.name + ":ghidra"] = count
             if clang is not None and built[(path, "clang")].result()[0] is not None:
                 obj, why = from_ir[path].result()
+                if obj is None:
+                    print("  clang     ir        FAILED, the IR does not lower\n%s" % why)
+                    failures.append("%s: the IR does not lower" % path)
                 listing = built[(path, "clang")].result()[0]
-                other = disassembled(objdump, obj) if obj else {}
+                other = disassembled(objdump, obj) if obj else listing
                 apart = sorted(name for name in set(listing) | set(other) if listing.get(name) != other.get(name))
-                print("  clang     ir        %s" % ("ok, each function lowers from the IR as the direct compile does" if not apart
+                if obj is not None:
+                    print("  clang     ir        %s" % ("ok, each function lowers from the IR as the direct compile does" if not apart
                                                     else "APART in %d functions: %s" % (len(apart), ", ".join(apart[:6]))))
                 if apart:
                     failures.append("%s: the IR lowers apart from the direct compile in %s" % (path, ", ".join(apart[:6])))
