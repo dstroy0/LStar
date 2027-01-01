@@ -99,7 +99,7 @@ int query_run_start(const QueryFolderContextCtx *args);
 int query_run_joining(const QueryErrMsgRootCtx *args);
 int query_run_files_add(const QueryCountFolderCtx *args);
 int query_run_read(const QueryCountErrMsgCtx *args);
-void query_run_leave(const QueryCountErrMsgCtx *args);
+int query_run_leave(const QueryCountErrMsgCtx *args);
 int query_run_end(const QueryContextErrMsgRunCtx *args);
 int query_run_stop(const QueryContextErrMsgRunCtx *args);
 
@@ -329,7 +329,7 @@ EMBED_TABLE_STORAGE QueryCountFolderNs query_count_folder_internal EMBED_UNUSED 
 typedef struct
 {
     int (*run_read)(const QueryCountErrMsgCtx *args);
-    void (*run_leave)(const QueryCountErrMsgCtx *args);
+    int (*run_leave)(const QueryCountErrMsgCtx *args);
 } QueryCountErrMsgNs;
 EMBED_TABLE_LAYOUT(QueryCountErrMsgNs, run_read, run_leave);
 EMBED_TABLE_STORAGE QueryCountErrMsgNs query_count_err_msg_internal EMBED_UNUSED = {

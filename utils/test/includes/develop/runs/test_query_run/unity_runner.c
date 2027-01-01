@@ -22,6 +22,7 @@ extern void test_transferred_reads_a_name_from_the_latest_run_else_the_disk_and_
 extern void test_a_file_read_is_written_under_its_path_and_recorded_as_a_leaf(void);
 extern void test_a_file_whose_path_passes_the_room_of_a_record_is_refused(void);
 extern void test_a_file_written_is_recorded_as_a_leaf(void);
+extern void test_a_leaf_whose_path_passes_the_room_of_a_record_is_refused(void);
 extern void test_a_later_step_reads_the_runs_own_not_the_disks_older_copy(void);
 extern void test_a_runs_end_releases_the_cells_of_its_leaves(void);
 
@@ -115,6 +116,8 @@ static void run_test(UnityTestFunction func, const char* name, UNITY_LINE_TYPE l
       UNITY_PRINT_EOL();
       UnityPrint("  test_a_file_written_is_recorded_as_a_leaf");
       UNITY_PRINT_EOL();
+      UnityPrint("  test_a_leaf_whose_path_passes_the_room_of_a_record_is_refused");
+      UNITY_PRINT_EOL();
       UnityPrint("  test_a_later_step_reads_the_runs_own_not_the_disks_older_copy");
       UNITY_PRINT_EOL();
       UnityPrint("  test_a_runs_end_releases_the_cells_of_its_leaves");
@@ -136,8 +139,9 @@ static void run_test(UnityTestFunction func, const char* name, UNITY_LINE_TYPE l
   run_test(test_a_file_read_is_written_under_its_path_and_recorded_as_a_leaf, "test_a_file_read_is_written_under_its_path_and_recorded_as_a_leaf", 317);
   run_test(test_a_file_whose_path_passes_the_room_of_a_record_is_refused, "test_a_file_whose_path_passes_the_room_of_a_record_is_refused", 344);
   run_test(test_a_file_written_is_recorded_as_a_leaf, "test_a_file_written_is_recorded_as_a_leaf", 396);
-  run_test(test_a_later_step_reads_the_runs_own_not_the_disks_older_copy, "test_a_later_step_reads_the_runs_own_not_the_disks_older_copy", 420);
-  run_test(test_a_runs_end_releases_the_cells_of_its_leaves, "test_a_runs_end_releases_the_cells_of_its_leaves", 450);
+  run_test(test_a_leaf_whose_path_passes_the_room_of_a_record_is_refused, "test_a_leaf_whose_path_passes_the_room_of_a_record_is_refused", 420);
+  run_test(test_a_later_step_reads_the_runs_own_not_the_disks_older_copy, "test_a_later_step_reads_the_runs_own_not_the_disks_older_copy", 446);
+  run_test(test_a_runs_end_releases_the_cells_of_its_leaves, "test_a_runs_end_releases_the_cells_of_its_leaves", 476);
 
   return UNITY_END();
 }

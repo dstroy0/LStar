@@ -616,6 +616,12 @@ void test_a_writer_whose_path_is_not_made_full_keeps_the_path_given(void)
                .writer = &writer);
     TEST_ASSERT_EQUAL_STRING("runs/query1-a.qry", writer.qry);
     TEST_ASSERT_EQUAL_INT(0, writer.member);
+    // a path that passes the room names no run
+    static char s_past[QUERY_PATH_MAX_LEN + 1u];
+    memor.set(&(MemoriaCfg){.dst = s_past, .val = 'n', .bytes = QUERY_PATH_MAX_LEN});
+    EMBED_CALL(query_retention_own_internal.writer_get, QueryRetentionOwnCtx, .own = &own, .qry = s_past,
+               .writer = &writer);
+    TEST_ASSERT_EQUAL_STRING("", writer.qry);
 }
 
 // the folder `relative` of the case's tree kept, with `crystal` and room for `max` runs

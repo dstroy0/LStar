@@ -6940,3 +6940,10 @@ number	source
 0x1b1e	utils/test/includes/platform/posix/linux/test_linux_mmio_read/unity_runner.c
 0x1b1f	utils/test/includes/text/test_text_order/test_text_order.c
 0x1b20	utils/test/includes/text/test_text_order/unity_runner.c
+0x1b21	deps/arto/utils/test/includes/compute/entry/entry_budget_check.c
+0x1b22	deps/base/utils/test/includes/formats/pdf/test_pdf_layers/test_pdf_layers.c
+0x1b23	deps/base/utils/test/includes/formats/pdf/test_pdf_layers/unity_runner.c
+0x1b24	deps/export/utils/test/includes/graphics/font/test_font_limits/test_font_limits.c
+0x1b25	deps/export/utils/test/includes/graphics/font/test_font_limits/unity_runner.c
+0x1b26	deps/export/utils/test/includes/platform/posix/linux/test_linux_picker/test_linux_picker.c
+0x1b27	deps/export/utils/test/includes/platform/posix/linux/test_linux_picker/unity_runner.c

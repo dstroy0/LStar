@@ -417,6 +417,32 @@ void test_a_file_written_is_recorded_as_a_leaf(void)
     TEST_ASSERT_EQUAL_UINT(QUERY_LEAVES_MAX, left_capacity);
 }
 
+void test_a_leaf_whose_path_passes_the_room_of_a_record_is_refused(void)
+{
+    static char s_long[QUERY_PATH_MAX_LEN + 1u];
+    char why[2u * QUERY_PATH_MAX_LEN];
+    VerbaLinea err_msg = mmgr_line_over(why, EMBED_SIZEOF(why));
+    memor.set(&(MemoriaCfg){.dst = s_long, .val = 'n', .bytes = QUERY_PATH_MAX_LEN});
+    static char s_room[2][QUERY_PATH_MAX_LEN];
+    QueryRun run;
+    memor.set(&(MemoriaCfg){.dst = &run, .val = 0, .bytes = EMBED_SIZEOF(run)});
+    run.left = (QueryPaths){s_room, 0u, 2u};
+    const char *const lefts[2] = {"kept.txt", s_long};
+    TEST_ASSERT_FALSE(EMBED_CALL(query_count_err_msg_internal.run_leave, QueryCountErrMsgCtx, .run = &run,
+                                 .paths_characters = lefts, .count = 2u, .err_msg = &err_msg));
+    TEST_ASSERT_EQUAL_UINT(1u, run.left.count);
+    TEST_ASSERT_EQUAL_STRING("kept.txt", s_room[0]);
+    TEST_ASSERT_TRUE(mmgr_line_finish(&err_msg) != 0ULL);
+    TEST_ASSERT_TRUE(cellul.has(&(CatenaFinitaCfg){
+        .src = why, .cap = EMBED_SIZEOF(why), .other = "its path is longer than a run records", .ci = EMBED_FALSE}));
+    // the longest path that a record holds goes in whole
+    s_long[QUERY_PATH_MAX_LEN - 1u] = '\0';
+    TEST_ASSERT_TRUE(EMBED_CALL(query_count_err_msg_internal.run_leave, QueryCountErrMsgCtx, .run = &run,
+                                .paths_characters = &lefts[1], .count = 1u, .err_msg = &err_msg));
+    TEST_ASSERT_EQUAL_UINT(2u, run.left.count);
+    TEST_ASSERT_EQUAL_STRING(s_long, s_room[1]);
+}
+
 void test_a_later_step_reads_the_runs_own_not_the_disks_older_copy(void)
 {
     char base[QUERY_PATH_MAX_LEN];

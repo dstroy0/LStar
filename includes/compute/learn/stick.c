@@ -260,10 +260,10 @@ EMBED_INLINE int query_stick_vendor(const StickCtx *args)
         // the record is the read's to write through the run's writer. The call names it here as a leaf. Thus the window
         // shows it, and a request can name it
         const char *const left[1] = {record};
-        EMBED_CALL(query_count_err_msg_internal.run_leave, QueryCountErrMsgCtx, .run = &s_run, .paths_characters = left,
-                   .count = 1u);
         const char *const words[6] = {s_reader, s_paths.sass, s_paths.tsv, krs, record, EMBED_NULL};
-        whole = EMBED_CALL(query_loops_context_err_msg_name_run.context_teed, QueryLoopsContextErrMsgNameRunCfg,
+        whole = EMBED_CALL(query_count_err_msg_internal.run_leave, QueryCountErrMsgCtx, .run = &s_run,
+                           .paths_characters = left, .count = 1u, .err_msg = err_msg) &&
+                EMBED_CALL(query_loops_context_err_msg_name_run.context_teed, QueryLoopsContextErrMsgNameRunCfg,
                            .context = context, .run = &s_run, .name = "orior_measuring_stick_read", .words = words,
                            .code = &code, .err_msg = err_msg);
     }
@@ -352,9 +352,9 @@ EMBED_INLINE int query_stick_engine(const StickCtx *args)
     const char *const read[7] = {cu_krs, sass_krs, sass_ksc, machine, s_paths.cu, s_paths.sass, s_paths.tsv};
     const char *const left[3] = {sass_krs, record, engine_tsv};
     int whole = EMBED_CALL(query_count_err_msg_internal.run_read, QueryCountErrMsgCtx, .run = &s_run,
-                           .paths_characters = read, .count = 7u, .err_msg = err_msg);
-    EMBED_CALL(query_count_err_msg_internal.run_leave, QueryCountErrMsgCtx, .run = &s_run, .paths_characters = left,
-               .count = 3u);
+                           .paths_characters = read, .count = 7u, .err_msg = err_msg) &&
+                EMBED_CALL(query_count_err_msg_internal.run_leave, QueryCountErrMsgCtx, .run = &s_run,
+                           .paths_characters = left, .count = 3u, .err_msg = err_msg);
     long long code = -1LL;
     if (whole)
     {

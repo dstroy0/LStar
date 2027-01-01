@@ -414,17 +414,28 @@ int query_run_read(const QueryCountErrMsgCtx *args)
     return 1;
 }
 
-void query_run_leave(const QueryCountErrMsgCtx *args)
+int query_run_leave(const QueryCountErrMsgCtx *args)
 {
     unsigned int count = args->count;
     for (unsigned int at = 0u; (at < count) && (args->run->left.count < args->run->left.capacity); at += 1u)
     {
-        memor.cpy(&(MemoriaCfg){
-            .dst = args->run->left.path[args->run->left.count],
-            .src = args->paths_characters[at],
-            .bytes = cellul.len(&(CatenaFinitaCfg){.src = args->paths_characters[at], .cap = POOL_BYTES}) + 1u});
+        const embed_word length =
+            cellul.len(&(CatenaFinitaCfg){.src = args->paths_characters[at], .cap = QUERY_PATH_MAX_LEN});
+        if (length == QUERY_PATH_MAX_LEN)
+        {
+            command_line_message_put(&(MessageCfg){.id = "run.path-too-long",
+                                                   .out = args->err_msg,
+                                                   .names = (const char *const[]){"path"},
+                                                   .values = (const char *const[]){args->paths_characters[at]},
+                                                   .count = 1u});
+            return 0;
+        }
+        memor.cpy(&(MemoriaCfg){.dst = args->run->left.path[args->run->left.count],
+                                .src = args->paths_characters[at],
+                                .bytes = length + 1u});
         args->run->left.count += 1u;
     }
+    return 1;
 }
 
 int query_run_stop(const QueryContextErrMsgRunCtx *args)

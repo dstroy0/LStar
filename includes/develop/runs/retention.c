@@ -253,9 +253,12 @@ void query_writer_get(const QueryRetentionOwnCtx *args)
     if (!EMBED_CALL(query_capacity_path_internal.path_full, QueryCapacityPathCtx, .path = args->qry,
                     .full = writer->qry, .capacity = EMBED_SIZEOF(writer->qry)))
     {
-        memor.cpy(&(MemoriaCfg){.dst = writer->qry,
-                                .src = args->qry,
-                                .bytes = cellul.len(&(CatenaFinitaCfg){.src = args->qry, .cap = POOL_BYTES}) + 1u});
+        // a path that passes the room is no path of a run, and the writer then names none
+        const embed_word length =
+            cellul.len(&(CatenaFinitaCfg){.src = args->qry, .cap = EMBED_SIZEOF(writer->qry)});
+        const embed_word kept = (length < EMBED_SIZEOF(writer->qry)) ? length : 0u;
+        memor.cpy(&(MemoriaCfg){.dst = writer->qry, .src = args->qry, .bytes = kept});
+        writer->qry[kept] = '\0';
     }
 }
 

@@ -135,10 +135,11 @@ static int end_given(const QueryLoopsContextRunCfg *args)
 static const QueryLoopsErrMsgContextNs s_test_tools = {.context_tool = tool_given};
 static const QueryLoopsContextRunNs s_test_run = {.context_start = start_given, .context_end = end_given};
 
-// Whether the run's writer holds a blob and takes a file, and whether a run reads its files
+// Whether the run's writer holds a blob and takes a file, and whether a run reads its files and names its leaves
 static int s_blob_held;
 static int s_file_taken;
 static int s_reads;
+static int s_leaves;
 
 static int latest_given(const QueryCountNameCtx *args)
 {
@@ -160,10 +161,11 @@ static int run_read_given(const QueryCountErrMsgCtx *args)
     return s_reads;
 }
 
-static void run_leave_given(const QueryCountErrMsgCtx *args)
+static int run_leave_given(const QueryCountErrMsgCtx *args)
 {
     (void)args;
     called("leave");
+    return s_leaves;
 }
 
 static void print_given(const QueryTextCtx *args)
@@ -263,6 +265,7 @@ static void stick_set_up(void)
     s_blob_held = 1;
     s_file_taken = 1;
     s_reads = 1;
+    s_leaves = 1;
     s_listed = 1;
     s_listed_words[0] = '\0';
     cli_unity_folder("stick", s_root);
@@ -513,8 +516,13 @@ void test_the_engine_s_stick_whose_reads_or_assembler_fail_ends_the_run(void)
 {
     s_reads = 0;
     TEST_ASSERT_EQUAL_INT(-1, stick((const char *const[]){"engine"}, 1u));
-    TEST_ASSERT_EQUAL_STRING(" start leave end", s_calls);
+    TEST_ASSERT_EQUAL_STRING(" start end", s_calls);
     s_reads = 1;
+    s_calls[0] = '\0';
+    s_leaves = 0;
+    TEST_ASSERT_EQUAL_INT(-1, stick((const char *const[]){"engine"}, 1u));
+    TEST_ASSERT_EQUAL_STRING(" start leave end", s_calls);
+    s_leaves = 1;
     s_fails = "assembler.log";
     TEST_ASSERT_EQUAL_INT(-1, stick((const char *const[]){"engine"}, 1u));
     s_fails = EMBED_NULL;
